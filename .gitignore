@@ -1,0 +1,15 @@
+.tools/
+.venv/
+build/
+dist/
+research/
+artifacts/
+logs/
+external/
+*.spec
+__pycache__/
+*.pyc
+models/*.pth
+settings.json
+settings.json.tmp
+

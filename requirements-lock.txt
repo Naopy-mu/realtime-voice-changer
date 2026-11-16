@@ -1,0 +1,23 @@
+# Resolved on Windows x64 / CPython 3.11.14, 2026-11-15.
+altgraph==0.17.5
+cffi==2.1.1
+filelock==4.2.4
+fsspec==2026.9.0
+jinja2==3.1.6
+markupsafe==3.0.3
+mpmath==1.3.0
+networkx==3.6.1
+numpy==2.2.6
+packaging==26.3
+pefile==2023.2.7
+pedalboard==0.9.26
+pycparser==3.12
+pyinstaller==6.16.0
+pyinstaller-hooks-contrib==2026.10
+pywin32-ctypes==0.2.3
+scipy==1.16.3
+setuptools==84.2.1
+sounddevice==0.5.3
+sympy==1.13.1
+torch @ https://download.pytorch.org/whl/cpu/torch-2.5.1%2Bcpu-cp311-cp311-win_amd64.whl
+typing-extensions==4.16.0

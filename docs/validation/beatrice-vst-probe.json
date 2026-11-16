@@ -1,0 +1,20 @@
+[
+  {
+    "plugin": "D:\\realtime-voice-changer\\research\\beatrice_rc3\\beatrice_2.0.0-rc.3\\beatrice_2.0.0-rc.3.vst3\\Contents\\x86_64-win\\beatrice_2.0.0-rc.3.vst3",
+    "model": "D:\\realtime-voice-changer\\research\\beatrice_official_model_1\\beatrice_2.0.0-rc.0_official_model_1\\beatrice_2.0.0-rc.0_official_model_1.toml",
+    "background": false,
+    "voice": "ID 1",
+    "pitch": 12.0,
+    "source": "D:\\realtime-voice-changer\\research\\LLVC-main\\test_wavs\\174-50561-0000.wav",
+    "mean_ms": 1.2107838710371945,
+    "min_length": 1248,
+    "max_length": 1248,
+    "finite": true,
+    "peak": 0.08093145489692688,
+    "rms": 0.007585024461150169
+  },
+  {
+    "background": true,
+    "error": "RuntimeError('Plugin D:\\\\realtime-voice-changer\\\\research\\\\beatrice_rc3\\\\beatrice_2.0.0-rc.3\\\\beatrice_2.0.0-rc.3.vst3\\\\Contents\\\\x86_64-win\\\\beatrice_2.0.0-rc.3.vst3 must be reloaded on the main thread. Please pass `reset=False` if calling this plugin from a non-main thread.')"
+  }
+]

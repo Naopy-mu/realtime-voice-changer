@@ -1,0 +1,160 @@
+{
+  "audio_source": "synthetic harmonics and upstream LLVC public speech sample; no microphone",
+  "note": "Spectral/periodicity numbers are engineering diagnostics, not subjective naturalness scores.",
+  "tail": [
+    {
+      "epsilon": 0.0,
+      "mean_process_ms": 0.28571041720068835,
+      "tail": {
+        "0_13_ms_dbfs": -300.0,
+        "13_26_ms_dbfs": -300.0,
+        "26_39_ms_dbfs": -300.0,
+        "39_52_ms_dbfs": -300.0,
+        "52_104_ms_dbfs": -300.0,
+        "200_500_ms_dbfs": -300.0,
+        "500_1000_ms_dbfs": -300.0
+      },
+      "pre_boundary_13ms_dbfs": -81.85553092768991,
+      "first_after_boundary": 0.0,
+      "previous_sample": -6.516269058920443e-05
+    },
+    {
+      "epsilon": 1e-12,
+      "mean_process_ms": 0.5704020833137393,
+      "tail": {
+        "0_13_ms_dbfs": -82.43890342773093,
+        "13_26_ms_dbfs": -82.89855880691341,
+        "26_39_ms_dbfs": -83.19411655487706,
+        "39_52_ms_dbfs": -84.26840622436342,
+        "52_104_ms_dbfs": -87.01135243133439,
+        "200_500_ms_dbfs": -88.38242898155633,
+        "500_1000_ms_dbfs": -89.57926960949266
+      },
+      "pre_boundary_13ms_dbfs": -81.85553092768991,
+      "first_after_boundary": -7.096345507306978e-05,
+      "previous_sample": -6.516269058920443e-05
+    },
+    {
+      "epsilon": 1e-09,
+      "mean_process_ms": 0.5743673610696634,
+      "tail": {
+        "0_13_ms_dbfs": -82.43895361452628,
+        "13_26_ms_dbfs": -82.89883638221303,
+        "26_39_ms_dbfs": -83.19391011132133,
+        "39_52_ms_dbfs": -84.26859302294514,
+        "52_104_ms_dbfs": -87.01139059586296,
+        "200_500_ms_dbfs": -88.38246725862376,
+        "500_1000_ms_dbfs": -89.57923979671651
+      },
+      "pre_boundary_13ms_dbfs": -81.85553092768991,
+      "first_after_boundary": -7.096345507306978e-05,
+      "previous_sample": -6.516269058920443e-05
+    }
+  ],
+  "vq": [
+    {
+      "pitch_shift": 7.0,
+      "vq_neighbors": 0,
+      "mean_process_ms": 0.5469799996541452,
+      "rms_dbfs": -43.104351340044886,
+      "peak": 0.07686851918697357,
+      "high_6_to_12khz_ratio_db": -21.00284080119404,
+      "median_autocorrelation_hnr_db": 4.031692072475003
+    },
+    {
+      "pitch_shift": 7.0,
+      "vq_neighbors": 2,
+      "mean_process_ms": 0.563343548433735,
+      "rms_dbfs": -43.50820007825335,
+      "peak": 0.0862978994846344,
+      "high_6_to_12khz_ratio_db": -19.768819043800566,
+      "median_autocorrelation_hnr_db": 3.0197419704877424
+    },
+    {
+      "pitch_shift": 7.0,
+      "vq_neighbors": 4,
+      "mean_process_ms": 0.5393880644753095,
+      "rms_dbfs": -43.61803879187944,
+      "peak": 0.08279663324356079,
+      "high_6_to_12khz_ratio_db": -20.02856924448393,
+      "median_autocorrelation_hnr_db": 3.291757939925785
+    },
+    {
+      "pitch_shift": 7.0,
+      "vq_neighbors": 8,
+      "mean_process_ms": 0.5530464514102336,
+      "rms_dbfs": -43.778886817537604,
+      "peak": 0.07386258244514465,
+      "high_6_to_12khz_ratio_db": -19.731229171173375,
+      "median_autocorrelation_hnr_db": 3.4533508917904294
+    },
+    {
+      "pitch_shift": 10.0,
+      "vq_neighbors": 0,
+      "mean_process_ms": 0.5947300000116229,
+      "rms_dbfs": -42.579340120167686,
+      "peak": 0.07698339968919754,
+      "high_6_to_12khz_ratio_db": -22.04973284872463,
+      "median_autocorrelation_hnr_db": 5.2718500808256525
+    },
+    {
+      "pitch_shift": 10.0,
+      "vq_neighbors": 2,
+      "mean_process_ms": 0.55711838682445,
+      "rms_dbfs": -42.98638975796177,
+      "peak": 0.07995732128620148,
+      "high_6_to_12khz_ratio_db": -20.63849117978708,
+      "median_autocorrelation_hnr_db": 4.824584296166988
+    },
+    {
+      "pitch_shift": 10.0,
+      "vq_neighbors": 4,
+      "mean_process_ms": 0.7103729033617363,
+      "rms_dbfs": -42.97247931807942,
+      "peak": 0.07468715310096741,
+      "high_6_to_12khz_ratio_db": -20.957577724192753,
+      "median_autocorrelation_hnr_db": 4.69223928414381
+    },
+    {
+      "pitch_shift": 10.0,
+      "vq_neighbors": 8,
+      "mean_process_ms": 0.5595238711741273,
+      "rms_dbfs": -43.102822197809616,
+      "peak": 0.08134493976831436,
+      "high_6_to_12khz_ratio_db": -20.648499619624694,
+      "median_autocorrelation_hnr_db": 4.71091513889316
+    }
+  ],
+  "speech_gate_tail": [
+    {
+      "epsilon": 0.0,
+      "cut_input_seconds": 0.819,
+      "pre_boundary_13ms_dbfs": -31.779047071025484,
+      "tail": {
+        "0_13_ms_dbfs": -300.0,
+        "13_26_ms_dbfs": -300.0,
+        "26_39_ms_dbfs": -300.0,
+        "39_52_ms_dbfs": -300.0,
+        "52_104_ms_dbfs": -300.0,
+        "104_200_ms_dbfs": -300.0,
+        "200_250_ms_dbfs": -300.0,
+        "250_500_ms_dbfs": -300.0
+      }
+    },
+    {
+      "epsilon": 1e-12,
+      "cut_input_seconds": 0.819,
+      "pre_boundary_13ms_dbfs": -31.779047071025484,
+      "tail": {
+        "0_13_ms_dbfs": -30.148284039218744,
+        "13_26_ms_dbfs": -30.237676791808,
+        "26_39_ms_dbfs": -29.698165758095318,
+        "39_52_ms_dbfs": -35.48710341325229,
+        "52_104_ms_dbfs": -67.73549079836185,
+        "104_200_ms_dbfs": -110.70900797109529,
+        "200_250_ms_dbfs": -97.40551410810448,
+        "250_500_ms_dbfs": -94.2287014914183
+      }
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "pedalboard_version": "0.9.26",
+  "source_tree": "05e8f0b3c4851e77485d7e842dc0355b44106471",
+  "retrieved": "2026-11-16 Asia/Tokyo",
+  "archives": [
+    {
+      "file": "pedalboard-0.9.26.tar.gz",
+      "url": "https://codeload.github.com/spotify/pedalboard/tar.gz/v0.9.26",
+      "revision": "v0.9.26",
+      "destination": "pedalboard-0.9.26",
+      "size_bytes": 27069299,
+      "sha256": "5d46d6bc91579a11f743dd3c8049ee83a570b49b7361139807ae4fefd0dedd6a"
+    },
+    {
+      "file": "JUCE-ddaa09110392a4419fecbb6d3022bede89b7e841.tar.gz",
+      "url": "https://codeload.github.com/juce-framework/JUCE/tar.gz/ddaa09110392a4419fecbb6d3022bede89b7e841",
+      "revision": "ddaa09110392a4419fecbb6d3022bede89b7e841",
+      "destination": "pedalboard-0.9.26/JUCE",
+      "size_bytes": 18658400,
+      "sha256": "c58dd0af18769e8712664ebeb219798352f7c8bfe783127bdf4f553c1c009196"
+    },
+    {
+      "file": "rubberband-2be46b0dffb13273a67396c77bc9278736bb03d2.tar.gz",
+      "url": "https://codeload.github.com/BreakfastQuay/Rubberband/tar.gz/2be46b0dffb13273a67396c77bc9278736bb03d2",
+      "revision": "2be46b0dffb13273a67396c77bc9278736bb03d2",
+      "destination": "pedalboard-0.9.26/vendors/rubberband",
+      "size_bytes": 268734,
+      "sha256": "49d4b563f4a10c0bb7e7b4c30a7c951aca210cf6c3064d4f4921bc77f4c74db5"
+    },
+    {
+      "file": "lame-1f5cc9487284d5950343aa5d4f70de433468070a.tar.gz",
+      "url": "https://codeload.github.com/lameproject/lame/tar.gz/1f5cc9487284d5950343aa5d4f70de433468070a",
+      "revision": "1f5cc9487284d5950343aa5d4f70de433468070a",
+      "destination": "pedalboard-0.9.26/vendors/lame",
+      "size_bytes": 1513892,
+      "sha256": "b6b8a1e8e10a1353966345a5cd5efb10147afd1f26103951aa3dc36f2eb900dd"
+    },
+    {
+      "file": "libgsm-98f1708fb5e06a0dfebd58a3b40d610823db9715.tar.gz",
+      "url": "https://codeload.github.com/timothytylee/libgsm/tar.gz/98f1708fb5e06a0dfebd58a3b40d610823db9715",
+      "revision": "98f1708fb5e06a0dfebd58a3b40d610823db9715",
+      "destination": "pedalboard-0.9.26/vendors/libgsm",
+      "size_bytes": 63604,
+      "sha256": "9e42bf825a88e2a359eba4b11945f753c4d50526dcbb81ae3d04a753c1efe30b"
+    },
+    {
+      "file": "pybind11-0c69e1eb2177fa8f8580632c7b1f97fdb606ce8f.tar.gz",
+      "url": "https://codeload.github.com/pybind/pybind11/tar.gz/0c69e1eb2177fa8f8580632c7b1f97fdb606ce8f",
+      "revision": "0c69e1eb2177fa8f8580632c7b1f97fdb606ce8f",
+      "destination": "pedalboard-0.9.26/vendors/pybind11",
+      "size_bytes": 790106,
+      "sha256": "da14a2a427049d1cf1eb687fb07bbb88c938368dd06c2bb5db71eb44b412f1a7"
+    }
+  ]
+}

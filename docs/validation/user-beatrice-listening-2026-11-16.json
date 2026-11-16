@@ -1,0 +1,36 @@
+{
+  "user_report": "前より自然で、聞き取りやすい",
+  "report_date_jst": "2026-11-16",
+  "snapshot_timestamp_utc": "2026-11-15T16:04:50.332537+00:00",
+  "settings": {
+    "engine_type": "beatrice",
+    "beatrice_voice": 1,
+    "pitch_shift": 7.0,
+    "formant_shift": 0.0,
+    "block_factor": 1,
+    "device_latency_ms": 10.0,
+    "output_buffer_ms": 20.0,
+    "monitor_gain": 0.35,
+    "call_gain": 0.0
+  },
+  "metrics": {
+    "processed_blocks": 316,
+    "dropped_input": 0,
+    "dropped_call": 0,
+    "dropped_monitor": 0,
+    "rejected_late_blocks": 0,
+    "callback_status_count": 0,
+    "error": "",
+    "inference_ms": 0.6794144999003038,
+    "inference_p95_ms": 1.0975450022669975,
+    "host_roundtrip_ms": 0.7521874998928979,
+    "underruns": 1,
+    "buffering_reads": 10,
+    "software_age_ms": 28.933199981111102
+  },
+  "processed_audio_seconds": 4.108,
+  "subjective_relative_improvement_confirmed": true,
+  "absolute_naturalness_guaranteed": false,
+  "discord_audible_transmission_verified": false,
+  "acoustic_end_to_end_ms": null
+}

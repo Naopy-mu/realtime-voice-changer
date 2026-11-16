@@ -1,0 +1,9 @@
+{
+  "source": "D:\\realtime-voice-changer\\research\\LLVC-main\\test_wavs\\174-50561-0000.wav",
+  "output": "D:\\realtime-voice-changer\\artifacts\\exe-converted.wav",
+  "input_seconds": 4.02,
+  "model_output_rms": 0.029424462467432022,
+  "input_rms": 0.019251322373747826,
+  "mean_inference_ms": 16.42947692380403,
+  "subjective_quality_verified": false
+}

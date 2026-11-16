@@ -1,0 +1,63 @@
+{
+  "user_report": "開始できて、変換声が聞こえる",
+  "timestamp_utc": "2026-11-15T15:10:21.139903+00:00",
+  "devices": {
+    "input": {
+      "name": "マイク (HyperX QuadCast 2)",
+      "hostapi": "Windows WASAPI",
+      "id": 41,
+      "max_input_channels": 2,
+      "max_output_channels": 0,
+      "default_samplerate": 48000.0
+    },
+    "output": {
+      "name": "SteelSeries Sonar - Microphone (SteelSeries Sonar Virtual Audio Device)",
+      "hostapi": "Windows WASAPI",
+      "id": 38,
+      "max_input_channels": 0,
+      "max_output_channels": 2,
+      "default_samplerate": 48000.0
+    },
+    "monitor": {
+      "name": "ヘッドホン (2- Arctis Nova 7P)",
+      "hostapi": "Windows WASAPI",
+      "id": 35,
+      "max_input_channels": 0,
+      "max_output_channels": 2,
+      "default_samplerate": 48000.0
+    }
+  },
+  "settings": {
+    "block_factor": 2,
+    "device_latency_ms": 10.0,
+    "input_queue_blocks": 2,
+    "call_gain": 0.0,
+    "monitor_gain": 0.35
+  },
+  "metrics": {
+    "processed_blocks": 7656,
+    "dropped_input": 0,
+    "rejected_late_blocks": 0,
+    "callback_status_count": 0,
+    "error": "",
+    "inference_ms": 10.252085499596433,
+    "inference_p95_ms": 10.988629994244548,
+    "call_sent_nonzero_samples": 0,
+    "monitor_sent_nonzero_samples": 9549120,
+    "dropped_call": 16,
+    "dropped_monitor": 19,
+    "underruns": 44,
+    "software_age_ms": 54.640300004393794
+  },
+  "processed_audio_seconds": 199.05599999999998,
+  "subjective_naturalness_verified": false,
+  "speaking_comfort_verified": false,
+  "user_monitor_toggle_verified": true,
+  "discord_audible_transmission_verified": false,
+  "acoustic_end_to_end_ms": null,
+  "user_naturalness_concerns": [
+    "mechanical or unstable voice and degraded pronunciation",
+    "muffled/noisy/choppy sound"
+  ],
+  "next_comparison": "Beatrice Japanese-oriented official VST model in version0.2.0"
+}

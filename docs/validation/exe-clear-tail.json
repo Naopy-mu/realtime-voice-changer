@@ -1,0 +1,90 @@
+{
+  "test": "frozen helper exact-zero tail OFF/ON regression",
+  "audio_source": "generated voiced harmonics and exact digital silence; no microphone",
+  "frozen_helper": "D:\\realtime-voice-changer\\dist\\clear\\KoeSwitch\\engines\\KoeSwitch-VSTHost\\KoeSwitch-VSTHost.exe",
+  "frozen_helper_sha256": "88bcef88a54ae41a1434feeaa29261d4bd479993528d34b2b00b499223d487ad",
+  "acoustic_end_to_end_latency_ms": null,
+  "variants": [
+    {
+      "tail_protection": false,
+      "host_info": {
+        "ok": true,
+        "sample_rate": 48000,
+        "chunk_size": 624,
+        "engine": "Beatrice 2 VST3 (CPU)",
+        "voice_name": "つくよみちゃん (コーパス)",
+        "reported_latency_samples": 0,
+        "algorithmic_latency_base_ms": 37.5,
+        "vq_neighbors": 0,
+        "tail_protection": false,
+        "latency_note": "37.5 ms + resampler is a source design value; acoustic end-to-end latency is unmeasured"
+      },
+      "process_id": 28844,
+      "startup_390ms_peak": 0.0,
+      "active_peak": 0.03901557996869087,
+      "tail_samples": 18720,
+      "all_output_blocks_exactly_624_samples": true,
+      "first_52ms_tail_peak": 0.0,
+      "after_250ms_exact_zero": true,
+      "entire_tail_exact_zero": true,
+      "tail_rms_dbfs": {
+        "0_13ms": -300.0,
+        "13_26ms": -300.0,
+        "26_39ms": -300.0,
+        "39_52ms": -300.0,
+        "52_104ms": -300.0,
+        "200_250ms": -300.0,
+        "250_390ms": -300.0
+      },
+      "active_plugin_mean_ms": 0.6245541650666079,
+      "active_ipc_roundtrip_mean_ms": 0.6947291682687743,
+      "reset_silence_exact_zero": true,
+      "child_exit_code": 0,
+      "reader_alive_after_close": false,
+      "stdin_closed": true,
+      "stdout_closed": true
+    },
+    {
+      "tail_protection": true,
+      "host_info": {
+        "ok": true,
+        "sample_rate": 48000,
+        "chunk_size": 624,
+        "engine": "Beatrice 2 VST3 (CPU)",
+        "voice_name": "つくよみちゃん (コーパス)",
+        "reported_latency_samples": 0,
+        "algorithmic_latency_base_ms": 37.5,
+        "vq_neighbors": 0,
+        "tail_protection": true,
+        "latency_note": "37.5 ms + resampler is a source design value; acoustic end-to-end latency is unmeasured"
+      },
+      "process_id": 49992,
+      "startup_390ms_peak": 0.0,
+      "active_peak": 0.030596259981393814,
+      "tail_samples": 18720,
+      "all_output_blocks_exactly_624_samples": true,
+      "first_52ms_tail_peak": 0.01800370216369629,
+      "after_250ms_exact_zero": true,
+      "entire_tail_exact_zero": false,
+      "tail_rms_dbfs": {
+        "0_13ms": -40.075408628322705,
+        "13_26ms": -39.93630695285126,
+        "26_39ms": -42.08567297282241,
+        "39_52ms": -50.6435469317264,
+        "52_104ms": -78.5158576431664,
+        "200_250ms": -88.29394620451559,
+        "250_390ms": -300.0
+      },
+      "active_plugin_mean_ms": 0.6414916648888417,
+      "active_ipc_roundtrip_mean_ms": 0.7097708312358009,
+      "reset_silence_exact_zero": true,
+      "child_exit_code": 0,
+      "reader_alive_after_close": false,
+      "stdin_closed": true,
+      "stdout_closed": true
+    }
+  ],
+  "settings_unchanged": true,
+  "ok": true,
+  "wall_seconds": 4.167272699996829
+}

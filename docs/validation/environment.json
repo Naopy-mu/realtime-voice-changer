@@ -1,0 +1,15 @@
+﻿{
+    "os":  {
+               "Caption":  "Microsoft Windows 11 Home",
+               "Version":  "10.0.26200",
+               "OSArchitecture":  "64 ビット"
+           },
+    "cpu":  {
+                "Name":  "AMD Ryzen 7 7800X3D 8-Core Processor           "
+            },
+    "gpu":  {
+                "Name":  "AMD Radeon RX 7900 XTX",
+                "DriverVersion":  "32.0.32015.7029"
+            },
+    "memory_bytes":  68305797120
+}

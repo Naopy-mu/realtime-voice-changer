@@ -1,0 +1,36 @@
+{
+  "ready": {
+    "ok": true,
+    "sample_rate": 48000,
+    "chunk_size": 1248,
+    "engine": "Beatrice 2 VST3 (CPU)",
+    "voice_name": "つくよみちゃん (コーパス)",
+    "reported_latency_samples": 0,
+    "algorithmic_latency_base_ms": 37.5,
+    "latency_note": "37.5 ms + resampler is a source design value; acoustic end-to-end latency is unmeasured"
+  },
+  "audio": [
+    {
+      "process_ms": 1.2129000097047538,
+      "peak": 0.033721376210451126
+    },
+    {
+      "process_ms": 1.6903000068850815,
+      "peak": 0.0271928608417511
+    },
+    {
+      "process_ms": 1.5507999924011528,
+      "peak": 0.04544110223650932
+    },
+    {
+      "process_ms": 1.1094000074081123,
+      "peak": 0.06623861938714981
+    }
+  ],
+  "exit_code": 0,
+  "invalid_audio": {
+    "error": "VSTホストに届いた音声の長さが不正です。",
+    "error_type": "ValueError"
+  },
+  "invalid_exit_code": 1
+}

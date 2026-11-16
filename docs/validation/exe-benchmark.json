@@ -1,0 +1,42 @@
+{
+  "scope": "AI inference only; no microphone, device or output buffering",
+  "acoustic_end_to_end_ms": null,
+  "results": [
+    {
+      "factor": 1,
+      "audio_block_ms": 13,
+      "optimization": "torchscript",
+      "blocks": 120,
+      "mean_ms": 13.268117500289614,
+      "p50_ms": 12.708000002021436,
+      "p95_ms": 15.792720003810246,
+      "max_ms": 28.802300003007986,
+      "real_time_factor": 1.0206244230992012,
+      "finite_output": true
+    },
+    {
+      "factor": 2,
+      "audio_block_ms": 26,
+      "optimization": "torchscript",
+      "blocks": 120,
+      "mean_ms": 14.214543333703963,
+      "p50_ms": 13.146449993655551,
+      "p95_ms": 15.42071499934536,
+      "max_ms": 91.02599999459926,
+      "real_time_factor": 0.5467132051424601,
+      "finite_output": true
+    },
+    {
+      "factor": 4,
+      "audio_block_ms": 52,
+      "optimization": "torchscript",
+      "blocks": 120,
+      "mean_ms": 21.638610834027833,
+      "p50_ms": 20.170450006844476,
+      "p95_ms": 28.790465007477906,
+      "max_ms": 52.034799999091774,
+      "real_time_factor": 0.4161271314236122,
+      "finite_output": true
+    }
+  ]
+}
