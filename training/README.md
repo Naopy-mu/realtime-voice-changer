@@ -101,7 +101,9 @@ gpu04用の `remote_job.py` は学習セットの一段上に置きます。GPU�
 
 gpu04で開始した `main-01` の最終出力は、`output/main-01/paraphernalia_train_00010000/` です。成功を確認してからTOMLと各binを一組で戻します。単一話者モデルの話者IDは0です。GUIではTOMLを指定します。
 
-回収済みのTOMLは `models/main-01/paraphernalia_train_00010000/beatrice_paraphernalia_train_00010000.toml` です。公開テスト音声5.58秒でCPU変換が成功し、13msブロック当たりのAI推論は平均0.59ms、95パーセンタイル0.95msでした。測定範囲は `reports/main-01-model-validation.json` に記録しました。音声機器を含む遅延は未測定です。
+通常のWindowsユーザー向けに展開したTOMLは `models/kokage-mono-local/paraphernalia_train_00010000/beatrice_paraphernalia_train_00010000.toml` です。同じユーザーで、公開テスト音声5.58秒のCPU変換を確認しました。13msブロック当たりのAI推論は平均0.58ms、95パーセンタイル0.94msでした。測定範囲は `reports/desktop-kokage-model-validation.json` に記録しました。音声機器を含む遅延は未測定です。
+
+別のWindowsアカウントで使う場合は、そのアカウントで `models/main-01-export.zip` を自身が読めるフォルダーに展開し、そこにあるTOMLを指定します。検証用 `models/main-01/` は展開した検証アカウントのフォルダーです。
 
 戻したモデルをWindows側でロードし、HyperX入力で自然さ、残るサー音、語尾、モニター切替、遅延を確認します。0.3.2で動作確認した既存モデルと比較します。本学習モデルのリアルタイム変換と本人の声での音質改善は未確認です。
 

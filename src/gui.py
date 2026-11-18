@@ -252,7 +252,7 @@ class VoiceChangerWindow:
 
     def _build(self):
         root = self.root
-        root.title("こえスイッチ 0.3.3 — リアルタイムAI女声変換")
+        root.title("こえスイッチ 0.3.4 — リアルタイムAI女声変換")
         # Keep the controls usable on a 1080p screen with Windows display scaling.
         root.geometry("1000x880")
         root.minsize(900, 720)
@@ -515,8 +515,10 @@ class VoiceChangerWindow:
     def _refresh_beatrice_voices(self, strict=False):
         path = self.beatrice_model.get().strip()
         try:
-            # Fresh installs can show official choices before downloading assets.
-            options = read_beatrice_voices(path) if strict or (path and Path(path).is_file()) else VOICE_OPTIONS
+            # Do not stat configured paths before reading: Windows can raise
+            # PermissionError from is_file() itself. The bounded reader turns
+            # missing/unreadable TOML files into recoverable GUI errors.
+            options = read_beatrice_voices(path) if path or strict else VOICE_OPTIONS
         except ValueError as exc:
             self.voice_options = ()
             self.voice_combo.configure(values=())
@@ -559,9 +561,19 @@ class VoiceChangerWindow:
         variable = self.beatrice_plugin if kind == "plugin" else self.beatrice_model
         types = [("Beatrice VST3", "*.vst3 *.dll"), ("すべてのファイル", "*.*")] if kind == "plugin" else [("モデル設定", "*.toml")]
         current = Path(variable.get()) if variable.get() else app_dir()
+        try:
+            if current.is_file():
+                initial = current.parent
+            elif current.is_dir():
+                initial = current
+            else:
+                initial = current.parent if current.parent.is_dir() else app_dir()
+        except OSError:
+            # An inaccessible previous model must not prevent choosing another.
+            initial = app_dir()
         path = filedialog.askopenfilename(parent=self.root,
                 title="Beatrice VST3の実体ファイル" if kind == "plugin" else "日本語モデルのTOMLを選択",
-                initialdir=str(current.parent if current.is_file() else current), filetypes=types)
+                initialdir=str(initial), filetypes=types)
         if path:
             variable.set(path)
             if kind == "model":
@@ -628,7 +640,7 @@ class VoiceChangerWindow:
                 if not result["beatrice_plugin"] or not Path(result["beatrice_plugin"]).is_file():
                     raise ValueError("Beatrice VST3が見つかりません。「規約を確認してモデル取得」で準備するか、VST3の実体ファイルを選択してください。")
                 model = Path(result["beatrice_model"])
-                if not result["beatrice_model"] or not model.is_file() or model.suffix.lower() != ".toml":
+                if not result["beatrice_model"] or model.suffix.lower() != ".toml":
                     raise ValueError("日本語モデルのTOMLが見つかりません。モデルを取得するか、TOMLファイルを選択してください。")
                 self._refresh_beatrice_voices(strict=True)
                 result["beatrice_voice"] = self.beatrice_voice.get()

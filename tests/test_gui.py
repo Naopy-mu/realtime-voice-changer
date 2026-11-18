@@ -137,6 +137,12 @@ class SettingsTests(TemporaryPreferences):
 
 
 class BeatriceMetadataTests(TemporaryPreferences):
+    def test_permission_error_becomes_a_readable_metadata_error(self):
+        model = self.folder / "denied.toml"
+        with patch.object(Path, "open", side_effect=PermissionError(13, "アクセスが拒否されました", str(model))):
+            with self.assertRaisesRegex(ValueError, "モデルのTOMLを読み取れません.*アクセスが拒否"):
+                gui.read_beatrice_voices(model)
+
     def test_official_model_keeps_existing_voice_names_and_order(self):
         model = self.folder / "official.toml"
         model.write_text(OFFICIAL_MODEL_TOML, encoding="utf-8")
@@ -277,6 +283,62 @@ class HiddenGuiTests(TemporaryPreferences):
         self.assertEqual(window.voice_options, gui.VOICE_OPTIONS)
         window.start_button.invoke()
         self._pump_until(lambda: window.running and not window.busy)
+
+    def test_missing_saved_toml_opens_gui_and_allows_reselection(self):
+        plugin, official, _ = self._beatrice_assets()
+        missing = official.with_name("removed-model.toml")
+        settings.save_settings({"engine_type": "beatrice", "beatrice_plugin": str(plugin),
+                                "beatrice_model": str(missing), "beatrice_voice": 1})
+        audio = FakeAudio()
+        window = self._create_window(audio)
+        self.assertIn("モデルのTOMLを読み取れません", window.error.get())
+        self.assertEqual(tuple(window.voice_combo["values"]), ())
+        window.start_button.invoke()
+        self.assertFalse(window.busy)
+        self.assertEqual(audio.actions, [])
+        with patch("gui.filedialog.askopenfilename", return_value=str(official)) as dialog:
+            window.select_beatrice_file("model")
+        self.assertEqual(dialog.call_args.kwargs["initialdir"], str(official.parent))
+        self.assertEqual(window.error.get(), "")
+        self.assertEqual(window.voice_options, gui.VOICE_OPTIONS)
+        self.assertEqual(window._collect_settings(validate=True)["beatrice_model"], str(official))
+
+    def test_inaccessible_saved_toml_keeps_startup_and_reselection_usable(self):
+        plugin, denied, _ = self._beatrice_assets()
+        replacement = denied.with_name("readable-custom.toml")
+        replacement.write_text(CUSTOM_MODEL_TOML, encoding="utf-8")
+        settings.save_settings({"engine_type": "beatrice", "beatrice_plugin": str(plugin),
+                                "beatrice_model": str(denied), "beatrice_voice": 1})
+        original_open, original_is_file = Path.open, Path.is_file
+
+        def denied_open(path, *args, **kwargs):
+            if path == denied:
+                raise PermissionError(13, "アクセスが拒否されました", str(path))
+            return original_open(path, *args, **kwargs)
+
+        def denied_is_file(path):
+            if path == denied:
+                raise PermissionError(13, "アクセスが拒否されました", str(path))
+            return original_is_file(path)
+
+        audio = FakeAudio()
+        with patch.object(Path, "open", denied_open), patch.object(Path, "is_file", denied_is_file):
+            window = self._create_window(audio)
+            self.assertIn("モデルのTOMLを読み取れません", window.error.get())
+            self.assertIn("アクセスが拒否", window.error.get())
+            self.assertEqual(tuple(window.voice_combo["values"]), ())
+            with self.assertRaisesRegex(ValueError, "モデルのTOMLを読み取れません"):
+                window._collect_settings(validate=True)
+            window.start_button.invoke()
+            self.assertFalse(window.busy)
+            self.assertEqual(audio.actions, [])
+            with patch("gui.filedialog.askopenfilename", return_value=str(replacement)) as dialog:
+                window.select_beatrice_file("model")
+            self.assertEqual(dialog.call_args.kwargs["initialdir"], str(self.folder))
+            self.assertEqual(window.error.get(), "")
+            self.assertEqual(window.beatrice_voice.get(), 0)
+            self.assertEqual(window._collect_settings(validate=True)["beatrice_model"], str(replacement))
+        self.assertEqual(audio.actions, [])
 
     def test_monitor_and_gain_changes_preserve_call_while_running(self):
         settings.save_settings({"model_dir": "models", "input_device": MIC_IDENTITY})
