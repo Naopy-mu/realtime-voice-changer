@@ -177,10 +177,29 @@ class AudioController:
         self.stats = {}
         self.times = deque(maxlen=200)
         self.roundtrips = deque(maxlen=200)
+        self.denoise_times = deque(maxlen=200)
         self.input_peak = 0.0
         self.started_at = 0.0
         self.last_input_at = 0.0
         self.capture_epoch = 0
+        self.voice_diagnostic = None
+
+    def start_voice_diagnostic(self):
+        if not self.running:
+            raise RuntimeError('先に変換を開始してください。')
+        if self.voice_diagnostic and self.voice_diagnostic.active:
+            raise RuntimeError('診断はすでに進行中です。')
+        if self.voice_diagnostic:
+            self.voice_diagnostic.cancel()
+        from voice_diagnostics import VoiceDiagnosticSession
+        self.voice_diagnostic = VoiceDiagnosticSession()
+
+    def voice_diagnostic_snapshot(self):
+        return self.voice_diagnostic.snapshot() if self.voice_diagnostic else None
+
+    def cancel_voice_diagnostic(self):
+        if self.voice_diagnostic:
+            self.voice_diagnostic.cancel()
 
     def set_monitor(self, enabled):
         self.router.set_monitor(enabled)
@@ -221,12 +240,14 @@ class AudioController:
                           call_signal_samples=0, monitor_signal_samples=0,
                           call_sent_nonzero_samples=0, monitor_sent_nonzero_samples=0,
                           converted_peak=0., converted_session_peak=0.,
+                          converted_rms=0., input_rms=0., input_session_peak=0.,
                           input_zero_callbacks=0, input_zero_blocks=0,
                           call_output_peak=0., monitor_output_peak=0.,
                           call_clipped_samples=0, monitor_clipped_samples=0,
                           rejected_late_blocks=0)
         self.times.clear()
         self.roundtrips.clear()
+        self.denoise_times.clear()
         self.inputs.clear()
         self.stop_event.clear()
         self.input_event.clear()
@@ -239,6 +260,7 @@ class AudioController:
             self.stats['engine_name'] = getattr(engine, 'engine_name', 'AI音声変換')
             self.stats['sample_rate'] = getattr(engine, 'sample_rate', 16000)
             self.stats['model_delay_estimate_ms'] = getattr(engine, 'model_delay_estimate_ms', None)
+            self.stats['enhancement_delay_ms'] = getattr(engine, 'enhancement_delay_ms', 0.)
             latency = max(.005, min(.2, float(settings.get('device_latency_ms', 10))/1000))
             devs = enumerate_devices()
             devices = {d['id']: d for d in devs}
@@ -296,6 +318,8 @@ class AudioController:
                     now = time.perf_counter()
                     self.last_input_at = now
                     self.input_peak = float(np.max(np.abs(indata)))
+                    self.stats['input_rms'] = float(np.sqrt(np.mean(indata[:, 0]**2)))
+                    self.stats['input_session_peak'] = max(self.stats['input_session_peak'], self.input_peak)
                     if not np.any(indata[:, 0]):
                         self.stats['input_zero_callbacks'] += 1
                     if status:
@@ -441,12 +465,15 @@ class AudioController:
                 self.times.append(getattr(engine, 'last_inference_ms', elapsed))
                 if hasattr(engine, 'last_roundtrip_ms'):
                     self.roundtrips.append(engine.last_roundtrip_ms)
+                if hasattr(engine, 'last_denoise_ms'):
+                    self.denoise_times.append(engine.last_denoise_ms)
                 if input_epoch != self.capture_epoch:
                     continue
                 if len(converted) != len(audio) or not np.isfinite(converted).all():
                     raise RuntimeError('AIが不正な音声データを返しました。')
                 peak = float(np.max(np.abs(converted))) if len(converted) else 0.
                 self.stats['converted_peak'] = peak
+                self.stats['converted_rms'] = float(np.sqrt(np.mean(converted**2))) if len(converted) else 0.
                 self.stats['converted_session_peak'] = max(self.stats['converted_session_peak'], peak)
                 output = converter.up(converted)
                 if not self.stop_event.is_set():
@@ -463,12 +490,24 @@ class AudioController:
                         continue
                     self.router.publish(output, epoch, origin)
                     self.stats['processed_blocks'] += 1
+                    diagnostic = self.voice_diagnostic
+                    if diagnostic and diagnostic.active:
+                        try:
+                            diagnostic.offer(x, output)
+                        except Exception as exc:
+                            # Diagnostics must never stop the actual voice path.
+                            self.stats['voice_diagnostic_error'] = str(exc)
+                            try:
+                                diagnostic.abort(str(exc))
+                            except Exception:
+                                self.voice_diagnostic = None
         except Exception as exc:
             self._fail(f'変換を停止しました: {exc}（地声は送信しません）')
             traceback.print_exc()
         finally:
             self.router.silence()
             self.running = False
+            self.cancel_voice_diagnostic()
             self._close_streams()
             engine.close()
 
@@ -479,11 +518,13 @@ class AudioController:
         self.router.silence()
         self.input_event.set()
         self._close_streams()
+        self.cancel_voice_diagnostic()
         if self.worker and self.worker is not threading.current_thread():
             self.worker.join(5)
         with self.input_lock:
             self.inputs.clear()
         self.input_peak = 0.
+        self.stats['input_rms'] = 0.
 
     def snapshot(self):
         times = list(self.times)
@@ -492,6 +533,8 @@ class AudioController:
                       inference_ms=float(np.mean(times)) if times else 0.,
                       inference_p95_ms=float(np.percentile(times, 95)) if times else 0.,
                       host_roundtrip_ms=float(np.mean(list(self.roundtrips))) if self.roundtrips else None,
+                      denoise_ms=float(np.mean(list(self.denoise_times))) if self.denoise_times else 0.,
+                      denoise_p95_ms=float(np.percentile(list(self.denoise_times), 95)) if self.denoise_times else 0.,
                       call_queue_ms=self.router.call.size/RATE*1000,
                       monitor_queue_ms=self.router.monitor.size/RATE*1000,
                       dropped_call=self.router.call.dropped, dropped_monitor=self.router.monitor.dropped,

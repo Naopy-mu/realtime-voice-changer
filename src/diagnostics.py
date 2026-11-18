@@ -136,7 +136,46 @@ def live_test(model_dir, input_device, output_device, monitor_device, factor=2):
     return report
 
 
-def gui_live_test():
+def enhancement_check():
+    """Check the actual bundled neural filter independently of audio devices."""
+    from noise_suppression import StreamingNoiseSuppressor
+    suppressor = StreamingNoiseSuppressor('balanced')
+    block = 624
+    zeros = np.zeros(block, np.float32)
+    result = dict(source='generated harmonics; no microphone or audio devices',
+                  mode='balanced', algorithmic_delay_design_ms=suppressor.delay_ms,
+                  acoustic_end_to_end_ms=None, subjective_quality_verified=False)
+    timings, converted = [], []
+    try:
+        startup = [suppressor.process(zeros) for _ in range(5)]
+        result['startup_peak'] = float(np.max(np.abs(np.concatenate(startup))))
+        assert result['startup_peak'] == 0., 'unexpected audio during initial silence'
+        t = np.arange(block*80, dtype=np.float32)/48000.
+        source = (.08*np.sin(2*np.pi*180*t)+.035*np.sin(2*np.pi*360*t)
+                  +.01*np.sin(2*np.pi*540*t)).astype(np.float32)
+        for start in range(0, len(source), block):
+            begin = time.perf_counter()
+            output = suppressor.process(source[start:start+block])
+            timings.append((time.perf_counter()-begin)*1000)
+            assert output.shape == (block,) and np.isfinite(output).all()
+            converted.append(output)
+        audio = np.concatenate(converted)
+        result['output_samples'] = len(audio)
+        result['input_samples'] = len(source)
+        result['output_peak'] = float(np.max(np.abs(audio)))
+        assert result['output_peak'] > 1e-6, 'no neural-filter output'
+        result['mean_processing_ms'] = float(np.mean(timings))
+        result['p95_processing_ms'] = float(np.percentile(timings, 95))
+        suppressor.reset()
+        result['reset_silence_peak'] = float(np.max(np.abs(suppressor.process(zeros))))
+        assert result['reset_silence_peak'] == 0., 'old audio survived reset'
+    finally:
+        suppressor.close()
+    result['ok'] = True
+    return result
+
+
+def gui_live_test(with_voice_diagnostic=False):
     """Exercise the GUI's real background start/stop path with final gains zero.
 
     Uses saved device selections, but never saves the diagnostic volume changes.
@@ -161,10 +200,11 @@ def gui_live_test():
     state = 'starting'
     marker = 0
     failed = ''
+    voice_diagnostic_done = False
     window.toggle_start()
 
     def advance():
-        nonlocal state, marker, failed
+        nonlocal state, marker, failed, voice_diagnostic_done
         stats = window.controller.snapshot()
         error = str(stats.get('error') or window.error.get() or '')
         if time.monotonic() > deadline:
@@ -177,10 +217,35 @@ def gui_live_test():
             return
         blocks = stats.get('processed_blocks',0)
         if state == 'starting' and window.running and blocks >= 30:
+            if with_voice_diagnostic and not voice_diagnostic_done:
+                window.start_voice_diagnostic()
+                state = 'voice_diagnostic'
+                root.after(100, advance)
+                return
             result['phases'].append(dict(phase='monitor_on', **stats))
             window.toggle_monitor()
             marker = blocks
             state = 'off'
+        elif state == 'voice_diagnostic':
+            diagnostic = window.controller.voice_diagnostic_snapshot()
+            if diagnostic and diagnostic['phase'] == 'done':
+                value = diagnostic['result']
+                if value['audio_file_saved'] or value['secondary_microphone_opened']:
+                    failed = 'Diagnostic unexpectedly opened or saved secondary audio'
+                    window.close()
+                    return
+                if value['quiet']['seconds'] != 2. or value['speech']['seconds'] != 12.:
+                    failed = 'Diagnostic phases did not collect their complete input'
+                    window.close()
+                    return
+                result['voice_diagnostic'] = value
+                result['voice_diagnostic_scope'] = 'Automated GUI path; no spoken reading requested; not a naturalness test'
+                voice_diagnostic_done = True
+                state = 'starting'
+            elif diagnostic and diagnostic['phase'] in ('error', 'cancelled'):
+                failed = diagnostic['error'] or 'Voice diagnostic was cancelled'
+                window.close()
+                return
         elif state == 'off' and blocks-marker >= 20:
             if stats['monitor_queue_ms'] != 0:
                 failed = 'Monitor queue did not clear'

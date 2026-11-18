@@ -1,0 +1,8 @@
+# torch and torchaudio are installed separately from the official cu118 index.
+# Keep this environment separate from the Windows inference application's venv.
+numpy==1.26.4
+scipy==1.14.1
+soundfile==0.13.1
+pyworld==0.3.5
+tensorboard==2.20.0
+tqdm==4.67.1

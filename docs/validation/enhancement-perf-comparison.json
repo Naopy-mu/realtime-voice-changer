@@ -1,0 +1,34 @@
+[
+  {
+    "label": "source",
+    "source": "generated harmonics; no microphone or audio devices",
+    "mode": "balanced",
+    "algorithmic_delay_design_ms": 20.0,
+    "acoustic_end_to_end_ms": null,
+    "subjective_quality_verified": false,
+    "startup_peak": 0.0,
+    "output_samples": 49920,
+    "input_samples": 49920,
+    "output_peak": 0.09762313961982727,
+    "mean_processing_ms": 1.8778775001919712,
+    "p95_processing_ms": 3.0718750014784746,
+    "reset_silence_peak": 0.0,
+    "ok": true
+  },
+  {
+    "label": "exe",
+    "source": "generated harmonics; no microphone or audio devices",
+    "mode": "balanced",
+    "algorithmic_delay_design_ms": 20.0,
+    "acoustic_end_to_end_ms": null,
+    "subjective_quality_verified": false,
+    "startup_peak": 0.0,
+    "output_samples": 49920,
+    "input_samples": 49920,
+    "output_peak": 0.09762313961982727,
+    "mean_processing_ms": 1.9043937501919572,
+    "p95_processing_ms": 3.050359998087515,
+    "reset_silence_peak": 0.0,
+    "ok": true
+  }
+]

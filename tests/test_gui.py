@@ -1,8 +1,9 @@
 """Hidden GUI integration checks: no real audio, hotkeys, or user preferences.
 
 Run with ``python -m unittest discover -s tests -v``. GUI checks skip on hosts
-without a display. Model files used here are empty placeholders; the fake audio
-controller deliberately performs no AI inference or device access.
+without a display. Model weights used here are empty placeholders; the fake
+audio controller performs no AI inference or device access. TOML files
+contain metadata fixtures; their corresponding model weights remain empty.
 """
 from __future__ import annotations
 
@@ -23,6 +24,27 @@ import settings
 
 
 MIC_IDENTITY = {"name": "マイク AG03MK2", "hostapi": "Windows WASAPI"}
+OFFICIAL_MODEL_TOML = '''[model]
+version = "2.0.0-rc.0"
+name = "Beatrice 2.0.0-rc.0 公式モデル 1"
+[voice.0]
+name = "つくよみちゃん (UTAU)"
+[voice.1]
+name = "つくよみちゃん (コーパス)"
+[voice.2]
+name = "刻鳴時雨"
+[voice.3]
+name = "OLUNE"
+'''
+CUSTOM_MODEL_TOML = '''[model]
+version = "2.0.0-rc.0"
+name = "custom metadata fixture"
+[voice.0]
+name = "木陰モノ テスト用"
+average_pitch = 63.5
+[voice.0.portrait]
+path = "noimage.png"
+'''
 
 
 class FakeAudio:
@@ -114,6 +136,30 @@ class SettingsTests(TemporaryPreferences):
         self.assertEqual(settings.load_settings(), ({"monitor_enabled": False}, None))
 
 
+class BeatriceMetadataTests(TemporaryPreferences):
+    def test_official_model_keeps_existing_voice_names_and_order(self):
+        model = self.folder / "official.toml"
+        model.write_text(OFFICIAL_MODEL_TOML, encoding="utf-8")
+        self.assertEqual(gui.read_beatrice_voices(model), gui.VOICE_OPTIONS)
+
+    def test_custom_model_reads_only_its_own_voice_ids_and_names(self):
+        model = self.folder / "custom.toml"
+        model.write_text(CUSTOM_MODEL_TOML, encoding="utf-8")
+        self.assertEqual(gui.read_beatrice_voices(model), ((0, "ID 0  木陰モノ テスト用"),))
+
+    def test_malformed_or_unsupported_metadata_has_readable_error(self):
+        model = self.folder / "invalid.toml"
+        for content in ("[broken", "", '[model]\nversion="old"',
+                        '[model]\nversion="2.0.0-rc.0"\n[voice.0]\nname=3',
+                        '[model]\nversion="2.0.0-rc.0"\n[voice.bad]\nname="bad"',
+                        '[model]\nversion="2.0.0-rc.0"\n[voice.2147483648]\nname="bad"',
+                        "#" * (1024 * 1024 + 1)):
+            with self.subTest(content=content[:80]):
+                model.write_text(content, encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "モデルのTOMLを読み取れません"):
+                    gui.read_beatrice_voices(model)
+
+
 class HiddenGuiTests(TemporaryPreferences):
     def setUp(self):
         super().setUp()
@@ -173,12 +219,64 @@ class HiddenGuiTests(TemporaryPreferences):
         plugin = folder / "beatrice.vst3"
         model = folder / "model.toml"
         plugin.touch()
-        model.touch()
+        model.write_text(OFFICIAL_MODEL_TOML, encoding="utf-8")
         for name in gui.BEATRICE_FILES:
             (folder / name).touch()
         manifest = {"plugin": str(plugin.relative_to(self.folder)), "model": str(model.relative_to(self.folder))}
         (folder / "installation.json").write_text(json.dumps(manifest), encoding="utf-8")
         return plugin, model, manifest
+
+    def test_selecting_single_voice_model_uses_its_name_and_id_zero(self):
+        _, official, _ = self._beatrice_assets()
+        custom = official.with_name("custom.toml")
+        custom.write_text(CUSTOM_MODEL_TOML, encoding="utf-8")
+        settings.save_settings({})
+        audio = FakeAudio()
+        window = self._create_window(audio)
+        self.assertEqual(window.beatrice_voice.get(), 1)
+        with patch("gui.filedialog.askopenfilename", return_value=str(custom)):
+            window.select_beatrice_file("model")
+        self.assertEqual(window.beatrice_voice.get(), 0)
+        self.assertEqual(tuple(window.voice_combo["values"]), ("ID 0  木陰モノ テスト用",))
+        self.assertEqual(window.voice_label.get(), "ID 0  木陰モノ テスト用")
+        window.start_button.invoke()
+        self._pump_until(lambda: window.running and not window.busy)
+        self.assertEqual(audio.config["beatrice_voice"], 0)
+        self.assertEqual(audio.config["beatrice_model"], str(custom))
+        window._persist()
+        saved, _ = settings.load_settings()
+        self.assertEqual(saved["beatrice_voice"], 0)
+
+    def test_saved_custom_model_replaces_unavailable_official_voice_id(self):
+        plugin, model, _ = self._beatrice_assets()
+        model.write_text(CUSTOM_MODEL_TOML, encoding="utf-8")
+        settings.save_settings({"engine_type": "beatrice", "beatrice_plugin": str(plugin),
+                                "beatrice_model": str(model), "beatrice_voice": 1})
+        window = self._create_window(FakeAudio())
+        self.assertEqual(window.beatrice_voice.get(), 0)
+        self.assertEqual(window.voice_label.get(), "ID 0  木陰モノ テスト用")
+        self.assertEqual(window._collect_settings(validate=True)["beatrice_voice"], 0)
+
+    def test_invalid_toml_blocks_start_and_valid_reselection_recovers(self):
+        _, official, _ = self._beatrice_assets()
+        invalid = official.with_name("broken.toml")
+        invalid.write_text("[broken", encoding="utf-8")
+        settings.save_settings({})
+        audio = FakeAudio()
+        window = self._create_window(audio)
+        with patch("gui.filedialog.askopenfilename", return_value=str(invalid)):
+            window.select_beatrice_file("model")
+        self.assertIn("モデルのTOMLを読み取れません", window.error.get())
+        self.assertEqual(tuple(window.voice_combo["values"]), ())
+        window.start_button.invoke()
+        self.assertEqual(audio.actions, [])
+        self.assertFalse(window.busy)
+        with patch("gui.filedialog.askopenfilename", return_value=str(official)):
+            window.select_beatrice_file("model")
+        self.assertEqual(window.error.get(), "")
+        self.assertEqual(window.voice_options, gui.VOICE_OPTIONS)
+        window.start_button.invoke()
+        self._pump_until(lambda: window.running and not window.busy)
 
     def test_monitor_and_gain_changes_preserve_call_while_running(self):
         settings.save_settings({"model_dir": "models", "input_device": MIC_IDENTITY})
@@ -256,6 +354,7 @@ class HiddenGuiTests(TemporaryPreferences):
         self.assertEqual(window.pitch_shift.get(), 7)
         self.assertEqual(window.vq_neighbors.get(), 0)
         self.assertTrue(window.tail_protection.get())
+        self.assertEqual(window.clarity_mode.get(), "off")
         self.assertEqual(Path(window.beatrice_plugin.get()), plugin)
         self.assertEqual(Path(window.beatrice_model.get()), model)
         # Beatrice validation is independent of the legacy model files.
@@ -267,6 +366,8 @@ class HiddenGuiTests(TemporaryPreferences):
         window.vq_combo.current(1)
         window._vq_changed()
         window.tail_check.invoke()
+        window.clarity_combo.current(2)
+        window._clarity_changed()
         window.start_button.invoke()
         self._pump_until(lambda: window.running and not window.busy)
         self.assertEqual(audio.config["engine_type"], "beatrice")
@@ -276,11 +377,13 @@ class HiddenGuiTests(TemporaryPreferences):
         self.assertEqual(audio.config["formant_shift"], .5)
         self.assertEqual(audio.config["vq_neighbors"], 2)
         self.assertFalse(audio.config["tail_protection"])
+        self.assertEqual(audio.config["clarity_mode"], "strong")
         self.assertEqual(str(window.engine_combo["state"]), "disabled")
         self.assertEqual(str(window.voice_combo["state"]), "disabled")
         self.assertEqual(str(window.output_buffer_combo["state"]), "disabled")
         self.assertEqual(str(window.vq_combo["state"]), "disabled")
         self.assertIn("disabled", window.tail_check.state())
+        self.assertEqual(str(window.clarity_combo["state"]), "disabled")
         window.start_button.invoke()
         self._pump_until(lambda: not window.running and not window.busy)
         window._persist()
@@ -289,6 +392,7 @@ class HiddenGuiTests(TemporaryPreferences):
         self.assertEqual(restored["beatrice_model"], manifest["model"])
         self.assertEqual(restored["vq_neighbors"], 2)
         self.assertFalse(restored["tail_protection"])
+        self.assertEqual(restored["clarity_mode"], "strong")
 
     def test_fresh_install_selects_japanese_engine_before_assets_exist(self):
         (self.folder / "settings.json").unlink()
@@ -330,6 +434,96 @@ class HiddenGuiTests(TemporaryPreferences):
         stats["monitor_clipped_samples"] = 0
         window._display_stats(stats)
         self.assertNotIn("音割れ", window.output_peak_text.get())
+
+    def test_clarity_control_restores_explicit_off(self):
+        settings.save_settings({"engine_type": "llvc", "clarity_mode": "off"})
+        window = self._create_window(FakeAudio())
+        self.assertEqual(window.clarity_mode.get(), "off")
+        self.assertEqual(window.clarity_label.get(), "切")
+        self.assertEqual(window._collect_settings()["clarity_mode"], "off")
+
+    def test_clarity_defaults_off_for_legacy_preferences(self):
+        # Legacy preferences omit clarity_mode.
+        window = self._create_window(FakeAudio())
+        self.assertEqual(window.clarity_mode.get(), "off")
+        window.clarity_combo.current(2)
+        window._clarity_changed()
+        window._persist()
+        restored, _ = settings.load_settings()
+        self.assertEqual(restored["clarity_mode"], "strong")
+
+    def test_invalid_clarity_preference_falls_back_to_off(self):
+        settings.save_settings({"engine_type": "llvc", "clarity_mode": []})
+        window = self._create_window(FakeAudio())
+        self.assertEqual(window.clarity_mode.get(), "off")
+
+    def test_explicit_balanced_clarity_is_preserved(self):
+        settings.save_settings({"engine_type": "llvc", "clarity_mode": "balanced"})
+        window = self._create_window(FakeAudio())
+        self.assertEqual(window.clarity_mode.get(), "balanced")
+        self.assertEqual(window.clarity_label.get(), "標準")
+        self.assertEqual(window._collect_settings()["clarity_mode"], "balanced")
+
+    def test_explicit_strong_clarity_is_preserved(self):
+        settings.save_settings({"engine_type": "llvc", "clarity_mode": "strong"})
+        window = self._create_window(FakeAudio())
+        self.assertEqual(window.clarity_mode.get(), "strong")
+        self.assertEqual(window.clarity_label.get(), "強")
+        self.assertEqual(window._collect_settings()["clarity_mode"], "strong")
+
+    def test_digital_levels_and_denoise_cost_do_not_claim_total_latency(self):
+        window = self._create_window(FakeAudio())
+        window._display_stats(dict(processed_blocks=10, input_rms=.01, input_session_peak=.5,
+                                   inference_ms=1., denoise_ms=.2, denoise_p95_ms=.3,
+                                   enhancement_delay_ms=20.))
+        self.assertIn("-40.0 dBFS", window.input_level_text.get())
+        self.assertIn("-6.0 dBFS", window.input_level_text.get())
+        self.assertIn("0.2 ms", window.denoise_status.get())
+        self.assertIn("0.3 ms", window.denoise_status.get())
+        self.assertIn("設計値 20.0 ms", window.denoise_status.get())
+        self.assertIn("全体遅延ではありません", window.denoise_status.get())
+        self.assertIn("1.0 ms", window.performance.get())
+        window._display_stats(dict(input_rms=0, input_session_peak=0))
+        self.assertIn("−∞ dBFS", window.input_level_text.get())
+        self.assertEqual(window.denoise_status.get(), "ノイズ抑制: 計測値なし")
+        window._display_stats(dict(processed_blocks=10, enhancement_delay_ms=0., denoise_ms=0., denoise_p95_ms=0.))
+        self.assertEqual(window.denoise_status.get(), "ノイズ抑制: 切")
+
+    def test_voice_diagnostic_is_triggered_by_gui_countdown_and_exports_only_numbers(self):
+        audio = FakeAudio()
+        audio.profile = None
+        audio.start_voice_diagnostic = lambda: setattr(audio, 'profile', dict(phase='quiet', seconds_remaining=2, result=None, error=''))
+        audio.voice_diagnostic_snapshot = lambda: audio.profile
+        window = self._create_window(audio)
+        window.running = True
+        audio.running = True
+        window.start_voice_diagnostic()
+        self.assertIsNone(audio.profile)
+        self.assertIn('3秒後', window.voice_diagnostic_text.get())
+        with patch('gui.time.monotonic', return_value=window._voice_countdown+1):
+            window._update_voice_diagnostic()
+        self.assertEqual(audio.profile['phase'], 'quiet')
+        self.assertIn('黙って', window.voice_diagnostic_text.get())
+        audio.profile = dict(phase='speaking', seconds_remaining=12, result=None, error='')
+        window._update_voice_diagnostic()
+        self.assertIn('普段の声', window.voice_diagnostic_text.get())
+        audio.profile = dict(phase='done', seconds_remaining=0, error='', result=dict(
+            started_utc='test-session', pitch_median_hz=140., audio_file_saved=False))
+        window._update_voice_diagnostic()
+        self.assertIn('測定完了', window.voice_diagnostic_text.get())
+        report = json.loads((self.folder/'logs/voice-diagnostic.json').read_text(encoding='utf-8'))
+        self.assertEqual(report['result']['pitch_median_hz'], 140.)
+        self.assertFalse(report['result']['audio_file_saved'])
+
+    def test_stopping_conversion_during_diagnostic_countdown_cancels_it(self):
+        window = self._create_window(FakeAudio())
+        window.running = True
+        window.start_voice_diagnostic()
+        window.running = False
+        window._update_voice_diagnostic()
+        self.assertIsNone(window._voice_countdown)
+        self.assertIn('中止', window.voice_diagnostic_text.get())
+        self.assertEqual(str(window.voice_diagnostic_button['state']), 'disabled')
 
     def test_legacy_engine_preserved_and_switch_changes_buffer_default(self):
         self._beatrice_assets()

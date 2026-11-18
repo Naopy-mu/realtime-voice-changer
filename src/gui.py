@@ -10,8 +10,10 @@ import math
 import os
 from pathlib import Path
 import queue
+import re
 import threading
 import time
+import tomllib
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 import webbrowser
@@ -25,9 +27,46 @@ VOICE_OPTIONS = ((1, "ID 1  つくよみちゃん（コーパス）"),
                  (0, "ID 0  つくよみちゃん（UTAU）"),
                  (2, "ID 2  刻鳴時雨"), (3, "ID 3  OLUNE"))
 VQ_OPTIONS = ((0, "切"), (2, "弱"), (4, "標準"), (8, "強"))
+CLARITY_OPTIONS = (("off", "切"), ("balanced", "標準"), ("strong", "強"))
 BEATRICE_TERMS = "https://prj-beatrice.com/2.0.0-rc.0-official-model-1-terms"
 BEATRICE_FILES = ("phone_extractor.bin", "pitch_estimator.bin", "waveform_generator.bin",
                   "embedding_setter.bin", "speaker_embeddings.bin")
+
+
+def read_beatrice_voices(path):
+    """Read bounded model metadata without importing the separate GPL VST host."""
+    path = Path(path)
+    try:
+        with path.open("rb") as stream:
+            payload = stream.read(1024 * 1024 + 1)
+        if len(payload) > 1024 * 1024:
+            raise ValueError("TOMLは1MB以内にしてください。")
+        config = tomllib.loads(payload.decode("utf-8"))
+        model = config.get("model")
+        if not isinstance(model, dict) or model.get("version") != "2.0.0-rc.0":
+            raise ValueError("Beatrice 2.0.0-rc.0形式のモデルを選択してください。")
+        voices = config.get("voice")
+        if not isinstance(voices, dict) or not voices:
+            raise ValueError("モデルに変換先の声がありません。")
+        names = {}
+        for key, voice in voices.items():
+            if not re.fullmatch(r"0|[1-9][0-9]{0,9}", key) or not isinstance(voice, dict):
+                raise ValueError("モデルの話者IDまたは声の設定が正しくありません。")
+            identifier = int(key)
+            if identifier > 2147483647:
+                raise ValueError("モデルの話者IDがVST3の対応範囲を超えています。")
+            name = voice.get("name", "")
+            if not isinstance(name, str):
+                raise ValueError("モデルの声の名前が正しくありません。")
+            names[identifier] = " ".join(name.split())
+        # Preserve the established order and Japanese labels for official model 1.
+        if names == {0: "つくよみちゃん (UTAU)", 1: "つくよみちゃん (コーパス)",
+                     2: "刻鳴時雨", 3: "OLUNE"}:
+            return VOICE_OPTIONS
+        return tuple((identifier, f"ID {identifier}" + (f"  {name}" if name else ""))
+                     for identifier, name in sorted(names.items()))
+    except (OSError, UnicodeError, ValueError) as exc:
+        raise ValueError(f"モデルのTOMLを読み取れません: {exc}") from exc
 
 
 def _configure_logging():
@@ -122,6 +161,7 @@ class VoiceChangerWindow:
         self._diagnostics_last_error = ""
         self._snapshot_last_error = ""
         self.setup_active = False
+        self._beatrice_metadata_error = ""
         self._installation = self._read_installation()
         engine = self.saved.get("engine_type")
         if engine not in ENGINE_LABELS:
@@ -134,14 +174,18 @@ class VoiceChangerWindow:
         self.beatrice_plugin = tk.StringVar(value=self._resolve_asset(self.saved.get("beatrice_plugin") or self._installation.get("plugin", "")))
         self.beatrice_model = tk.StringVar(value=self._resolve_asset(self.saved.get("beatrice_model") or self._installation.get("model", "")))
         voice = self.saved.get("beatrice_voice", 1)
-        self.beatrice_voice = tk.IntVar(value=voice if voice in (0, 1, 2, 3) else 1)
-        self.voice_label = tk.StringVar(value=dict(VOICE_OPTIONS)[self.beatrice_voice.get()])
+        self.beatrice_voice = tk.IntVar(value=voice if isinstance(voice, int) and not isinstance(voice, bool) and voice >= 0 else 1)
+        self.voice_options = VOICE_OPTIONS
+        self.voice_label = tk.StringVar()
         self.pitch_shift = tk.DoubleVar(value=self._number("pitch_shift", 7, -12, 12))
         self.formant_shift = tk.DoubleVar(value=self._number("formant_shift", 0, -2, 2))
         vq_neighbors = self.saved.get("vq_neighbors", 0)
         self.vq_neighbors = tk.IntVar(value=vq_neighbors if vq_neighbors in (0, 2, 4, 8) else 0)
         self.vq_label = tk.StringVar(value=dict(VQ_OPTIONS)[self.vq_neighbors.get()])
         self.tail_protection = tk.BooleanVar(value=bool(self.saved.get("tail_protection", True)))
+        clarity_mode = self.saved.get("clarity_mode", "off")
+        self.clarity_mode = tk.StringVar(value=clarity_mode if isinstance(clarity_mode, str) and clarity_mode in dict(CLARITY_OPTIONS) else "off")
+        self.clarity_label = tk.StringVar(value=dict(CLARITY_OPTIONS)[self.clarity_mode.get()])
         saved_model = Path(str(self.saved.get("model_dir", "models")))
         if not saved_model.is_absolute():
             saved_model = app_dir() / saved_model
@@ -162,11 +206,18 @@ class VoiceChangerWindow:
         self.error = tk.StringVar(value=load_error or "")
         self.performance = tk.StringVar(value="AI推論: —    入力待ち: —    ソフト内経過: —")
         self.engine_status = tk.StringVar(value="CPU方式 — モデルの遅延と入出力を含む遅延は別に扱います")
+        self.denoise_status = tk.StringVar(value="ノイズ抑制: 計測値なし")
         self.buffers = tk.StringVar(value="出力待ち: —    機器バッファー: —")
         self.loss = tk.StringVar(value="破棄ブロック: 入力 0 / 通話 0 / モニター 0    出力欠落: 0")
         self.hotkey_note = tk.StringVar(value="ショートカットを登録中…")
         self.output_peak_text = tk.StringVar(value="出力ピーク 通話 — / 自分 —")
+        self.input_level_text = tk.StringVar(value="入力RMS（現在） — / 今回の入力ピーク —（デジタル値）")
+        self.voice_diagnostic_text = tk.StringVar(value="変換を開始してから測定できます。音声は保存しません。")
+        self._voice_countdown = None
+        self._voice_diagnostic_active = False
+        self._voice_diagnostic_saved = None
         self._build()
+        self._refresh_beatrice_voices()
         self._update_engine_panel()
         self.refresh_devices(initial=True)
         self._update_monitor_button()
@@ -201,7 +252,7 @@ class VoiceChangerWindow:
 
     def _build(self):
         root = self.root
-        root.title("こえスイッチ 0.2.1 — リアルタイムAI女声変換")
+        root.title("こえスイッチ 0.3.3 — リアルタイムAI女声変換")
         # Keep the controls usable on a 1080p screen with Windows display scaling.
         root.geometry("1000x880")
         root.minsize(900, 720)
@@ -271,8 +322,14 @@ class VoiceChangerWindow:
         self.meter.grid(row=2, column=1, sticky="ew", padx=(0, 12), pady=(6, 0))
         self.peak_label = ttk.Label(levels, text="—", width=6)
         self.peak_label.grid(row=2, column=2)
+        ttk.Label(levels, textvariable=self.input_level_text, foreground="#586780").grid(row=3, column=0, columnspan=3, sticky="w", pady=(6, 0))
         self.output_peak_label = ttk.Label(levels, textvariable=self.output_peak_text, foreground="#586780")
-        self.output_peak_label.grid(row=3, column=0, columnspan=3, sticky="w", pady=(7, 0))
+        self.output_peak_label.grid(row=4, column=0, columnspan=3, sticky="w", pady=(4, 0))
+        self.voice_diagnostic_button = ttk.Button(levels, text="声と音量を測る（17秒）",
+                                                  command=self.start_voice_diagnostic, state="disabled")
+        self.voice_diagnostic_button.grid(row=5, column=0, sticky="w", pady=(9, 0))
+        ttk.Label(levels, textvariable=self.voice_diagnostic_text, foreground="#586780",
+                  wraplength=640).grid(row=5, column=1, columnspan=2, sticky="w", pady=(9, 0))
 
         tuning = ttk.LabelFrame(outer, text="モデル・遅延の調整（停止中に変更）", padding=12)
         tuning.pack(fill="x", pady=(0, 10))
@@ -301,13 +358,13 @@ class VoiceChangerWindow:
             ttk.Label(self.beatrice_frame, text=label, width=21).grid(row=row, column=0, sticky="w", pady=2)
             entry = ttk.Entry(self.beatrice_frame, textvariable=variable)
             entry.grid(row=row, column=1, sticky="ew", padx=(0, 8), pady=2)
-            entry.bind("<FocusOut>", lambda event: self._schedule_save())
+            entry.bind("<FocusOut>", self._beatrice_model_changed if key == "model" else lambda event: self._schedule_save())
             button = ttk.Button(self.beatrice_frame, text="選択", command=lambda kind=key: self.select_beatrice_file(kind))
             button.grid(row=row, column=2, pady=2)
             self.beatrice_file_widgets.extend((entry, button))
         ttk.Label(self.beatrice_frame, text="変換先の声", width=21).grid(row=2, column=0, sticky="w", pady=3)
         self.voice_combo = ttk.Combobox(self.beatrice_frame, textvariable=self.voice_label,
-                                       values=[label for _, label in VOICE_OPTIONS], state="readonly")
+                                       values=[label for _, label in self.voice_options], state="readonly")
         self.voice_combo.grid(row=2, column=1, columnspan=2, sticky="ew", pady=3)
         self.voice_combo.bind("<<ComboboxSelected>>", self._voice_changed)
         self.voice_sliders = []
@@ -332,14 +389,22 @@ class VoiceChangerWindow:
         self.tail_check.grid(row=5, column=2, sticky="w", pady=3)
         ttk.Label(self.beatrice_frame, text="声質補正の効果は声・話者によって異なります。停止中に切り替えて聴き比べてください。",
                   foreground="#586780", wraplength=850).grid(row=6, column=0, columnspan=3, sticky="w", pady=(2, 0))
+        ttk.Label(self.beatrice_frame, text="サー音の抑制（試験）", width=21).grid(row=7, column=0, sticky="w", pady=(7, 3))
+        self.clarity_combo = ttk.Combobox(self.beatrice_frame, textvariable=self.clarity_label,
+                                         values=[label for _, label in CLARITY_OPTIONS], state="readonly", width=8)
+        self.clarity_combo.grid(row=7, column=1, sticky="w", pady=(7, 3))
+        self.clarity_combo.bind("<<ComboboxSelected>>", self._clarity_changed)
+        ttk.Label(self.beatrice_frame,
+                  text="本人試聴で機械感が増す場合があり、初期値は切です。標準・強は停止中に選んで比較できます。",
+                  foreground="#586780", wraplength=850).grid(row=8, column=0, columnspan=3, sticky="w", pady=(2, 0))
         preparation = ttk.Frame(self.beatrice_frame)
-        preparation.grid(row=7, column=0, columnspan=3, sticky="w", pady=(7, 2))
+        preparation.grid(row=9, column=0, columnspan=3, sticky="w", pady=(7, 2))
         self.setup_button = ttk.Button(preparation, text="規約を確認してモデル取得", command=self.prepare_beatrice)
         self.setup_button.pack(side="left")
         ttk.Button(preparation, text="公式利用規約", command=lambda: webbrowser.open(BEATRICE_TERMS)).pack(side="left", padx=(8, 0))
         ttk.Label(self.beatrice_frame,
                   text="公式VST・モデルをこのPCに取得します。モデルの再配布は禁止されています。\nつくよみちゃん音声は、人への批判・攻撃、政治・宗教等への賛否の呼びかけ、刺激の強い表現の無区分公開、再利用素材としての公開に使えません。",
-                  foreground="#586780", wraplength=850).grid(row=8, column=0, columnspan=3, sticky="w", pady=(2, 0))
+                  foreground="#586780", wraplength=850).grid(row=10, column=0, columnspan=3, sticky="w", pady=(2, 0))
         tuning_row = ttk.Frame(tuning)
         tuning_row.grid(row=2, column=0, columnspan=3, sticky="w", pady=(10, 0))
         self.tuning_widgets = []
@@ -366,6 +431,7 @@ class VoiceChangerWindow:
         stats.pack(fill="x")
         ttk.Label(stats, textvariable=self.performance).pack(anchor="w")
         ttk.Label(stats, textvariable=self.engine_status, foreground="#586780").pack(anchor="w", pady=(3, 0))
+        ttk.Label(stats, textvariable=self.denoise_status, foreground="#586780", wraplength=880).pack(anchor="w", pady=(3, 0))
         ttk.Label(stats, textvariable=self.buffers).pack(anchor="w", pady=(3, 0))
         ttk.Label(stats, textvariable=self.loss).pack(anchor="w", pady=(3, 0))
         ttk.Label(stats, text="口元から耳までの全体遅延: 未測定（上の数値は全体遅延ではありません）", foreground="#8c5b17").pack(anchor="w", pady=(5, 0))
@@ -434,7 +500,7 @@ class VoiceChangerWindow:
         if self.engine_type.get() == "beatrice":
             self.llvc_frame.grid_remove()
             self.beatrice_frame.grid()
-            self.engine_caption.set("Beatrice 日本語向け公式モデル / CPU・48kHz / PC内で変換 / CUDA不要")
+            self.engine_caption.set("Beatrice 日本語向け / CPU・48kHz / PC内で変換 / CUDA不要")
         else:
             self.beatrice_frame.grid_remove()
             self.llvc_frame.grid()
@@ -442,14 +508,51 @@ class VoiceChangerWindow:
 
     def _voice_changed(self, event=None):
         index = self.voice_combo.current()
-        if 0 <= index < len(VOICE_OPTIONS):
-            self.beatrice_voice.set(VOICE_OPTIONS[index][0])
+        if 0 <= index < len(self.voice_options):
+            self.beatrice_voice.set(self.voice_options[index][0])
+            self._schedule_save()
+
+    def _refresh_beatrice_voices(self, strict=False):
+        path = self.beatrice_model.get().strip()
+        try:
+            # Fresh installs can show official choices before downloading assets.
+            options = read_beatrice_voices(path) if strict or (path and Path(path).is_file()) else VOICE_OPTIONS
+        except ValueError as exc:
+            self.voice_options = ()
+            self.voice_combo.configure(values=())
+            self.voice_label.set("モデルを確認してください")
+            self._beatrice_metadata_error = str(exc)
+            self.error.set(self._beatrice_metadata_error)
+            if strict:
+                raise
+            return
+        if self._beatrice_metadata_error and self.error.get() == self._beatrice_metadata_error:
+            self.error.set("")
+        self._beatrice_metadata_error = ""
+        self.voice_options = options
+        identifiers = dict(options)
+        selected = self.beatrice_voice.get()
+        if selected not in identifiers:
+            selected = options[0][0]
+            self.beatrice_voice.set(selected)
+        self.voice_combo.configure(values=[label for _, label in options])
+        self.voice_label.set(identifiers[selected])
+
+    def _beatrice_model_changed(self, event=None):
+        if not self.running and not self.busy:
+            self._refresh_beatrice_voices()
             self._schedule_save()
 
     def _vq_changed(self, event=None):
         index = self.vq_combo.current()
         if 0 <= index < len(VQ_OPTIONS):
             self.vq_neighbors.set(VQ_OPTIONS[index][0])
+            self._schedule_save()
+
+    def _clarity_changed(self, event=None):
+        index = self.clarity_combo.current()
+        if 0 <= index < len(CLARITY_OPTIONS):
+            self.clarity_mode.set(CLARITY_OPTIONS[index][0])
             self._schedule_save()
 
     def select_beatrice_file(self, kind):
@@ -461,6 +564,8 @@ class VoiceChangerWindow:
                 initialdir=str(current.parent if current.is_file() else current), filetypes=types)
         if path:
             variable.set(path)
+            if kind == "model":
+                self._refresh_beatrice_voices()
             self._schedule_save()
 
     def prepare_beatrice(self):
@@ -497,6 +602,7 @@ class VoiceChangerWindow:
             "formant_shift": round(self.formant_shift.get(), 2),
             "vq_neighbors": self.vq_neighbors.get(),
             "tail_protection": self.tail_protection.get(),
+            "clarity_mode": self.clarity_mode.get(),
             "block_factor": int(self.block_factor.get()),
             "device_latency_ms": float(self.device_latency.get()),
             "input_queue_blocks": int(self.queue_blocks.get()),
@@ -524,6 +630,8 @@ class VoiceChangerWindow:
                 model = Path(result["beatrice_model"])
                 if not result["beatrice_model"] or not model.is_file() or model.suffix.lower() != ".toml":
                     raise ValueError("日本語モデルのTOMLが見つかりません。モデルを取得するか、TOMLファイルを選択してください。")
+                self._refresh_beatrice_voices(strict=True)
+                result["beatrice_voice"] = self.beatrice_voice.get()
                 missing = [name for name in BEATRICE_FILES if not (model.parent / name).is_file()]
                 if missing:
                     raise ValueError("日本語モデルのファイルが不足しています: " + ", ".join(missing))
@@ -598,7 +706,7 @@ class VoiceChangerWindow:
         self.start_button.configure(state="disabled" if busy else "normal")
         self.monitor_button.configure(state="disabled" if busy else "normal")
         editable = not (busy or self.running)
-        for combo in [*self.combos.values(), *self.tuning_widgets, self.engine_combo, self.voice_combo, self.vq_combo]:
+        for combo in [*self.combos.values(), *self.tuning_widgets, self.engine_combo, self.voice_combo, self.vq_combo, self.clarity_combo]:
             combo.configure(state="readonly" if editable else "disabled")
         for widget in (self.refresh_button, self.model_entry, self.model_button, self.setup_button,
                        self.tail_check, *self.beatrice_file_widgets, *self.voice_sliders):
@@ -662,6 +770,7 @@ class VoiceChangerWindow:
                         self._installation = manifest
                         self.beatrice_plugin.set(self._resolve_asset(manifest["plugin"]))
                         self.beatrice_model.set(self._resolve_asset(manifest["model"]))
+                        self._refresh_beatrice_voices()
                         self.engine_type.set("beatrice")
                         self.engine_label.set(ENGINE_LABELS["beatrice"])
                         self.block_factor.set("1")
@@ -721,8 +830,83 @@ class VoiceChangerWindow:
                     LOGGER.exception("Reading or displaying audio status failed")
                     self._snapshot_last_error = str(exc)
                 self.error.set(f"稼働状態を取得できません: {exc}")
+        try:
+            self._update_voice_diagnostic()
+        except Exception as exc:
+            LOGGER.exception('Voice diagnostic UI failed')
+            self._voice_countdown = None
+            self._voice_diagnostic_active = False
+            self.voice_diagnostic_text.set(f"診断を表示できません。音声変換は継続します: {exc}")
         self._write_diagnostics(force=state_changed, snapshot=self._last_snapshot)
         self.root.after(100, self._poll)
+
+    def start_voice_diagnostic(self):
+        if not self.running or self.busy or self.closing:
+            self.voice_diagnostic_text.set("先に「変換を開始」を押してください。")
+            return
+        if self._voice_countdown is not None or self._voice_diagnostic_active:
+            return
+        self._voice_countdown = time.monotonic()+3.
+        self._voice_diagnostic_saved = None
+        self._voice_audio_start = self.controller.snapshot()
+        self.voice_diagnostic_button.configure(state="disabled")
+        self.voice_diagnostic_text.set("3秒後に測定を開始します。最初は黙って待ってください。")
+        try:
+            folder = app_dir()/'logs'
+            folder.mkdir(parents=True, exist_ok=True)
+            temporary = folder/'voice-diagnostic.json.tmp'
+            temporary.write_text(json.dumps(dict(phase='countdown', result=None), ensure_ascii=False), encoding='utf-8')
+            os.replace(temporary, folder/'voice-diagnostic.json')
+        except OSError:
+            LOGGER.exception('Writing pending diagnostic state failed')
+
+    def _update_voice_diagnostic(self):
+        available = self.running and not self.busy and not self.closing
+        if not available and self._voice_countdown is not None:
+            self._voice_countdown = None
+            self.voice_diagnostic_text.set("測定を中止しました。変換を開始して再試行できます。")
+        if self._voice_countdown is not None:
+            left = math.ceil(self._voice_countdown-time.monotonic())
+            if left > 0:
+                self.voice_diagnostic_text.set(f"{left}秒後に測定を開始します。最初は黙って待ってください。")
+                return
+            self._voice_countdown = None
+            try:
+                self.controller.start_voice_diagnostic()
+                self._voice_diagnostic_active = True
+            except Exception as exc:
+                self.voice_diagnostic_text.set(f"測定を開始できません: {exc}")
+        getter = getattr(self.controller, 'voice_diagnostic_snapshot', None)
+        snapshot = getter() if getter else None
+        if self._voice_diagnostic_active and snapshot:
+            phase = snapshot['phase']
+            left = snapshot['seconds_remaining']
+            if phase == 'quiet':
+                self.voice_diagnostic_text.set(f"あと{left}秒、黙って待ってください。次に読み上げの合図が出ます。")
+            elif phase == 'speaking':
+                self.voice_diagnostic_text.set(f"あと{left}秒、普段の声で繰り返してください:\n「今日は声の変換を試しています。自然に聞こえますか。ありがとうございます。」")
+            elif phase == 'done':
+                self._voice_diagnostic_active = False
+                result = snapshot['result']
+                pitch = result.get('pitch_median_hz')
+                pitch_text = f"声の高さの目安 {pitch:.0f} Hz" if pitch is not None else "声の高さは判定できませんでした"
+                self.voice_diagnostic_text.set(f"測定完了。もう話さなくて大丈夫です。\n{pitch_text}。音声は保存せず、設定も変更していません。")
+                if self._voice_diagnostic_saved != result['started_utc']:
+                    try:
+                        report = dict(phase='done', result=result, selection=self._diagnostic_selection(),
+                                      audio_start=self._voice_audio_start, audio_end=self.controller.snapshot())
+                        folder = app_dir()/'logs'
+                        folder.mkdir(parents=True, exist_ok=True)
+                        temporary = folder/'voice-diagnostic.json.tmp'
+                        temporary.write_text(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False), encoding='utf-8')
+                        os.replace(temporary, folder/'voice-diagnostic.json')
+                        self._voice_diagnostic_saved = result['started_utc']
+                    except OSError:
+                        LOGGER.exception('Saving numeric voice diagnostic failed')
+            elif phase in ('cancelled', 'error'):
+                self._voice_diagnostic_active = False
+                self.voice_diagnostic_text.set(snapshot.get('error') or "測定を中止しました。もう一度測定できます。")
+        self.voice_diagnostic_button.configure(state='normal' if available and not self._voice_diagnostic_active else 'disabled')
 
     def _diagnostic_selection(self):
         """Called only on Tk's thread; device IDs accompany their stable identity."""
@@ -768,7 +952,8 @@ class VoiceChangerWindow:
                         status=self.status.get(), error=self.error.get(),
                         latest_audio_error=self.latest_error,
                         monitor_enabled=self.monitor_enabled.get(),
-                        selection=self._diagnostic_selection(), controller=snapshot)
+                        selection=self._diagnostic_selection(), controller=snapshot,
+                        voice_diagnostic=self.controller.voice_diagnostic_snapshot() if hasattr(self.controller, 'voice_diagnostic_snapshot') else None)
             folder = app_dir() / "logs"
             folder.mkdir(parents=True, exist_ok=True)
             temporary = folder / "status.json.tmp"
@@ -784,6 +969,12 @@ class VoiceChangerWindow:
         peak = float(stats.get("input_peak", 0))
         self.meter["value"] = min(1, max(0, peak))
         self.peak_label.configure(text=f"{min(999, peak * 100):.0f}%", foreground="#b32634" if peak >= .98 else "#172544")
+        def amplitude_dbfs(key):
+            value = stats.get(key)
+            if value is None or not math.isfinite(float(value)):
+                return "—"
+            return f"{20*math.log10(float(value)):.1f} dBFS" if float(value) > 0 else "−∞ dBFS"
+        self.input_level_text.set(f"入力RMS（現在） {amplitude_dbfs('input_rms')} / 今回の入力ピーク {amplitude_dbfs('input_session_peak')}（デジタル値）")
         def output_peak(key):
             value = stats.get(key)
             if value is None or not math.isfinite(float(value)):
@@ -812,6 +1003,14 @@ class VoiceChangerWindow:
         if stats.get("model_delay_estimate_ms") is not None:
             details += f"    モデル固有遅延: 設計推定 {float(stats['model_delay_estimate_ms']):.1f} ms（実測ではありません）"
         self.engine_status.set(details)
+        if stats.get("enhancement_delay_ms") == 0:
+            self.denoise_status.set("ノイズ抑制: 切")
+        elif not any(key in stats for key in ("denoise_ms", "denoise_p95_ms", "enhancement_delay_ms")):
+            self.denoise_status.set("ノイズ抑制: 計測値なし")
+        else:
+            delay = stats.get("enhancement_delay_ms")
+            delay_label = f"設計値 {float(delay):.1f} ms" if delay is not None else "—"
+            self.denoise_status.set(f"ノイズ抑制処理: {ms('denoise_ms')}（p95 {ms('denoise_p95_ms')}）    追加遅延: {delay_label}（入出力を含む全体遅延ではありません）")
         self.buffers.set(f"出力待ち 通話 {ms('call_queue_ms')} / 自分 {ms('monitor_queue_ms')}    機器API報告 入力 {ms('device_input_ms')} / 通話 {ms('device_call_ms')} / 自分 {ms('device_monitor_ms')}")
         self.loss.set(f"破棄: 入力 {stats.get('dropped_input', 0)} / 通話 {stats.get('dropped_call', 0)} / 自分 {stats.get('dropped_monitor', 0)} / 遅延 {stats.get('rejected_late_blocks', 0)}    無音補充: {stats.get('underruns', 0)}    変換済み: {stats.get('processed_blocks', 0)}")
         error = str(stats.get("error") or "")
@@ -858,8 +1057,10 @@ AG03MK2を使う場合
 すでに配置済みなら、VST3の実体ファイルと日本語モデルのTOMLを選択できます。TOMLと同じフォルダーに5つの.binが必要です。
 変換先の声は「つくよみちゃん（コーパス）」から試してください。「声の高さ」は初期値+7半音です。高すぎる場合は下げます。声の種類・高さ・響きは停止中に変更してください。
 「AI声質補正」はモデル内部で変換先の声質へ寄せる設定です。効果や好みは声・話者によって異なるため、「切」から聴き比べてください。
+「サー音の抑制（試験）」は変換後の音声をAIでノイズ抑制する手動比較用の機能です。本人試聴で機械感が増す場合があり、初期値は切です。「強」は子音や息づかいも弱くなる場合があります。停止して切り替え、同じ発話で比較してください。明示的に保存した「標準」「強」は次回も復元します。
 「語尾を保つ」は、入力が完全な無音へ変わったときも、変換処理中の語尾を最後まで処理するための設定です。
 出力ピークは実際に出力した音量です。音割れのサンプル数が記録された場合だけ、オレンジ色で表示します。音量調整の参考にしてください。
+入力RMSと今回の入力ピークは、デジタル音声のフルスケールを基準にしたdBFS値です。耳に聞こえる物理的な音量を測った値ではありません。
 
 公式モデルの.binなどの再配布は禁止されています。つくよみちゃんの変換音声は、人への批判・攻撃、政治的立場・宗教・思想への賛否を呼びかける行為、刺激の強い表現のゾーニングなしでの公開、他者の再利用を許可する素材としての公開には使えません。詳細は公式利用規約を確認してください。
 https://prj-beatrice.com/2.0.0-rc.0-official-model-1-terms
@@ -871,6 +1072,7 @@ https://prj-beatrice.com/2.0.0-rc.0-official-model-1-terms
 音声をまとめる長さを短くすると、収集待ち時間が減ります。音切れが増える場合は長くするか、機器バッファーを増やしてください。待ち行列が満杯のときは古い音声を破棄します。
 AI推論時間、入力待ち、出力待ち、機器バッファーを別々に表示します。口元から耳までの全体遅延は別の録音機器などによる測定が必要です。
 モデル固有の遅延を表示する場合、その数値は設計上の推定です。口元から耳までの実測値ではありません。
+ノイズ抑制の処理時間も別に表示します。追加遅延の設計値と実際の処理時間は異なる項目です。入出力機器を含む全体遅延は未測定です。
 
 エラー時
 

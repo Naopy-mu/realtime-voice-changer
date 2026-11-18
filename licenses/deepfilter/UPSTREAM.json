@@ -1,0 +1,34 @@
+{
+  "repository": "https://github.com/Rikorose/DeepFilterNet",
+  "commit": "7b14b895fe7fc42cab72b4a4c1e49c982bd6404b",
+  "source_url": "https://github.com/Rikorose/DeepFilterNet/tree/7b14b895fe7fc42cab72b4a4c1e49c982bd6404b",
+  "model_archive_url": "https://raw.githubusercontent.com/Rikorose/DeepFilterNet/7b14b895fe7fc42cab72b4a4c1e49c982bd6404b/models/DeepFilterNet3_ll_onnx.tar.gz",
+  "model_archive_sha256": "5998e58e8ba0e09bb76986ef97b84afa065a571ef282d4a1222f341e3251cf3a",
+  "license": "MIT OR Apache-2.0",
+  "files": {
+    "LICENSE-MIT": {
+      "source": "https://raw.githubusercontent.com/Rikorose/DeepFilterNet/7b14b895fe7fc42cab72b4a4c1e49c982bd6404b/LICENSE-MIT",
+      "sha256": "24e6bb09c928af8d8e56268082f87413247ce36b39dd5d33add2f9893968065e"
+    },
+    "LICENSE-APACHE": {
+      "source": "https://raw.githubusercontent.com/Rikorose/DeepFilterNet/7b14b895fe7fc42cab72b4a4c1e49c982bd6404b/LICENSE-APACHE",
+      "sha256": "1eaee808c5fb6b4e895ba30425285a5cdc5dd25bba2cd230f264c2200c331aec"
+    },
+    "README.upstream.md": {
+      "source": "https://raw.githubusercontent.com/Rikorose/DeepFilterNet/7b14b895fe7fc42cab72b4a4c1e49c982bd6404b/README.md",
+      "sha256": "f69b5cf0b747a0b805655a17275039455c1f041011a12ae6aa8126b11dcb80d0"
+    },
+    "upstream/libDF-lib.rs": {
+      "source": "https://raw.githubusercontent.com/Rikorose/DeepFilterNet/7b14b895fe7fc42cab72b4a4c1e49c982bd6404b/libDF/src/lib.rs",
+      "sha256": "716b6274c60344b25b7824a55d06d0fac0e58603faedbb86b3f3bd1ea6a256d3"
+    },
+    "upstream/libDF-tract.rs": {
+      "source": "https://raw.githubusercontent.com/Rikorose/DeepFilterNet/7b14b895fe7fc42cab72b4a4c1e49c982bd6404b/libDF/src/tract.rs",
+      "sha256": "0f080a766955cf037a1642ebfe6de645b9161985379d5c7cc790a21a04f1e580"
+    },
+    "upstream/df-modules.py": {
+      "source": "https://raw.githubusercontent.com/Rikorose/DeepFilterNet/7b14b895fe7fc42cab72b4a4c1e49c982bd6404b/DeepFilterNet/df/modules.py",
+      "sha256": "347fac96a3de03f65d10a7b994ca37f255439b16df5d41c26949d13c4b96207d"
+    }
+  }
+}

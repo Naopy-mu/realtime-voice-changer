@@ -1,0 +1,83 @@
+{
+  "version": "0.3.2",
+  "date_japan": "2026-11-18",
+  "scope": "本人によるHyperX QuadCast 2の読み上げとローカルモニター試聴。音声ファイルは保存していない。",
+  "diagnostic": {
+    "started_utc": "2026-11-17T23:57:58.863474+00:00",
+    "completed_utc": "2026-11-17T23:58:12.868894+00:00",
+    "input_pitch_median_hz": 139.66006656326508,
+    "input_pitch_p10_hz": 111.10443012734534,
+    "input_pitch_p90_hz": 161.7535211538105,
+    "voiced_windows": 271,
+    "estimator_confidence_median": 0.9627054573322491,
+    "input_speech_rms": 0.008750788984478067,
+    "converted_speech_rms": 0.0026484598036721776,
+    "input_speech_peak": 0.06323246657848358,
+    "converted_speech_peak": 0.0270469281822443,
+    "speech_seconds": 12.0,
+    "quiet_seconds": 2.0,
+    "dropped_diagnostic_packets": 0,
+    "audio_counter_deltas": {
+      "dropped_input": 0,
+      "dropped_call": 0,
+      "dropped_monitor": 0,
+      "underruns": 0,
+      "call_clipped_samples": 0,
+      "monitor_clipped_samples": 0
+    },
+    "settings": {
+      "voice_id": 1,
+      "pitch_shift_semitones": 7,
+      "formant_shift": 0,
+      "vq_neighbors": 2,
+      "clarity_mode": "strong",
+      "output_buffer_ms": 40
+    },
+    "limitations": "入力の音高推定であり、変換後の音高・自然さ・ノイズ量を測定した値ではない。入出力RMSはモデル遅延で同一時刻に対応していない。"
+  },
+  "clarity_comparison": {
+    "changed_setting": "clarity_mode: strong -> off",
+    "other_settings_changed": false,
+    "user_answer_verbatim": "機械っぽさや途切れが減った",
+    "decision": "抑制は切を採用",
+    "latest_restart_processed_blocks": 530,
+    "latest_restart_dropped_input": 0,
+    "latest_restart_dropped_call": 0,
+    "latest_restart_dropped_monitor": 0,
+    "latest_restart_underruns": 0,
+    "latest_restart_inference_mean_ms": 0.8353630002238788,
+    "latest_restart_inference_p95_ms": 1.3124150005751285,
+    "limitations": "後処理の有無の比較。残るサー音の解消を確認した結果ではない。長時間安定性は未確認。"
+  },
+  "vq_comparison": {
+    "changed_setting": "vq_neighbors: 2 -> 0",
+    "other_settings_changed": false,
+    "user_answer_verbatim": "さらにクリアで自然になった",
+    "decision": "声質補正も切を採用",
+    "observed_processed_blocks": 3900,
+    "observed_dropped_input": 0,
+    "observed_dropped_call": 2,
+    "observed_dropped_monitor": 0,
+    "observed_underruns": 0,
+    "observed_callback_status_count": 0,
+    "observed_inference_mean_ms": 0.8117785000649747,
+    "observed_inference_p95_ms": 1.286510014324449,
+    "observed_call_clipped_samples": 0,
+    "observed_monitor_clipped_samples": 0,
+    "limitations": "本人の同一マイクでの順次比較であり、盲検試験ではない。残るノイズが完全に消えたことは未確認。"
+  },
+  "adopted_settings": {
+    "input": "HyperX QuadCast 2 / Windows WASAPI",
+    "voice_id": 1,
+    "pitch_shift_semitones": 7,
+    "formant_shift": 0,
+    "vq_neighbors": 0,
+    "clarity_mode": "off",
+    "output_buffer_ms": 40,
+    "call_gain": 0,
+    "monitor_gain": 1.2104733131923464
+  },
+  "audio_saved": false,
+  "acoustic_end_to_end_ms": null,
+  "discord_audible_delivery_verified": false
+}

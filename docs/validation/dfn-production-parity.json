@@ -1,0 +1,30 @@
+{
+  "reference": "experiments/deepfilter_stream.py gain4",
+  "runtime": "src/deepfilter.py DeepFilter()",
+  "sample_rate": 48000,
+  "samples": 217440,
+  "max_absolute_output_error": 0.0,
+  "all_frames_equal": true,
+  "model_sha256": {
+    "enc.onnx": "a9f2d3c56d92487e8f0e662ac0111e5c139f49573c4516836f6a3f4c1c06e8d1",
+    "erb_dec.onnx": "0506a62e7d63363056e9b6e34383e72f1f7279afc15b7636ea16a3102c75187d",
+    "df_dec.onnx": "78574b8bdd814b36d5b4e1acc0d163132dcdcc24438d61b0111d3979896e46f4",
+    "state.json": "742981b6b555a7367f7bfe1d14692b4f7c7e6df62380af6c753bd454ce080155"
+  },
+  "runtime_624_block": {
+    "balanced": {
+      "mean_ms": 1.8057727011809817,
+      "p95_ms": 2.9637000028742477,
+      "max_ms": 3.351999999722466,
+      "correlation_lag_samples": 960,
+      "peak": 0.08160445094108582
+    },
+    "strong": {
+      "mean_ms": 1.80280143697813,
+      "p95_ms": 2.9740499987383373,
+      "max_ms": 3.2876999975997023,
+      "correlation_lag_samples": 960,
+      "peak": 0.08143310993909836
+    }
+  }
+}

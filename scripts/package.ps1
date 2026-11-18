@@ -1,5 +1,9 @@
-param([string]$ReleasePath = 'dist/KoeSwitch')
+param([string]$ReleasePath = 'dist/KoeSwitch', [string]$ArtifactTag = '')
 $ErrorActionPreference = 'Stop'
+if ($ArtifactTag -and $ArtifactTag -notmatch '^[A-Za-z0-9][A-Za-z0-9._-]{0,39}$') {
+    throw 'ArtifactTag must contain only letters, digits, periods, underscores or hyphens.'
+}
+$artifactPrefix = if ($ArtifactTag) { 'KoeSwitch-' + $ArtifactTag } else { 'KoeSwitch' }
 $taskRoot = Split-Path -Parent $PSScriptRoot
 $artifactsDir = Join-Path $taskRoot 'artifacts'
 $workspaceAbsolute = [IO.Path]::GetFullPath($taskRoot).TrimEnd('\')
@@ -49,15 +53,16 @@ function Write-Zip {
 # Runtime-generated reports, recordings, settings, and logs never enter the release.
 $releaseFiles = @(Get-ChildItem -LiteralPath $releaseDir -File -Recurse | Where-Object {
     $relative = $_.FullName.Substring($releaseDir.Length).TrimStart('\')
-    $relative -notmatch '^(artifacts|logs|external)(\\|/)' -and
+    $relative -notmatch '^(artifacts|logs|external|training|recordings)(\\|/)' -and
     $relative -notmatch '^settings\.json(\.tmp)?$' -and
     $_.Extension -ne '.log' -and $_.Extension -ne '.wav'
 })
-Write-Zip -ZipPath (Join-Path $artifactsDir 'KoeSwitch-win-x64.zip') -BasePath $releaseDir -Files $releaseFiles -Prefix 'KoeSwitch/'
+$runtimeZip = Join-Path $artifactsDir ($artifactPrefix + '-win-x64.zip')
+Write-Zip -ZipPath $runtimeZip -BasePath $releaseDir -Files $releaseFiles -Prefix 'KoeSwitch/'
 
 # Explicit source allowlist: no Python environment, model weights, research, or recordings.
 $sourceFiles = @()
-foreach ($folder in @('src', 'tests', 'scripts')) {
+foreach ($folder in @('src', 'tests', 'scripts', 'experiments')) {
     $directory = Join-Path $taskRoot $folder
     if (Test-Path -LiteralPath $directory) {
         $sourceFiles += Get-ChildItem -LiteralPath $directory -File -Recurse | Where-Object { $_.Extension -in @('.py', '.ps1', '.txt') }
@@ -69,5 +74,6 @@ foreach ($folder in @('docs', 'licenses')) {
 foreach ($filename in @('README.md', 'LICENSE', 'VERSION', '.gitignore', 'requirements.txt', 'requirements-lock.txt', 'models\config.json')) {
     $sourceFiles += Get-Item -LiteralPath (Join-Path $taskRoot $filename)
 }
-Write-Zip -ZipPath (Join-Path $artifactsDir 'KoeSwitch-source.zip') -BasePath $taskRoot -Files $sourceFiles -Prefix 'KoeSwitch-source/'
-Get-Item -LiteralPath (Join-Path $artifactsDir 'KoeSwitch-win-x64.zip'), (Join-Path $artifactsDir 'KoeSwitch-source.zip') | Select-Object FullName, Length
+$sourceZip = Join-Path $artifactsDir ($artifactPrefix + '-source.zip')
+Write-Zip -ZipPath $sourceZip -BasePath $taskRoot -Files $sourceFiles -Prefix 'KoeSwitch-source/'
+Get-Item -LiteralPath $runtimeZip, $sourceZip | Select-Object FullName, Length

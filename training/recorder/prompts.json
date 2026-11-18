@@ -1,0 +1,3861 @@
+{
+  "schema_version": 1,
+  "source": "https://github.com/mmorise/ita-corpus",
+  "revision": "994844bcac6925c900fd4ab45beab11b0b9ea7bd",
+  "license": "Public domain / Unlicense (text only)",
+  "target_corpus_id": "kokage-mono-ita-v5",
+  "target_archive_sha256": "798130d4acd44d1cf3a37397b0d643390f0174026a883e8b2728b297e68363f6",
+  "split_policy": "exact target split; heldout never enters training",
+  "pilot_ids": [
+    "EMOTION100_011",
+    "EMOTION100_023",
+    "EMOTION100_024",
+    "EMOTION100_028",
+    "EMOTION100_032",
+    "EMOTION100_041",
+    "EMOTION100_050",
+    "EMOTION100_065",
+    "EMOTION100_066",
+    "EMOTION100_096",
+    "RECITATION324_015",
+    "RECITATION324_041",
+    "RECITATION324_046",
+    "RECITATION324_067",
+    "RECITATION324_073",
+    "RECITATION324_118",
+    "RECITATION324_121",
+    "RECITATION324_124",
+    "RECITATION324_153",
+    "RECITATION324_179",
+    "RECITATION324_191",
+    "RECITATION324_193",
+    "RECITATION324_194",
+    "RECITATION324_217",
+    "RECITATION324_221",
+    "RECITATION324_244",
+    "RECITATION324_245",
+    "RECITATION324_251",
+    "RECITATION324_254",
+    "RECITATION324_273",
+    "RECITATION324_284",
+    "RECITATION324_299"
+  ],
+  "utterances": [
+    {
+      "id": "EMOTION100_001",
+      "text": "えっ嘘でしょ。,エッウソデショ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_001.wav",
+      "target_sha256": "e151adc8bdfb42229db784484b0aa816f3499fa049c922cf70badcce25707450",
+      "target_duration_seconds": 1.6229166666666666
+    },
+    {
+      "id": "EMOTION100_002",
+      "text": "シュヴァイツァーは見習うべき人間です。,シュヴァイツァーワミナラウベキニンゲンデス。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_002.wav",
+      "target_sha256": "2bd00691ac1fde0f1c33880b65395cbb2305b23434cc6d0d9c1c1ea7aca08f17",
+      "target_duration_seconds": 3.0493333333333332
+    },
+    {
+      "id": "EMOTION100_003",
+      "text": "デーヴィスさんはとても疲れているように見える。,デーヴィスサンワトテモツカレテイルヨーニミエル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_003.wav",
+      "target_sha256": "822d2d09b02c449d2a8d36ecd8418af2725c199656f6f093b1925c997879e366",
+      "target_duration_seconds": 3.4947083333333335
+    },
+    {
+      "id": "EMOTION100_004",
+      "text": "スティーヴはジェーンから手紙をもらった。,スティーヴワジェーンカラテガミヲモラッタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_004.wav",
+      "target_sha256": "fcfc9b57c892e59849c8e662efa3bc11f2a6e61249fe60fe3630d196af9875c2",
+      "target_duration_seconds": 3.096375
+    },
+    {
+      "id": "EMOTION100_005",
+      "text": "彼女はモーツァルトやベートーヴェンといった、古典派の作曲家が好きだ。,カノジョワモーツァルトヤベートーヴェントイッタ、コテンハノサッキョクカガスキダ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_005.wav",
+      "target_sha256": "d33f0af5d2beb1140838429906ed469a79f6dbd89472bd8564c8ba038469cb3a",
+      "target_duration_seconds": 5.779083333333333
+    },
+    {
+      "id": "EMOTION100_006",
+      "text": "ストラットフォード・オン・エイヴォンは、シェイクスピアの生まれたところですが、毎年多くの観光客が訪れます。,ストラットフォードオンエイヴォンワ、シェイクスピアノウマレタトコロデスガ、マイトシオオクノカンコーキャクガオトズレマス。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_006.wav",
+      "target_sha256": "f82b00dde19e02b89ffd6c6b69b8b90ba9e20ea9fe4dd18f719704fabe48d3c7",
+      "target_duration_seconds": 8.373958333333333
+    },
+    {
+      "id": "EMOTION100_007",
+      "text": "彼はピューマを慣らすのに、大いに骨を折った。,カレワピューマヲナラスノニ、オオイニホネヲオッタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_007.wav",
+      "target_sha256": "e01707ea59da6d067e4880fc90f4431ab038f5315a2481367264e50a8a8cf9a7",
+      "target_duration_seconds": 4.198583333333334
+    },
+    {
+      "id": "EMOTION100_008",
+      "text": "彼が解雇されるとは妙な話だ。,カレガカイコサレルトワミョーナハナシダ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_008.wav",
+      "target_sha256": "3a73dde42643d1cdd428e7e9e6aa67441f0fddfd7ea65eaac4b02b03cd36f3d0",
+      "target_duration_seconds": 3.1557916666666666
+    },
+    {
+      "id": "EMOTION100_009",
+      "text": "クリスはヴァンパイア・ナイトを倒した。,クリスワヴァンパイアナイトヲタオシタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_009.wav",
+      "target_sha256": "eea19f0877d703a21d703f602f9cfccd74d3fe3423c8d825ffcdbd925a8e3808",
+      "target_duration_seconds": 2.8800416666666666
+    },
+    {
+      "id": "EMOTION100_010",
+      "text": "彼のあだ名は言い得て妙だよね。,カレノアダナワイイエテミョーダヨネ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_010.wav",
+      "target_sha256": "975c758820588ff82832855f4774a1aee84ef76348b2711376fea88d7c213613",
+      "target_duration_seconds": 2.8120833333333333
+    },
+    {
+      "id": "EMOTION100_011",
+      "text": "イタリア旅行で彼は、いくつか景勝の地として有名な都市、例えば、ナポリやフィレンツェを訪れた。,イタリアリョコーデカレワ、イクツカケーショーノチトシテユウメーナトシ、タトエバ、ナポリヤフィレンツェヲオトズレタ。",
+      "split": "train",
+      "pilot": true,
+      "target_path": "train/kokage_mono/EMOTION100_011.wav",
+      "target_sha256": "749a10e24969e185890a1b969f347a75ca1b919b63f886d52f07bdba5f1f9633",
+      "target_duration_seconds": 8.424875
+    },
+    {
+      "id": "EMOTION100_012",
+      "text": "ゼロという概念は、ヒンドゥー文化に由来している。,ゼロトユウガイネンワ、ヒンドゥーブンカニユライシテイル。",
+      "split": "heldout",
+      "pilot": false,
+      "target_path": "heldout/kokage_mono/EMOTION100_012.wav",
+      "target_sha256": "2bcfe7ea2b87435af55b5eed040d0fe614cdd608a6beba2e659ad909e522f79e",
+      "target_duration_seconds": 4.388541666666667
+    },
+    {
+      "id": "EMOTION100_013",
+      "text": "そのいたずら娘は何食わぬ顔をした。,ソノイタズラムスメワナニクワヌカオヲシタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_013.wav",
+      "target_sha256": "62f3d70f6c4235e70bcf922fe8dbb26c72bbe77adeda3a822115d9e05da83dc8",
+      "target_duration_seconds": 3.569125
+    },
+    {
+      "id": "EMOTION100_014",
+      "text": "スミスさん、ピエール・デュボワをご紹介しますわ。私の親友なの。,スミスサン、ピエールデュボワヲゴショーカイシマスワ。ワタシノシンユウナノ。",
+      "split": "heldout",
+      "pilot": false,
+      "target_path": "heldout/kokage_mono/EMOTION100_014.wav",
+      "target_sha256": "19f060425d52354ee3dac009b1b52484e71e4aa971aa9ae100c556b1a30f9264",
+      "target_duration_seconds": 5.688291666666666
+    },
+    {
+      "id": "EMOTION100_015",
+      "text": "どーすんの、このお店。完ッ全に閑古鳥が鳴いちゃってるじゃない。,ドースンノ、コノオミセ。カンッゼンニカンコドリガナイチャッテルジャナイ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_015.wav",
+      "target_sha256": "b95b2b6b450dbd6718446121c0904b0445f83770ccf6f2cd2f90cd6ee8c29e74",
+      "target_duration_seconds": 5.239208333333333
+    },
+    {
+      "id": "EMOTION100_016",
+      "text": "頂上に着くと皆でヤッホーと叫んだ。,チョージョーニツクトミンナデヤッホートサケンダ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_016.wav",
+      "target_sha256": "d03b5b408e60a97adf8c8d257aa814e4bc356e40cefc65470df457270dbe9927",
+      "target_duration_seconds": 3.335125
+    },
+    {
+      "id": "EMOTION100_017",
+      "text": "あっベルが鳴ってる。,アッベルガナッテル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_017.wav",
+      "target_sha256": "aeb9a6cc03c34ee41a409a8f0917aaf904197dcaa4d271f41d03077b6e0056b9",
+      "target_duration_seconds": 2.054125
+    },
+    {
+      "id": "EMOTION100_018",
+      "text": "彼女は彼にぴょこんとおじぎをした。,カノジョワカレニピョコントオジギヲシタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_018.wav",
+      "target_sha256": "7be6b1c303f066c0fff2c4ff03c4f91f6259ddfaf01db520f81ddbd240934896",
+      "target_duration_seconds": 3.009375
+    },
+    {
+      "id": "EMOTION100_019",
+      "text": "男子生徒のめいめいが、帽子に学校のバッジをつけています。,ダンシセートノメーメーガ、ボーシニガッコーノバッジヲツケテイマス。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_019.wav",
+      "target_sha256": "7da04f54291946311317c34548a51993abfa7f2da5eeedce5b93ac7d8e077431",
+      "target_duration_seconds": 5.18125
+    },
+    {
+      "id": "EMOTION100_020",
+      "text": "ヒューズが飛んだ。,ヒューズガトンダ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_020.wav",
+      "target_sha256": "ad11a254d41f8c12bf0f98589da8326178d3eb59be558dd10284296045d7d342",
+      "target_duration_seconds": 1.7234583333333333
+    },
+    {
+      "id": "EMOTION100_021",
+      "text": "私はポピュラー音楽を聞きたい。,ワタシワポピュラーオンガクヲキキタイ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_021.wav",
+      "target_sha256": "84239cd7f9005bb64ba2e486849ba8e6aae2a49f7358584657466455315ce62b",
+      "target_duration_seconds": 2.8514166666666667
+    },
+    {
+      "id": "EMOTION100_022",
+      "text": "猫はにゃーにゃーと鳴く。,ネコワニャーニャートナク。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_022.wav",
+      "target_sha256": "ff25110a4b293e4e90e922b25ed0149bc8e8223869b7e33bff9a7561d3bc7c37",
+      "target_duration_seconds": 2.1787083333333332
+    },
+    {
+      "id": "EMOTION100_023",
+      "text": "私の一番上の兄が父の名代としてその会合に出席した。,ワタシノイチバンウエノアニガチチノミョーダイトシテソノカイゴーニシュッセキシタ。",
+      "split": "train",
+      "pilot": true,
+      "target_path": "train/kokage_mono/EMOTION100_023.wav",
+      "target_sha256": "a3cf56821b55cd26802b5422166ee3a2010de029c9c624d491997b5709548444",
+      "target_duration_seconds": 5.542458333333333
+    },
+    {
+      "id": "EMOTION100_024",
+      "text": "彼は首相にインタビューした。,カレワシュショーニインタビューシタ。",
+      "split": "train",
+      "pilot": true,
+      "target_path": "train/kokage_mono/EMOTION100_024.wav",
+      "target_sha256": "1fa8da2fb59b2ee6e5eb0e931b464e4a2fe70c541d0d39157300d6233670e566",
+      "target_duration_seconds": 2.420375
+    },
+    {
+      "id": "EMOTION100_025",
+      "text": "その会社の急速な成長は、その独特な戦略によるものだった。,ソノカイシャノキュウソクナセーチョーワ、ソノドクトクナセンリャクニヨルモノダッタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_025.wav",
+      "target_sha256": "fb9a66e9bf23ddcda46edb92e5930180f41729e43560120ab31ff0b899a41feb",
+      "target_duration_seconds": 5.836666666666667
+    },
+    {
+      "id": "EMOTION100_026",
+      "text": "私はいつもミネラルウォーターを持ち歩いています。,ワタシワイツモミネラルウォーターヲモチアルイテイマス。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_026.wav",
+      "target_sha256": "c88883d9904b296d5f874991a255b03c7e35f6a6f3af959c277c688c69806f58",
+      "target_duration_seconds": 3.952916666666667
+    },
+    {
+      "id": "EMOTION100_027",
+      "text": "彼女はハンドバッグを開けて家の鍵を探してみたが、見つからなかった。,カノジョワハンドバッグヲアケテイエノカギヲサガシテミタガ、ミツカラナカッタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_027.wav",
+      "target_sha256": "87e1cffb4f409eb553441568e02d8a1452be091d15cc0948c96465539f1ae1a3",
+      "target_duration_seconds": 5.718375
+    },
+    {
+      "id": "EMOTION100_028",
+      "text": "彼女はスタッフをまとめていけると思いますか？,カノジョワスタッフヲマトメテイケルトオモイマスカ？",
+      "split": "train",
+      "pilot": true,
+      "target_path": "train/kokage_mono/EMOTION100_028.wav",
+      "target_sha256": "d06586ca93996734f50eaab8b23f095a46128eeb32060727225a355a614850bf",
+      "target_duration_seconds": 3.6904166666666667
+    },
+    {
+      "id": "EMOTION100_029",
+      "text": "牛乳はあなたの体に良いだろう、毎日飲んだほうがいい。,ギュウニュウワアナタノカラダニヨイダロー、マイニチノンダホーガイイ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_029.wav",
+      "target_sha256": "8ebe477a7498f6659fd174d4204fd46d9d7c4256ef8d25fd65aae4354e77621e",
+      "target_duration_seconds": 4.704666666666666
+    },
+    {
+      "id": "EMOTION100_030",
+      "text": "あなたは流感になりかけているか、もっと重い病気かもしれません。,アナタワリュウカンニナリカケテイルカ、モットオモイビョーキカモシレマセン。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_030.wav",
+      "target_sha256": "6a3c89f78917e0dac72b3dbb799816f17d779935361c80c1fe6916e4f0b72d72",
+      "target_duration_seconds": 5.361458333333333
+    },
+    {
+      "id": "EMOTION100_031",
+      "text": "彼女はその事件を、生き生きとした筆致で描写した。,カノジョワソノジケンヲ、イキイキトシタヒッチデビョーシャシタ。",
+      "split": "heldout",
+      "pilot": false,
+      "target_path": "heldout/kokage_mono/EMOTION100_031.wav",
+      "target_sha256": "a7ae2e2c6c12d0c49924d26c9d36fd829952b7751858c7df39f3eafd5001df30",
+      "target_duration_seconds": 4.617416666666666
+    },
+    {
+      "id": "EMOTION100_032",
+      "text": "彼は自らの生涯を、インドでの病人の治療に捧げるつもりだ。,カレワミズカラノショーガイヲ、インドデノビョーニンノチリョーニササゲルツモリダ。",
+      "split": "heldout",
+      "pilot": true,
+      "target_path": "heldout/kokage_mono/EMOTION100_032.wav",
+      "target_sha256": "b6e414caaabdfeb4d2b143aef59f443b4165366f8d158c4ea055580886c3e9e3",
+      "target_duration_seconds": 5.768083333333333
+    },
+    {
+      "id": "EMOTION100_033",
+      "text": "奇妙な男で、彼は人から話し掛けられないと口をきかない。,キミョーナオトコデ、カレワヒトカラハナシカケラレナイトクチヲキカナイ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_033.wav",
+      "target_sha256": "ba61ad5ce975a5d580a295a6a59ac0d849e8448958756dd449711278bd69a15d",
+      "target_duration_seconds": 5.337666666666666
+    },
+    {
+      "id": "EMOTION100_034",
+      "text": "我々はその山脈で土着のガイドを雇った。,ワレワレワソノサンミャクデドチャクノガイドヲヤトッタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_034.wav",
+      "target_sha256": "7fd3e9628a8306aa4dc015f3b92126d527a5730323bcda1a4db69c1951c10101",
+      "target_duration_seconds": 3.959375
+    },
+    {
+      "id": "EMOTION100_035",
+      "text": "彼女は息子に家で行儀よくするように言った。,カノジョワムスコニイエデギョーギヨクスルヨーニイッタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_035.wav",
+      "target_sha256": "5b09a3a230ab778d49396dd51dab3ea9f459118f15c718437a99480fa359c82c",
+      "target_duration_seconds": 3.840875
+    },
+    {
+      "id": "EMOTION100_036",
+      "text": "彼はライフルを拾い上げ、それで標的をねらった。,カレワライフルヲヒロイアゲ、ソレデヒョーテキヲネラッタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_036.wav",
+      "target_sha256": "f7147b07e935b87707f9821beb6c98bb9c8db44a9d7414d98cae7fc17f164d49",
+      "target_duration_seconds": 4.374791666666667
+    },
+    {
+      "id": "EMOTION100_037",
+      "text": "私はこの本に八百円を払った。,ワタシワコノホンニハッピャクエンヲハラッタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_037.wav",
+      "target_sha256": "8ffe3b79809f9b7b1befc9b0fd9d3ef14f492777d970d96ab7feab004e97c848",
+      "target_duration_seconds": 3.210958333333333
+    },
+    {
+      "id": "EMOTION100_038",
+      "text": "気分が悪くて入院したが、結果的にはたいしたことはなかった。,キブンガワルクテニュウインシタガ、ケッカテキニワタイシタコトワナカッタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_038.wav",
+      "target_sha256": "7f00d57d77ae4b4e13809d78f9ce0b1d98a479c49dc0c2439af6933aa4b5ca01",
+      "target_duration_seconds": 5.34575
+    },
+    {
+      "id": "EMOTION100_039",
+      "text": "アフィ狙いの釣り記事ですね。英語関係のコミュのあちこちにマルチポストしています。,アフィネライノツリキジデスネ。エーゴカンケーノコミュノアチコチニマルチポストシテイマス。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_039.wav",
+      "target_sha256": "334a91518bb1f8db37915d7fd79f5c374d2fc8e53c77a5853ea579a79214a527",
+      "target_duration_seconds": 6.313
+    },
+    {
+      "id": "EMOTION100_040",
+      "text": "トラベラーズチェックを現金に替えてくれるのはこの窓口ですか？,トラベラーズチェックヲゲンキンニカエテクレルノワコノマドグチデスカ？",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_040.wav",
+      "target_sha256": "aece3a5e801d194644ca4894c8191d0e3177690a1571d2358ca32d0ea32877d2",
+      "target_duration_seconds": 4.810625
+    },
+    {
+      "id": "EMOTION100_041",
+      "text": "本日の映画は、サウンド・オブ・ミュージックでございます。,ホンジツノエーガワ、サウンドオブミュージックデゴザイマス。",
+      "split": "train",
+      "pilot": true,
+      "target_path": "train/kokage_mono/EMOTION100_041.wav",
+      "target_sha256": "17ef2b88193b181d353668a70fb643e8434f668c43bdffac7426c7376270089a",
+      "target_duration_seconds": 4.4057916666666666
+    },
+    {
+      "id": "EMOTION100_042",
+      "text": "概してわれわれ日本人は、外国語を話すのに少し臆病すぎる。,ガイシテワレワレニホンジンワ、ガイコクゴヲハナスノニスコシオクビョースギル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_042.wav",
+      "target_sha256": "fc98444fb0be3d5c0d5af7fe32cdd542557ea0b24376f321167f7338be12b280",
+      "target_duration_seconds": 5.751166666666666
+    },
+    {
+      "id": "EMOTION100_043",
+      "text": "店の人は私のことを知るようになり、私はいつも同じウェイトレスに応対してもらっていた。,ミセノヒトワワタシノコトヲシルヨーニナリ、ワタシワイツモオナジウェイトレスニオータイシテモラッテイタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_043.wav",
+      "target_sha256": "a20ad2b28afb8a50413078f1d524b407548da8445fe076bae8a3e9403f6051f2",
+      "target_duration_seconds": 7.315666666666667
+    },
+    {
+      "id": "EMOTION100_044",
+      "text": "この丘からは何百万という星が見える。,コノオカカラワナンビャクマントユウホシガミエル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_044.wav",
+      "target_sha256": "6cd103ae0bf8dd3a900938c8517fcd1fa78974e08af0bf85dde9a915b93aef4b",
+      "target_duration_seconds": 3.576625
+    },
+    {
+      "id": "EMOTION100_045",
+      "text": "彼女は大学に入学したら、親から経済的に独立しようと思っていた。,カノジョワダイガクニニュウガクシタラ、オヤカラケーザイテキニドクリツシヨートオモッテイタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_045.wav",
+      "target_sha256": "c3b7f9fab5011995de5382a6bfa04a89d53a2f72ae13eeffec7047bbf8418fea",
+      "target_duration_seconds": 6.487708333333333
+    },
+    {
+      "id": "EMOTION100_046",
+      "text": "サブマリンのペリスコープが、水中からにょっきり突き出ていた。,サブマリンノペリスコープガ、スイチュウカラニョッキリツキデテイタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_046.wav",
+      "target_sha256": "7eee5a617ee04664dc94655e8993a08c595ed0178ce3c27720d2b35ffcc8e0e9",
+      "target_duration_seconds": 4.999291666666666
+    },
+    {
+      "id": "EMOTION100_047",
+      "text": "別にブルマに特別な関心があるわけじゃない。,ベツニブルマニトクベツナカンシンガアルワケジャナイ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_047.wav",
+      "target_sha256": "435e5c4c6ee75bc618c2370735e23bca74d444054ddddfb1650c4f9276158eb2",
+      "target_duration_seconds": 3.7897083333333335
+    },
+    {
+      "id": "EMOTION100_048",
+      "text": "そういうフェティシズムはないと思う。,ソーユウフェティシズムワナイトオモウ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_048.wav",
+      "target_sha256": "0d22e64df92bef3b3119b1cc8beb85e791695f35cd6b44b51a0995d700dca4fa",
+      "target_duration_seconds": 2.8817916666666665
+    },
+    {
+      "id": "EMOTION100_049",
+      "text": "ウッド夫人が作ってくれるおいしい田舎風の料理を食べたし、ミルクをたくさん飲みました。,ウッドフジンガツクッテクレルオイシイイナカフウノリョーリヲタベタシ、ミルクヲタクサンノミマシタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_049.wav",
+      "target_sha256": "8fbc07b8e0358f8fd5c625ef0d4ae9798121cee0e7aee6bea824a2e4372cde47",
+      "target_duration_seconds": 6.855958333333334
+    },
+    {
+      "id": "EMOTION100_050",
+      "text": "私の妻が瓶をわってしまったので、台所の床は牛乳だらけになっている。,ワタシノツマガビンヲワッテシマッタノデ、ダイドコロノユカワギュウニュウダラケニナッテイル。",
+      "split": "train",
+      "pilot": true,
+      "target_path": "train/kokage_mono/EMOTION100_050.wav",
+      "target_sha256": "820afa872184c69602aefcc91ae6f7a5340269dfdc630ba1b3a24e959ecca71f",
+      "target_duration_seconds": 6.62
+    },
+    {
+      "id": "EMOTION100_051",
+      "text": "喧嘩をしていた二人の子供は、お互いにしかめっ面をして座っていた。,ケンカヲシテイタフタリノコドモワ、オタガイニシカメッツラヲシテスワッテイタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_051.wav",
+      "target_sha256": "3021089db10e3b077fda32906fefce8693169b68e85dc0d764eab308447a2888",
+      "target_duration_seconds": 5.717875
+    },
+    {
+      "id": "EMOTION100_052",
+      "text": "事業を継続しながら、事業が依拠している不動産を、切り売りしていくことなど非現実的なのだ。,ジギョーヲケーゾクシナガラ、ジギョーガイキョシテイルフドーサンヲ、キリウリシテイクコトナドヒゲンジツテキナノダ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_052.wav",
+      "target_sha256": "fd3a6d470257f6c2dd023f62f739ad1509111baad861665932d4ad73500efdc5",
+      "target_duration_seconds": 8.092125
+    },
+    {
+      "id": "EMOTION100_053",
+      "text": "しかしペパーバーグは、そのオウムを研究することによって、動物に対する考え方が変わったと言っている。,シカシペパーバーグワ、ソノオームヲケンキュウスルコトニヨッテ、ドーブツニタイスルカンガエカタガカワッタトイッテイル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_053.wav",
+      "target_sha256": "41118a1904c1e52368e94f3017de89193d32bfa4e723e1e3f1a3f0599406926e",
+      "target_duration_seconds": 8.744625
+    },
+    {
+      "id": "EMOTION100_054",
+      "text": "パックマンがある条件を満たすと、追ってくるモンスターを逆襲して食べることができる。,パックマンガアルジョーケンヲミタスト、オッテクルモンスターヲギャクシュウシテタベルコトガデキル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_054.wav",
+      "target_sha256": "9632c333ac6f55194082e42dfe7a6c8405e6b795b123be4498153176c440d6f8",
+      "target_duration_seconds": 6.428
+    },
+    {
+      "id": "EMOTION100_055",
+      "text": "その数百年後に、フォークが西洋のテーブルに現れることになるが、ただちに受け入れられたわけではなかった。,ソノスウヒャクネンゴニ、フォークガセーヨーノテーブルニアラワレルコトニナルガ、タダチニウケイレラレタワケデワナカッタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_055.wav",
+      "target_sha256": "58aed747d5c6b270868e7613c8129c8c19682b659b4a20f78a2b57b014aabfac",
+      "target_duration_seconds": 8.6525
+    },
+    {
+      "id": "EMOTION100_056",
+      "text": "トップのリーダーは犬の行動学ではアルファと呼ばれ、以下ベータ、ガンマと続きます。,トップノリーダーワイヌノコードーガクデワアルファトヨバレ、イカベータ、ガンマトツヅキマス。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_056.wav",
+      "target_sha256": "3678831880b50a4c6896d88f901c9e02e9ab85f08619b1b2f0b148d58a71c532",
+      "target_duration_seconds": 6.8276666666666666
+    },
+    {
+      "id": "EMOTION100_057",
+      "text": "ウィーンまでは歩くとどのくらいかかりますか？,ウィーンマデワアルクトドノクライカカリマスカ？",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_057.wav",
+      "target_sha256": "e1d9c3dc81820d86854571da71e15ca27e3addfe3f00a05c425e6773650712eb",
+      "target_duration_seconds": 3.268625
+    },
+    {
+      "id": "EMOTION100_058",
+      "text": "すみません、この辺に詳しくないんです。,スミマセン、コノヘンニクワシクナインデス。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_058.wav",
+      "target_sha256": "3ed71e1f9e94787e460a46abc185e178716d19456b86358431732e5c42ce2839",
+      "target_duration_seconds": 3.6402916666666667
+    },
+    {
+      "id": "EMOTION100_059",
+      "text": "目標は授業設計をするときの、学生の思考を触発するメディア教材の選択および、活用方法について理解することである。,モクヒョーワジュギョーセッケーヲスルトキノ、ガクセーノシコーヲショクハツスルメディアキョーザイノセンタクオヨビ、カツヨーホーホーニツイテリカイスルコトデアル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_059.wav",
+      "target_sha256": "8894d5c92f0ab4c92d61b3dcb21be23b8c5a8d08bd59cc1faa9270eec778082f",
+      "target_duration_seconds": 10.534666666666666
+    },
+    {
+      "id": "EMOTION100_060",
+      "text": "とりあえず店の前、掃除しといてくれ。打ち水も頼む。,トリアエズミセノマエ、ソージシトイテクレ。ウチミズモタノム。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_060.wav",
+      "target_sha256": "2bcdddcdd2963f902cbf475875612134cadb7752abb8c8376048b97cac3c8fad",
+      "target_duration_seconds": 5.057916666666666
+    },
+    {
+      "id": "EMOTION100_061",
+      "text": "人々はトーナメントが始まる何ヶ月も前に、これらの入場券を買う。,ヒトビトワトーナメントガハジマルナンカゲツモマエニ、コレラノニュウジョーケンヲカウ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_061.wav",
+      "target_sha256": "cb081de49f17419b6ade4f11913f3d6729bd73f732eac6c5af771b09c20e8c38",
+      "target_duration_seconds": 6.188916666666667
+    },
+    {
+      "id": "EMOTION100_062",
+      "text": "彼女の魅力は言葉では表現できない、とその芸術家は叫んだ。,カノジョノミリョクワコトバデワヒョーゲンデキナイ、トソノゲージュツカワサケンダ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_062.wav",
+      "target_sha256": "ec7ea729a3f677892650600d357a5ebbeecc788447ad8af99344ed5f8784ee5a",
+      "target_duration_seconds": 5.759708333333333
+    },
+    {
+      "id": "EMOTION100_063",
+      "text": "事象として簡単なことを、いかにも難しそうに表現する人は、あまり頭がよさそうではない。,ジショートシテカンタンナコトヲ、イカニモムズカシソーニヒョーゲンスルヒトワ、アマリアタマガヨサソーデワナイ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_063.wav",
+      "target_sha256": "cbd2e3d24a848e61957afb8792a2e77047a2f4403bf659c48d0fbfc023503ffa",
+      "target_duration_seconds": 8.009291666666666
+    },
+    {
+      "id": "EMOTION100_064",
+      "text": "デザインも、アーチ型のロゴデザインにより、現代的で登場感、躍動感あるものに仕上げました。,デザインモ、アーチガタノロゴデザインニヨリ、ゲンダイテキデトージョーカン、ヤクドーカンアルモノニシアゲマシタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_064.wav",
+      "target_sha256": "ef7a62cdded1659bd22fa6d27fe682c4e6287e03aadf506961e65e0cd65f7f58",
+      "target_duration_seconds": 8.563166666666667
+    },
+    {
+      "id": "EMOTION100_065",
+      "text": "そんなに慌てて運転して、一体どこへ行こうってんだよ。,ソンナニアワテテウンテンシテ、イッタイドコエイコーッテンダヨ。",
+      "split": "train",
+      "pilot": true,
+      "target_path": "train/kokage_mono/EMOTION100_065.wav",
+      "target_sha256": "386f61256d28003814c4c3273f27346a8e07ca5621181e25084d08e9ebac8f87",
+      "target_duration_seconds": 4.624375
+    },
+    {
+      "id": "EMOTION100_066",
+      "text": "時間はあるんだから、安全運転してくれよ。,ジカンワアルンダカラ、アンゼンウンテンシテクレヨ。",
+      "split": "train",
+      "pilot": true,
+      "target_path": "train/kokage_mono/EMOTION100_066.wav",
+      "target_sha256": "d28b68c1cb5ae926c5e0635c0ff8c3a34aef6b0458854f1a9f20eafd39cc6ac2",
+      "target_duration_seconds": 3.9141666666666666
+    },
+    {
+      "id": "EMOTION100_067",
+      "text": "ディスプレイはモニタともいい、コンピュータなどの機器から出力される静止画、または動画の映像信号を表示する機器である。,ディスプレイワモニタトモイイ、コンピュータナドノキキカラシュツリョクサレルセーシガ、マタワドーガノエーゾーシンゴーヲヒョージスルキキデアル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_067.wav",
+      "target_sha256": "3da383666e7d90a6d96f497f69a10661129c8c792b9e43cf2b8f1d89a8cdcff5",
+      "target_duration_seconds": 9.667375
+    },
+    {
+      "id": "EMOTION100_068",
+      "text": "撃ち合いが少し静まったとき、パパが走ってフラットに行って、私たちにサンドイッチを持ってきてくれたわ。,ウチアイガスコシシズマッタトキ、パパガハシッテフラットニイッテ、ワタシタチニサンドイッチヲモッテキテクレタワ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_068.wav",
+      "target_sha256": "4175d180bffbfc71701ae5609c9e48e6a8f09f57460a74039e8563a78ef61026",
+      "target_duration_seconds": 8.259666666666666
+    },
+    {
+      "id": "EMOTION100_069",
+      "text": "ギリシャのフットボールの試合では、一方のチームの選手は、相手チームの陣地のラインの向こう側にボールを持ち込もうとしたのです。,ギリシャノフットボールノシアイデワ、イッポーノチームノセンシュワ、アイテチームノジンチノラインノムコーガワニボールヲモチコモートシタノデス。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_069.wav",
+      "target_sha256": "863aa0ba797b07cd57e13ff767d8a8d3f538ee606fb5a3fc09bc9e8e00fdd3e5",
+      "target_duration_seconds": 10.009458333333333
+    },
+    {
+      "id": "EMOTION100_070",
+      "text": "泳者のシンディー・ニコラスは、へとへとになって泳ぎ切った後、ドーバーでかろうじて陸に上がってきたが、海峡水泳協会のスポークスマンは、彼女がとても元気であると発表した。,エーシャノシンディーニコラスワ、ヘトヘトニナッテオヨギキッタアト、ドーバーデカロージテリクニアガッテキタガ、カイキョースイエーキョーカイノスポークスマンワ、カノジョガトテモゲンキデアルトハッピョーシタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_070.wav",
+      "target_sha256": "aa62b6d4c548acf0eef4a5b54362cfa978cca9ed8d2543acbd899166279d37b9",
+      "target_duration_seconds": 14.132
+    },
+    {
+      "id": "EMOTION100_071",
+      "text": "若い男女が人里離れた洋館で恐怖の一夜を過ごすという、ホラーの定番スタイルだ。,ワカイダンジョガヒトザトハナレタヨーカンデキョーフノイチヤヲスゴストユウ、ホラーノテーバンスタイルダ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_071.wav",
+      "target_sha256": "6e7565f4478022737bfc612340b8864d9a65445a3fac49cdb99cce52fab06a4c",
+      "target_duration_seconds": 7.235125
+    },
+    {
+      "id": "EMOTION100_072",
+      "text": "一つには、西洋人ではない人々が自分たち独自の文化に誇りを持ち始めてきたためと、また一つには、フォークを使わないそれらの地域は最も高い出生率の地域を抱えているという理由から、このことは当たっている。,ヒトツニワ、セーヨージンデワナイヒトビトガジブンタチドクジノブンカニホコリヲモチハジメテキタタメト、マタヒトツニワ、フォークヲツカワナイソレラノチイキワモットモタカイシュッショーリツノチイキヲカカエテイルトユウリユウカラ、コノコトワアタッテイル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_072.wav",
+      "target_sha256": "28ce089edf8590cd6e4b91ee5ecb46e055460bbd66108990b074e71fa17f842c",
+      "target_duration_seconds": 17.713958333333334
+    },
+    {
+      "id": "EMOTION100_073",
+      "text": "私たちは恐怖の中で生きていて、苦しんでいるの。,ワタシタチワキョーフノナカデイキテイテ、クルシンデイルノ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_073.wav",
+      "target_sha256": "47b3e85f2a8839d5b44a1c42916ab55ad4ae71f2037d9a6274dfe2f04a618285",
+      "target_duration_seconds": 4.520166666666666
+    },
+    {
+      "id": "EMOTION100_074",
+      "text": "太陽も花も楽しめないし、私たちの子供時代も楽しめないのよ。,タイヨーモハナモタノシメナイシ、ワタシタチノコドモジダイモタノシメナイノヨ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_074.wav",
+      "target_sha256": "fc6b10c4cd405ebc9046bee4b6e623033ec6b2a62cbe0a009c2db82ac10b07e7",
+      "target_duration_seconds": 5.958375
+    },
+    {
+      "id": "EMOTION100_075",
+      "text": "弊社のエンジニアが日本国内で販売されている同様の製品と仕様を比較した結果、非常に競合力があると判断いたしました。,ヘーシャノエンジニアガニホンコクナイデハンバイサレテイルドーヨーノセーヒントシヨーヲヒカクシタケッカ、ヒジョーニキョーゴーリョクガアルトハンダンイタシマシタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_075.wav",
+      "target_sha256": "d4729cf682e61b1fec5994ba8d20a26d4eda5247e191586bdcb0c78190d22a09",
+      "target_duration_seconds": 10.197625
+    },
+    {
+      "id": "EMOTION100_076",
+      "text": "ノースウエスタン大学の研究者、アイリーン・ペパーバーグは、オウムは人の口まねをするだけでなく言葉の意味を学ぶことができることを発見しつつある。,ノースウエスタンダイガクノケンキュウシャ、アイリーンペパーバーグワ、オームワヒトノクチマネヲスルダケデナクコトバノイミヲマナブコトガデキルコトヲハッケンシツツアル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_076.wav",
+      "target_sha256": "988fc935a8658accff23e82b69c178f2774bb4c1d1fe12553906d0857ff3ce02",
+      "target_duration_seconds": 11.411625
+    },
+    {
+      "id": "EMOTION100_077",
+      "text": "名前をテョといいます。,ナマエヲテョトイイマス。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_077.wav",
+      "target_sha256": "c349c2e4b0bbc7b727f6fad2ae3281e3551b1bd345f0c0310cfccf2f3e2219c4",
+      "target_duration_seconds": 2.03775
+    },
+    {
+      "id": "EMOTION100_078",
+      "text": "ぴゅうぴゅう風が吹きこんでくる。,ピュウピュウカゼガフキコンデクル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_078.wav",
+      "target_sha256": "9e6166392741ec3d890fa33482d9e22f860bb8eeda6b09649ca7989e58869667",
+      "target_duration_seconds": 2.54175
+    },
+    {
+      "id": "EMOTION100_079",
+      "text": "キェー。ギェー。イェーイ。,キェー。ギェー。イェーイ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_079.wav",
+      "target_sha256": "260cdf648188d947264641cb7a3192ceb2457b4ce44d0e2f65787e64392ef867",
+      "target_duration_seconds": 3.2051666666666665
+    },
+    {
+      "id": "EMOTION100_080",
+      "text": "ひぇーん。びぇーん。ぴぇーん。,ヒェーン。ビェーン。ピェーン。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_080.wav",
+      "target_sha256": "e137924becf1cca2a7cad7b53489b03bdd50e1818a6693c64a1d74ea7e196a10",
+      "target_duration_seconds": 3.3409166666666668
+    },
+    {
+      "id": "EMOTION100_081",
+      "text": "プリミェー。ミェルン。ニェン。,プリミェー。ミェルン。ニェン。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_081.wav",
+      "target_sha256": "12fb0e6cb886ded63069c010e6601c5d4839d34e4dda9f251499d31b0990c047",
+      "target_duration_seconds": 2.539875
+    },
+    {
+      "id": "EMOTION100_082",
+      "text": "ステューデント。ダブルデュアル。,ステューデント。ダブルデュアル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_082.wav",
+      "target_sha256": "3f9ce8cf6dd456c62436ffbb064be2111be4e7b816b9525285643d972f6b2575",
+      "target_duration_seconds": 2.7243333333333335
+    },
+    {
+      "id": "EMOTION100_083",
+      "text": "エテュード。エデュケーショナル。サブスティテューション。,エテュード。エデュケーショナル。サブスティテューション。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_083.wav",
+      "target_sha256": "7f6d59c4cb66e3a6deed92179826590cc85b76142274808c99253b3508f204d7",
+      "target_duration_seconds": 3.926416666666667
+    },
+    {
+      "id": "EMOTION100_084",
+      "text": "ジャデャクシュ。,ジャデャクシュ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_084.wav",
+      "target_sha256": "2403c8f1cf1fc521a655a1a172baa3dae125f4f027bd92925d5b2d3ba3e59dfa",
+      "target_duration_seconds": 1.2307916666666667
+    },
+    {
+      "id": "EMOTION100_085",
+      "text": "ブレンドデョート。,ブレンドデョート。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_085.wav",
+      "target_sha256": "7bbe993fec2c9027e936e5ff662c2ec8fd0ead9c324adac50a180ca8b3db0139",
+      "target_duration_seconds": 1.5677916666666667
+    },
+    {
+      "id": "EMOTION100_086",
+      "text": "イデュスルファーゼ。,イデュスルファーゼ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_086.wav",
+      "target_sha256": "380f8be8ba7ed8aae6242c89bb9521c3374d2efaf7ee3a6fefdf1feaa0f9843f",
+      "target_duration_seconds": 1.608625
+    },
+    {
+      "id": "EMOTION100_087",
+      "text": "あっあの。,アッアノ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_087.wav",
+      "target_sha256": "7aed7e7ebf7f8de9ca5ae36c5f5d9469d52d42f912310e3714784b9ef8304260",
+      "target_duration_seconds": 1.37775
+    },
+    {
+      "id": "EMOTION100_088",
+      "text": "いっいえ。,イッイエ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_088.wav",
+      "target_sha256": "8d18c5233b59bbf32161d210535d19d8deab1c4870b8a155220b2f401f2ba772",
+      "target_duration_seconds": 1.3807083333333334
+    },
+    {
+      "id": "EMOTION100_089",
+      "text": "えっえぇ。,エッエェ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_089.wav",
+      "target_sha256": "09ce15acb871f4b85c26182f86b50e8d29f18316a04108b7e3586a866fc8b27f",
+      "target_duration_seconds": 1.3988333333333334
+    },
+    {
+      "id": "EMOTION100_090",
+      "text": "おっおい。,オッオイ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_090.wav",
+      "target_sha256": "71ad15242dbc1f4b24e70e5b681c59a7ffc3c840fc63dfa69c61a0cce476cb3d",
+      "target_duration_seconds": 1.3047916666666666
+    },
+    {
+      "id": "EMOTION100_091",
+      "text": "んーとね。,ンートネ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_091.wav",
+      "target_sha256": "0d9f4c9e5a91ea36e2f498a7f3fca6a44397cd9815d43b46b71e6a930fa825bd",
+      "target_duration_seconds": 1.29425
+    },
+    {
+      "id": "EMOTION100_092",
+      "text": "アンツィオ。,アンツィオ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_092.wav",
+      "target_sha256": "43e3d203cc85ab3129ed4d21dc5e8dfcd50f9d61c8b2e64a34739ac447f15fea",
+      "target_duration_seconds": 1.1947083333333333
+    },
+    {
+      "id": "EMOTION100_093",
+      "text": "エンツォ。,エンツォ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_093.wav",
+      "target_sha256": "5c8f08dd93e70aeef07e4c7f455451094b699788a1b0133876126ff25dad47a5",
+      "target_duration_seconds": 1.124
+    },
+    {
+      "id": "EMOTION100_094",
+      "text": "カートゥーン。,カートゥーン。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_094.wav",
+      "target_sha256": "0d88baeb1e2ac9e4a4fb85af824aa505945b03a27107b101e3d65e2ffbaba565",
+      "target_duration_seconds": 1.3885833333333333
+    },
+    {
+      "id": "EMOTION100_095",
+      "text": "スィーディー。,スィーディー。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_095.wav",
+      "target_sha256": "4853bee74f9263f8111ac9b73e197f345dd78ebe0c6dd939dd098ea658db084e",
+      "target_duration_seconds": 1.32575
+    },
+    {
+      "id": "EMOTION100_096",
+      "text": "ズィーブラ。,ズィーブラ。",
+      "split": "heldout",
+      "pilot": true,
+      "target_path": "heldout/kokage_mono/EMOTION100_096.wav",
+      "target_sha256": "d246f6e0e8668eed94e7589a1d5067b6fc406bf86d4de02f3aa9767d9d550998",
+      "target_duration_seconds": 1.23575
+    },
+    {
+      "id": "EMOTION100_097",
+      "text": "デピュティーガバナー。,デピュティーガバナー。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_097.wav",
+      "target_sha256": "f7e28a6310e88187c4adffa739a7268771348a4b34d9fc419e52a4aed64a95e5",
+      "target_duration_seconds": 1.79825
+    },
+    {
+      "id": "EMOTION100_098",
+      "text": "エリュシオン。,エリュシオン。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_098.wav",
+      "target_sha256": "d766ff693f7e65054a8181128c3b9220e3840ab333a58632adb1ebabad04d803",
+      "target_duration_seconds": 1.2275
+    },
+    {
+      "id": "EMOTION100_099",
+      "text": "ガリェント。,ガリェント。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_099.wav",
+      "target_sha256": "48a91b3cabdda9a7d20af69e93d8e3cd3380c7f90dc627cbfd9cec852fa6680e",
+      "target_duration_seconds": 1.2241666666666666
+    },
+    {
+      "id": "EMOTION100_100",
+      "text": "ラーテャン。,ラーテャン。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/EMOTION100_100.wav",
+      "target_sha256": "60c8b503016f02e387943c32265618b9088586750c9c274dec76828be3bfebad",
+      "target_duration_seconds": 1.1494583333333332
+    },
+    {
+      "id": "RECITATION324_001",
+      "text": "女の子がキッキッ嬉しそう。,オンナノコガキッキッウレシソー。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_001.wav",
+      "target_sha256": "176086a5515510c1feeba0d51b99d28e61162b0d98dd2a8e950151033dffdcef",
+      "target_duration_seconds": 2.8085833333333334
+    },
+    {
+      "id": "RECITATION324_002",
+      "text": "ツァツォに旅行した。,ツァツォニリョコーシタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_002.wav",
+      "target_sha256": "66137cfe159fba59c40bfa5c9e8e99079d78f9f34a371077614d14d2948e6b9e",
+      "target_duration_seconds": 1.85975
+    },
+    {
+      "id": "RECITATION324_003",
+      "text": "民衆がテュルリー宮殿に侵入した。,ミンシュウガテュルリーキュウデンニシンニュウシタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_003.wav",
+      "target_sha256": "a32da1817e17041faf0c88ddf8812ef67a34b1af44058ff5ceb248550f354561",
+      "target_duration_seconds": 3.236291666666667
+    },
+    {
+      "id": "RECITATION324_004",
+      "text": "ハイチ共和国でトゥーサンルーヴェルテュールが勝利を収められたのは、実際黄熱病のおかげだった。,ハイチキョーワコクデトゥーサンルーヴェルテュールガショーリヲオサメラレタノワ、ジッサイオーネツビョーノオカゲダッタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_004.wav",
+      "target_sha256": "ed3b189d2b6b05bcc9494c286671764c8ccef0833e47a2f8e9cf071d6054890b",
+      "target_duration_seconds": 7.62725
+    },
+    {
+      "id": "RECITATION324_005",
+      "text": "レジャンドルは民衆をテュルリー宮殿に招いた。,レジャンドルワミンシュウヲテュルリーキュウデンニマネータ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_005.wav",
+      "target_sha256": "2558ae36d23ca2d90b19959fc4bf1f4bda50e5be109f145cd23bb8606dd99c18",
+      "target_duration_seconds": 3.7409166666666667
+    },
+    {
+      "id": "RECITATION324_006",
+      "text": "助言はできないとデュパンは言った。,ジョゲンワデキナイトデュパンワイッタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_006.wav",
+      "target_sha256": "44fde91d3938862ba79a0047a3e58cc9233dbd391e7d7fc0df02ca736c5156b4",
+      "target_duration_seconds": 2.7988333333333335
+    },
+    {
+      "id": "RECITATION324_007",
+      "text": "フランス人シェフと日本人シェフは全然違う。,フランスジンシェフトニホンジンシェフワゼンゼンチガウ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_007.wav",
+      "target_sha256": "70e98d310cedf77daea1b6ca1ab7167b16174ac239067479a968732e61de71c8",
+      "target_duration_seconds": 3.8040833333333333
+    },
+    {
+      "id": "RECITATION324_008",
+      "text": "中国の外交団にアタッシェとして派遣された。,チュウゴクノガイコーダンニアタッシェトシテハケンサレタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_008.wav",
+      "target_sha256": "d2362f0abaf57ed5c16013f901312bf4951e4e83536d9bad7a70da45a80e470e",
+      "target_duration_seconds": 3.921666666666667
+    },
+    {
+      "id": "RECITATION324_009",
+      "text": "ファシズム勢力との総力戦に臨む。,ファシズムセーリョクトノソーリョクセンニノゾム。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_009.wav",
+      "target_sha256": "dca77b4b0ec60b2a68548c4a2c32850dcfe21bf59713aa3ab29f75e108798fe9",
+      "target_duration_seconds": 3.33075
+    },
+    {
+      "id": "RECITATION324_010",
+      "text": "家具商人のフィシェルは、荷車と仔馬を貸してくれた。,カグショーニンノフィシェルワ、ニグルマトコウマヲカシテクレタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_010.wav",
+      "target_sha256": "878351b389299052226be23aa05dc8a7927d63c6ad671059d864e195ae4f69d3",
+      "target_duration_seconds": 4.525375
+    },
+    {
+      "id": "RECITATION324_011",
+      "text": "ローカル路線にはファンも多い。,ローカルロセンニワファンモオオイ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_011.wav",
+      "target_sha256": "53ed6d05b3f95e00960b29543eda296d9b87f7bc35060f5f505661d27045ff1f",
+      "target_duration_seconds": 2.662916666666667
+    },
+    {
+      "id": "RECITATION324_012",
+      "text": "フェイントで相手をかわしてからシュートでフィニッシュした。,フェイントデアイテヲカワシテカラシュートデフィニッシュシタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_012.wav",
+      "target_sha256": "e2fc53d89a6b50c395d228204d24cd74b14eec3eaa6d0a85dc352958b4e9ee27",
+      "target_duration_seconds": 3.8876666666666666
+    },
+    {
+      "id": "RECITATION324_013",
+      "text": "1877、プフェファーにより浸透現象が発見された。,センハッピャクナナジュウナナ、プフェファーニヨリシントーゲンショーガハッケンサレタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_013.wav",
+      "target_sha256": "6d80ec2ca423c5e5d30beb2485aa6882487a601400461fccfb7eeff964c533ce",
+      "target_duration_seconds": 5.966333333333333
+    },
+    {
+      "id": "RECITATION324_014",
+      "text": "揺れるフェリーに乗るのは私にとって苦行です。,ユレルフェリーニノルノワワタシニトッテクギョーデス。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_014.wav",
+      "target_sha256": "71e192e3e577c03f16fc379111d8e26b1c0f616aac20e2903c0f27846a4a86f4",
+      "target_duration_seconds": 3.7536666666666667
+    },
+    {
+      "id": "RECITATION324_015",
+      "text": "ホルロ・アラ・ティタルッフォという特別なお料理も出ました。,ホルロアラティタルッフォトユウトクベツナオリョーリモデマシタ。",
+      "split": "train",
+      "pilot": true,
+      "target_path": "train/kokage_mono/RECITATION324_015.wav",
+      "target_sha256": "c364396f4f1018c1bb29601b62e6ca92668c9c183564109084cfe7759198eb94",
+      "target_duration_seconds": 4.16275
+    },
+    {
+      "id": "RECITATION324_016",
+      "text": "笛の音がなるとウサギのキッドが早速ぴょんと跳ねた。,フエノオトガナルトウサギノキッドガサッソクピョントハネタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_016.wav",
+      "target_sha256": "cd75275cfb322a15a894bec756a102832bb29564cb3a34e078a5762488242270",
+      "target_duration_seconds": 4.356083333333333
+    },
+    {
+      "id": "RECITATION324_017",
+      "text": "あの旅客は噂のキャフェに行くようです。,アノリョキャクワウワサノキャフェニイクヨーデス。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_017.wav",
+      "target_sha256": "f904c0ccaf14ee7ae7f99bac94e25de15c422612d908a5b9779d5e0b94eab48c",
+      "target_duration_seconds": 3.1955416666666667
+    },
+    {
+      "id": "RECITATION324_018",
+      "text": "目標は一等賞です。,モクヒョーワイットーショーデス。",
+      "split": "heldout",
+      "pilot": false,
+      "target_path": "heldout/kokage_mono/RECITATION324_018.wav",
+      "target_sha256": "71815ccf6d2c1c6277e08368913622e4bfe0a96707c8c3eb1a05259f0fd4b5f9",
+      "target_duration_seconds": 2.3036666666666665
+    },
+    {
+      "id": "RECITATION324_019",
+      "text": "ウサギのキッドは気分よくピョン、またピョンと飛び続けた。,ウサギノキッドワキブンヨクピョン、マタピョントトビツヅケタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_019.wav",
+      "target_sha256": "7d46abcc7bc59f41e948afae7f209157fcd3641c5c19fba5a2652afafdf71cd4",
+      "target_duration_seconds": 4.584625
+    },
+    {
+      "id": "RECITATION324_020",
+      "text": "アフタヌーンティーを楽しみましょう。,アフタヌーンティーヲタノシミマショー。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_020.wav",
+      "target_sha256": "608604808d7dc4fb1c34c1196bd6357e3b22b90a0b12a582c28305aa3abae74a",
+      "target_duration_seconds": 2.6335
+    },
+    {
+      "id": "RECITATION324_021",
+      "text": "彼女はティピカルなフェミニストです。,カノジョワティピカルナフェミニストデス。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_021.wav",
+      "target_sha256": "013cc39b59e157187a1221a74a47f14d70bc4b9c74ce1b8da6a3930276a8d301",
+      "target_duration_seconds": 2.8384583333333335
+    },
+    {
+      "id": "RECITATION324_022",
+      "text": "助手たちとミッツィは探している書類を見つけられなかった。,ジョシュタチトミッツィワサガシテイルショルイヲミツケラレナカッタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_022.wav",
+      "target_sha256": "1929fabe7d97e2ca1d41c14ed2bacd0c7e0961157206329e415d8658f0cd8cf7",
+      "target_duration_seconds": 4.223916666666667
+    },
+    {
+      "id": "RECITATION324_023",
+      "text": "フィレンツェ、パドヴァ、ヴェネツィアはどれもイタリアの都市です。,フィレンツェ、パドヴァ、ヴェネツィアワドレモイタリアノトシデス。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_023.wav",
+      "target_sha256": "b28729a1eb4cf4009f2f2d5eec26ae84a3f209db94f5a4845b6f0bfd1947de42",
+      "target_duration_seconds": 4.798708333333333
+    },
+    {
+      "id": "RECITATION324_024",
+      "text": "楽譜に次のように書いてあるのが、エーフェリチェです。,ガクフニツギノヨーニカイテアルノガ、エーフェリチェデス。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_024.wav",
+      "target_sha256": "1cb40daeb72ee3f10d4146c0b6926b7b4ae1c2880a1ef38f26f864ca471cdb1b",
+      "target_duration_seconds": 4.215375
+    },
+    {
+      "id": "RECITATION324_025",
+      "text": "ショペンハウエルとニーチェの哲学書を本棚から取り出した。,ショペンハウエルトニーチェノテツガクショヲホンダナカラトリダシタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_025.wav",
+      "target_sha256": "3801443099a3f598e16f05e843463184bc80995ccf0d7a4f89feab606d7f8fa7",
+      "target_duration_seconds": 4.669333333333333
+    },
+    {
+      "id": "RECITATION324_026",
+      "text": "早速召使い全員に知らせましょう。,サッソクメシツカイゼンインニシラセマショー。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_026.wav",
+      "target_sha256": "7a290a698b5eea1ff93eaaae44224a3ecfdf89bd1099469221e4eaf197570d18",
+      "target_duration_seconds": 3.3688333333333333
+    },
+    {
+      "id": "RECITATION324_027",
+      "text": "重い綿入を脱いで、あわせに着替える。,オモイワタイレヲヌイデ、アワセニキガエル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_027.wav",
+      "target_sha256": "e64aca47903f82400dc9d9579249f415fdf206ca8e62b927d303e88e735f841f",
+      "target_duration_seconds": 3.6685833333333333
+    },
+    {
+      "id": "RECITATION324_028",
+      "text": "ボストンで、とあるチョプスイ屋へ入って夕飯を食った。,ボストンデ、トアルチョプスイヤエハイッテユウハンヲクッタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_028.wav",
+      "target_sha256": "9a74b6482f4eff87b850ac7386e8c5bd89eb080b6a7ad4d9d7514eb8d262aefe",
+      "target_duration_seconds": 4.320833333333334
+    },
+    {
+      "id": "RECITATION324_029",
+      "text": "ろくすっぽ休憩をとらず働いた。,ロクスッポキュウケーヲトラズハタライタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_029.wav",
+      "target_sha256": "4fb5a98c0949678eb65ec55e905afd727e1997dcfd755e49dce4a84277c682dc",
+      "target_duration_seconds": 3.042291666666667
+    },
+    {
+      "id": "RECITATION324_030",
+      "text": "かつて一人で国府に侵入した。,カツテヒトリデコクフニシンニュウシタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_030.wav",
+      "target_sha256": "81e508183a7f2f20761b8904670c3579cd16503e8fb06e452e9e59bb9de69bc1",
+      "target_duration_seconds": 2.988541666666667
+    },
+    {
+      "id": "RECITATION324_031",
+      "text": "だが、今日お前がここへ御入来になったのは、どんなご用なのかな？,ダガ、キョーオマエガココエゴジュライニナッタノワ、ドンナゴヨーナノカナ？",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_031.wav",
+      "target_sha256": "12e47179122f64d79e5cc858bb9cc9f82e6e35010eb11d6be916ec9b19164b6e",
+      "target_duration_seconds": 5.342625
+    },
+    {
+      "id": "RECITATION324_032",
+      "text": "サブフランチャイザーを増やして目指せ百店舗。,サブフランチャイザーヲフヤシテメザセヒャクテンポ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_032.wav",
+      "target_sha256": "ae12e7d3269dcad985bd279dd3ca3f20f4885b46ea9376b53db8ec43bc5b4964",
+      "target_duration_seconds": 3.595083333333333
+    },
+    {
+      "id": "RECITATION324_033",
+      "text": "四国でお遍路を行脚しよう。,シコクデオヘンロヲアンギャシヨー。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_033.wav",
+      "target_sha256": "5ff630fb9106507c73e46874a0f9d9b783b5f05a2f0fab5382ff19ec27fc3006",
+      "target_duration_seconds": 2.5995
+    },
+    {
+      "id": "RECITATION324_034",
+      "text": "いつもの通りギャンギャン泣き出しました。,イツモノトオリギャンギャンナキダシマシタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_034.wav",
+      "target_sha256": "e4e4dd616352311d1f1b458fae51e391a3dfc795e7a1946928d4c50737737096",
+      "target_duration_seconds": 3.108625
+    },
+    {
+      "id": "RECITATION324_035",
+      "text": "先生は、立ったままニュースを見ていました。,センセーワ、タッタママニュースヲミテイマシタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_035.wav",
+      "target_sha256": "6c9ca5d63300503f17e8dde738f930a2e0c7c6214f186f3e81d11c3efec08cac",
+      "target_duration_seconds": 3.805083333333333
+    },
+    {
+      "id": "RECITATION324_036",
+      "text": "私はギョッと目を見開いた。,ワタシワギョットメヲミヒライタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_036.wav",
+      "target_sha256": "c14f8bf41cf091ccc112ae09f1e383e957522c6ddac3b765fc2c0beb90b5702f",
+      "target_duration_seconds": 2.52525
+    },
+    {
+      "id": "RECITATION324_037",
+      "text": "友達へニューイヤーカードを送ろう。,トモダチエニューイヤーカードヲオクロー。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_037.wav",
+      "target_sha256": "5def545dd4738fca5b81b214a7707127651ca99fe97a08db28c6347e351c9fd4",
+      "target_duration_seconds": 2.9
+    },
+    {
+      "id": "RECITATION324_038",
+      "text": "家政婦は休みにおしゃれなアウターウェアに身を包み一人で屋台を楽しみました。,カセーフワヤスミニオシャレナアウターウェアニミヲツツミヒトリデヤタイヲタノシミマシタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_038.wav",
+      "target_sha256": "a0658f8110f9a71c0b4cd81cf8b7fa0c74f431809c72b8762b10736434e0ef04",
+      "target_duration_seconds": 5.957291666666666
+    },
+    {
+      "id": "RECITATION324_039",
+      "text": "ウォッカのお供には塩漬けのきゅうりがあいます。,ウォッカノオトモニワシオヅケノキュウリガアイマス。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_039.wav",
+      "target_sha256": "519b5d3d955c1bbcbfdcdaca40d493d35f18171298b90c1f0ba8a5f467f61deb",
+      "target_duration_seconds": 3.5902083333333334
+    },
+    {
+      "id": "RECITATION324_040",
+      "text": "山の向こうのミュンヒェンの人たちが攻撃をしかけた。,ヤマノムコーノミュンヒェンノヒトタチガコーゲキヲシカケタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_040.wav",
+      "target_sha256": "e592cab4e53fd22e5e4e6955a52095082d6c170d091efe7c507bd6f0c6c18152",
+      "target_duration_seconds": 4.066291666666666
+    },
+    {
+      "id": "RECITATION324_041",
+      "text": "ボスニア国境からの攻撃により、十一月にヴァリェヴォが占領された。,ボスニアコッキョーカラノコーゲキニヨリ、ジュウイチガツニヴァリェヴォガセンリョーサレタ。",
+      "split": "train",
+      "pilot": true,
+      "target_path": "train/kokage_mono/RECITATION324_041.wav",
+      "target_sha256": "bc25032afe88d3535d80d621c65296fad8e80b58fb22c29c8ccd6988c0c24ffe",
+      "target_duration_seconds": 5.937166666666666
+    },
+    {
+      "id": "RECITATION324_042",
+      "text": "シルヴィウスはデュボアと呼ばれていたフランスのユグノーの家に生まれた。,シルヴィウスワデュボアトヨバレテイタフランスノユグノーノイエニウマレタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_042.wav",
+      "target_sha256": "ae655961bcb140123123418c0acfd5370629e05b391133d2f1d399ef4ba5f239",
+      "target_duration_seconds": 5.080666666666667
+    },
+    {
+      "id": "RECITATION324_043",
+      "text": "そのほかに私に出来ることはなかったのです、百合枝は涙声になった。,ソノホカニワタシニデキルコトワナカッタノデス、ユリエワナミダゴエニナッタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_043.wav",
+      "target_sha256": "e8a2b63caa50ed6bf1b2fdf08c9a78bc50a42de9046deaecbe20f2eaf195ac33",
+      "target_duration_seconds": 5.845291666666666
+    },
+    {
+      "id": "RECITATION324_044",
+      "text": "ガル博士百体近く。,ガルハカセヒャクタイチカク。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_044.wav",
+      "target_sha256": "cc5ff4a29f775494ad517f5c4cee7180dc80c378ea508f35e54613894edcd26a",
+      "target_duration_seconds": 2.34975
+    },
+    {
+      "id": "RECITATION324_045",
+      "text": "日本政府からの百兆円を超える予算要求。,ニホンセーフカラノヒャクチョーエンヲコエルヨサンヨーキュウ。",
+      "split": "heldout",
+      "pilot": false,
+      "target_path": "heldout/kokage_mono/RECITATION324_045.wav",
+      "target_sha256": "c83cb01114379b7d356f668f174d3e5906b943ab23c58d53827e53723592aa9f",
+      "target_duration_seconds": 3.9627083333333335
+    },
+    {
+      "id": "RECITATION324_046",
+      "text": "写経の美しさに私は仰天してしまった。,シャキョーノウツクシサニワタシワギョーテンシテシマッタ。",
+      "split": "train",
+      "pilot": true,
+      "target_path": "train/kokage_mono/RECITATION324_046.wav",
+      "target_sha256": "eac8f738b9c3455d48470852805c2eb1ec5cb5aa4470fe23a724bb41b7e37573",
+      "target_duration_seconds": 3.7977083333333335
+    },
+    {
+      "id": "RECITATION324_047",
+      "text": "ソプラノ歌手ポリランダチョは歌劇アイーダの特別名歌手と評判です。,ソプラノカシュポリランダチョワカゲキアイーダノトクベツメーカシュトヒョーバンデス。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_047.wav",
+      "target_sha256": "ef20d513b6053bc5d61b54f069f9ae94da7e59eded8cb8a2d1923879393d40ff",
+      "target_duration_seconds": 5.532125
+    },
+    {
+      "id": "RECITATION324_048",
+      "text": "貴方には最初百ポンド渡します。,アナタニワサイショヒャクポンドワタシマス。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_048.wav",
+      "target_sha256": "498dfeba20f94822102e1146f56576db38712f8b335c03cc2690a08a46195bde",
+      "target_duration_seconds": 3.0989166666666668
+    },
+    {
+      "id": "RECITATION324_049",
+      "text": "社長からの指示です。,シャチョーカラノシジデス。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_049.wav",
+      "target_sha256": "a33d83a0334294f39ed0194b1bcec888d277a2eed54047586490b7492d431b03",
+      "target_duration_seconds": 2.1490833333333335
+    },
+    {
+      "id": "RECITATION324_050",
+      "text": "どうも気まぐれというものは多少メフィスティックなものであるらしい。,ドーモキマグレトユウモノワタショーメフィスティックナモノデアルラシイ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_050.wav",
+      "target_sha256": "a0189d5a33c64c2e6d7eb6be28919c7fa320d55bcd6de12c89d9af5205c0aae5",
+      "target_duration_seconds": 4.793958333333333
+    },
+    {
+      "id": "RECITATION324_051",
+      "text": "蛙がピョコピョコ飛び回っています。,カエルガピョコピョコトビマワッテイマス。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_051.wav",
+      "target_sha256": "60c173423f9460a5528731ba4f6650ac176985f475188f5cd65c1f390ad5c2c5",
+      "target_duration_seconds": 2.962666666666667
+    },
+    {
+      "id": "RECITATION324_052",
+      "text": "魔境に足を踏み入れる。,マキョーニアシヲフミイレル。",
+      "split": "heldout",
+      "pilot": false,
+      "target_path": "heldout/kokage_mono/RECITATION324_052.wav",
+      "target_sha256": "f855d84ca43734d9f77be3a6330945847a1458506a45e21505bc63fbe49ebb32",
+      "target_duration_seconds": 2.3255
+    },
+    {
+      "id": "RECITATION324_053",
+      "text": "ヴァンダーヴォットタイム中は、いわゆるパーティーのようで晴れやかです。,ヴァンダーヴォットタイムチュウワ、イワユルパーティーノヨーデハレヤカデス。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_053.wav",
+      "target_sha256": "65b52211e870b8c18d2b3107798120d52166298c75984c82f74f88d35d9cd448",
+      "target_duration_seconds": 5.067208333333333
+    },
+    {
+      "id": "RECITATION324_054",
+      "text": "スピリッツとは蒸留酒の事です。,スピリッツトワジョーリュウシュノコトデス。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_054.wav",
+      "target_sha256": "012749efca4718f98e196eb4e21c5a900aeb9ab72a8e7ad54a693da6b88bbcbb",
+      "target_duration_seconds": 2.8735416666666667
+    },
+    {
+      "id": "RECITATION324_055",
+      "text": "ヌルシアのベネディクトゥスはアポロン神殿を壊し、ベネディクト会の修道院を建てた。,ヌルシアノベネディクトゥスワアポロンシンデンヲコワシ、ベネディクトカイノシュウドーインヲタテタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_055.wav",
+      "target_sha256": "604e3e6eb24fa5d49f633d04a90021349fa2f7f83930cec48d60af7203f8280d",
+      "target_duration_seconds": 6.479333333333333
+    },
+    {
+      "id": "RECITATION324_056",
+      "text": "ちょうどそのとき、デストゥパーゴがコップをもって立ちあがりました。,チョードソノトキ、デストゥパーゴガコップヲモッテタチアガリマシタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_056.wav",
+      "target_sha256": "1fe60e090fe5b2983c72b5cf25a9c91cc689dc21b6fed5121984976be7aae89c",
+      "target_duration_seconds": 4.931541666666667
+    },
+    {
+      "id": "RECITATION324_057",
+      "text": "パフィーのグッズが残らず部屋に落ち着いた。,パフィーノグッズガノコラズヘヤニオチツイタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_057.wav",
+      "target_sha256": "06234603313dd0376e110d3c40ec69732363b2d3a6825adf642a8aed6f8b21e5",
+      "target_duration_seconds": 3.331875
+    },
+    {
+      "id": "RECITATION324_058",
+      "text": "エピファーノフは財布を無くした。,エピファーノフワサイフヲナクシタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_058.wav",
+      "target_sha256": "891786a7eccaf3e82e0aa1223778350029293a5941d494633a5e828e99760797",
+      "target_duration_seconds": 2.69825
+    },
+    {
+      "id": "RECITATION324_059",
+      "text": "ポピュラーなソフトを使いセキュアな状態を復旧する。,ポピュラーナソフトヲツカイセキュアナジョータイヲフッキュウスル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_059.wav",
+      "target_sha256": "2d0d219b5ec509523fb9da634a3d7d5e3575c10d446adae0ebed6800b685acb5",
+      "target_duration_seconds": 4.203791666666667
+    },
+    {
+      "id": "RECITATION324_060",
+      "text": "チョコの在庫あったかな？,チョコノザイコアッタカナ？",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_060.wav",
+      "target_sha256": "05a33ed4bfdfda786d6e6f673a779bab49ff502379fe232fb42f54c713743044",
+      "target_duration_seconds": 2.07675
+    },
+    {
+      "id": "RECITATION324_061",
+      "text": "おめえ、この仕込みにゃあ、どのくれえ時間かかるか知ってっか。,オメエ、コノシコミニャア、ドノクレエジカンカカルカシッテッカ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_061.wav",
+      "target_sha256": "409e8b5bcead13db29bf9ed8124c4e98cb8c3f947f9970cf0018ce2c8bafad22",
+      "target_duration_seconds": 4.963791666666666
+    },
+    {
+      "id": "RECITATION324_062",
+      "text": "それに、このほうが体のためにゃずっといいんだからね。,ソレニ、コノホーガカラダノタメニャズットイインダカラネ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_062.wav",
+      "target_sha256": "ecdf361249763a303c0ae83b112dc8bde24bcffc30b0c1150acf9aca42812ccb",
+      "target_duration_seconds": 4.389708333333333
+    },
+    {
+      "id": "RECITATION324_063",
+      "text": "夏休みに、トラアヴェミュンへ旅行した。,ナツヤスミニ、トラアヴェミュンエリョコーシタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_063.wav",
+      "target_sha256": "1ec1ff8482d3e9504803da9ffc73841bcaa29e8b60054946e6f0f1d2b04177be",
+      "target_duration_seconds": 3.6094166666666667
+    },
+    {
+      "id": "RECITATION324_064",
+      "text": "ここで一緒にウェイクフィールドの叔母を待った。,ココデイッショニウェイクフィールドノオバヲマッタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_064.wav",
+      "target_sha256": "738c9ddaaeb88a6000c3acc8f224a66891a5e7cdac17a6530b2b6201424d4945",
+      "target_duration_seconds": 3.390875
+    },
+    {
+      "id": "RECITATION324_065",
+      "text": "八つになるウォルターと一緒に出た兄弟がいたが、ウォルターだけ発見された。,ヤッツニナルウォルタートイッショニデタキョーダイガイタガ、ウォルターダケハッケンサレタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_065.wav",
+      "target_sha256": "cb82c89c358f0bd5e618a48e29c42550717d1e7af0a41e195f9e32c560e20070",
+      "target_duration_seconds": 6.097291666666667
+    },
+    {
+      "id": "RECITATION324_066",
+      "text": "最初のジョブはウォーリアがいいと思います。,サイショノジョブワウォーリアガイイトオモイマス。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_066.wav",
+      "target_sha256": "a4a06bf0e9f9a3fd4026ca6cfd19cc728c41906b4ee7e72590828a97e569d4a3",
+      "target_duration_seconds": 3.47525
+    },
+    {
+      "id": "RECITATION324_067",
+      "text": "およそ六百メートル先を右折です。,オヨソロッピャクメートルサキヲウセツデス。",
+      "split": "train",
+      "pilot": true,
+      "target_path": "train/kokage_mono/RECITATION324_067.wav",
+      "target_sha256": "893bf585312368d678b47f61595737587389195c0dfc3b158c064ac253a6c889",
+      "target_duration_seconds": 3.1304166666666666
+    },
+    {
+      "id": "RECITATION324_068",
+      "text": "新店オープンのレセプションに沢山のお客さんを招待した。,シンテンオープンノレセプションニタクサンノオキャクサンヲショータイシタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_068.wav",
+      "target_sha256": "dd5bf184f0fab096df18c2da3ad574c7c116359ba63f8cfcdece6bfa855548e7",
+      "target_duration_seconds": 4.762416666666667
+    },
+    {
+      "id": "RECITATION324_069",
+      "text": "脚本作者ピエール・オービュルナンの給仕クレマンが、主人の書斎の戸を大切そうに開いた。,キャクホンサクシャピエールオービュルナンノキュウジクレマンガ、シュジンノショサイノトヲタイセツソーニヒライタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_069.wav",
+      "target_sha256": "0f72fc6fce2453237cc02e7695b77f1a77c623d661df0a6bd72e9a725ff2c8bd",
+      "target_duration_seconds": 7.232
+    },
+    {
+      "id": "RECITATION324_070",
+      "text": "われわれは、天主教徒か長老教会派のもので、天主教徒が多数を占めている。,ワレワレワ、テンシュキョートカチョーローキョーカイハノモノデ、テンシュキョートガタスウヲシメテイル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_070.wav",
+      "target_sha256": "fb6039843c99833827b17bcc0a19600dc21385648df5b883a9bf224967a20b36",
+      "target_duration_seconds": 7.140208333333334
+    },
+    {
+      "id": "RECITATION324_071",
+      "text": "結局のところお互い五十歩百歩だ。,ケッキョクノトコロオタガイゴジッポヒャッポダ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_071.wav",
+      "target_sha256": "09c8ffeddc77ad108f74e38bb8530e768a371a177730376cc2a75087a18e0032",
+      "target_duration_seconds": 3.3056666666666668
+    },
+    {
+      "id": "RECITATION324_072",
+      "text": "突拍子もない話だが、決して嘘ではない。,トッピョーシモナイハナシダガ、ケッシテウソデワナイ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_072.wav",
+      "target_sha256": "50f630820a6262edb0b9543c6689433819910e555bf5e1afcb6b755957f7d729",
+      "target_duration_seconds": 4.012708333333333
+    },
+    {
+      "id": "RECITATION324_073",
+      "text": "ネットで懸案の解決を目指す。,ネットデケンアンノカイケツヲメザス。",
+      "split": "train",
+      "pilot": true,
+      "target_path": "train/kokage_mono/RECITATION324_073.wav",
+      "target_sha256": "ee06d5e316a3e16bc834bbfd4133f8e5b25dff571739a548c40a5139e3357863",
+      "target_duration_seconds": 2.8977083333333336
+    },
+    {
+      "id": "RECITATION324_074",
+      "text": "切れ味鋭いペティナイフは使い勝手が良い。,キレアジスルドイペティナイフワツカイガッテガヨイ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_074.wav",
+      "target_sha256": "798e1a87c3889553ebe2c5f2db98318495b6ca92c195f0c0de8baf2407cb4ba9",
+      "target_duration_seconds": 3.664833333333333
+    },
+    {
+      "id": "RECITATION324_075",
+      "text": "指をくわえてぴゅーと一声口笛を吹いた。,ユビヲクワエテピュートヒトコエクチブエヲフイタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_075.wav",
+      "target_sha256": "bfaba68b4099018a2538a6bf03704e904fe8a57a3d0625018d69e7a525d10883",
+      "target_duration_seconds": 3.6441666666666666
+    },
+    {
+      "id": "RECITATION324_076",
+      "text": "クレンペ教頭は無骨な男だが、自分の学問の秘密には深く浸っていた。,クレンペキョートーワブコツナオトコダガ、ジブンノガクモンノヒミツニワフカクヒタッテイタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_076.wav",
+      "target_sha256": "641977f58ad6d70045be19ae61361c6332d15976f7c0fd4f14b295a6b404c30b",
+      "target_duration_seconds": 6.590208333333333
+    },
+    {
+      "id": "RECITATION324_077",
+      "text": "尻尾ふりたて、ひげくいそらす。,シッポフリタテ、ヒゲクイソラス。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_077.wav",
+      "target_sha256": "c706dcf4c6ded338491db44992ce08bbce49925e42841b21481ac09ac534d4e0",
+      "target_duration_seconds": 3.047
+    },
+    {
+      "id": "RECITATION324_078",
+      "text": "すべての獲物を望みどおりに狙う技術がある。,スベテノエモノヲノゾミドオリニネラウギジュツガアル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_078.wav",
+      "target_sha256": "575b9e2497dfb3f8571ae06373de45511193e609e3fe34ec061bd9cc561f280f",
+      "target_duration_seconds": 4.007875
+    },
+    {
+      "id": "RECITATION324_079",
+      "text": "タコのグニャグニャした感触が嫌だ。,タコノグニャグニャシタカンショクガイヤダ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_079.wav",
+      "target_sha256": "d83024a334786826165356b3ec83a8afe2d3d1d45aba8a6cfd0c5253a247ab2c",
+      "target_duration_seconds": 3.0520416666666668
+    },
+    {
+      "id": "RECITATION324_080",
+      "text": "私たちは、抽象的意識的自己を否定することで、本当の自己とは身心一如だということを知る。,ワタシタチワ、チュウショーテキイシキテキジコヲヒテースルコトデ、ホントーノジコトワシンジンイチニョダトユウコトヲシル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_080.wav",
+      "target_sha256": "f1319dcc75f7bddcef60bf70f6ac4aa28cf528de14517f2282854daef45c02fc",
+      "target_duration_seconds": 8.524541666666666
+    },
+    {
+      "id": "RECITATION324_081",
+      "text": "鹿島明神が釘で刺し貫いて、魚が動かないようにしている。,カシマミョージンガクギデサシツラヌイテ、サカナガウゴカナイヨーニシテイル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_081.wav",
+      "target_sha256": "c23386d3688030a3a61ece4825bd5fab58ab17948f22c57c9697081b0654f188",
+      "target_duration_seconds": 5.691041666666667
+    },
+    {
+      "id": "RECITATION324_082",
+      "text": "私は手始めに、同業者から話を聞く努力をした。,ワタシワテハジメニ、ドーギョーシャカラハナシヲキクドリョクヲシタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_082.wav",
+      "target_sha256": "308323b0d021a14209368cc03a7f53a6fb2f88a4e1e32f8f937dbd553e79327e",
+      "target_duration_seconds": 4.878375
+    },
+    {
+      "id": "RECITATION324_083",
+      "text": "とてもうれしそうにぴょんぴょん跳ねて出ていった。,トテモウレシソーニピョンピョンハネテデテイッタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_083.wav",
+      "target_sha256": "accf5c0d7334fa46d4ae687682f91cc9cb6a0ab1402cde417915cf4199580975",
+      "target_duration_seconds": 3.4751666666666665
+    },
+    {
+      "id": "RECITATION324_084",
+      "text": "二分だけのオルガン演奏で終わってしまった。,ニフンダケノオルガンエンソーデオワッテシマッタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_084.wav",
+      "target_sha256": "8e11d2f01761214f8ef8c05357142247a0c8ba691dc47c433d598e5d03648f47",
+      "target_duration_seconds": 3.6268333333333334
+    },
+    {
+      "id": "RECITATION324_085",
+      "text": "ニセ教会に騙されるな。,ニセキョーカイニダマサレルナ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_085.wav",
+      "target_sha256": "62285719bf0215d92017066add4de8530441361ecda507e27050477696f50eb0",
+      "target_duration_seconds": 2.4370833333333333
+    },
+    {
+      "id": "RECITATION324_086",
+      "text": "およそ百年前には、薬剤として薬屋で売っていた。,オヨソヒャクネンマエニワ、ヤクザイトシテクスリヤデウッテイタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_086.wav",
+      "target_sha256": "36c2784808cb92594007affa6eb5ab20819d059902794dc4458e9e72de1fd136",
+      "target_duration_seconds": 4.686333333333334
+    },
+    {
+      "id": "RECITATION324_087",
+      "text": "いっそ脚本家を目指した方がいいかとも考えた。,イッソキャクホンカヲメザシタホーガイイカトモカンガエタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_087.wav",
+      "target_sha256": "88676cbf3eb4c689b26fd78712730744f7ac19ee8c48e25e8b573718dc45e5c9",
+      "target_duration_seconds": 4.03675
+    },
+    {
+      "id": "RECITATION324_088",
+      "text": "この書物に誤謬があっても、純一でない何ものにもインフェクトしないでしょう。,コノショモツニゴビュウガアッテモ、ジュンイツデナイナニモノニモインフェクトシナイデショー。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_088.wav",
+      "target_sha256": "9b4d5493ca610e6a65b3eb806a2f3ec12a627829b9aeda42bd985db8dc611d34",
+      "target_duration_seconds": 5.993
+    },
+    {
+      "id": "RECITATION324_089",
+      "text": "仏教はインド由来の宗教です。,ブッキョーワインドユライノシュウキョーデス。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_089.wav",
+      "target_sha256": "98c90df1e24f2faa8d7c6273f2ef6e3eb1632e65c2e376b0e031f9598a0df143",
+      "target_duration_seconds": 2.934375
+    },
+    {
+      "id": "RECITATION324_090",
+      "text": "キャリーバッグは旅行に必須。,キャリーバッグワリョコーニヒッス。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_090.wav",
+      "target_sha256": "155126f6f8bd0e57eca900c6c6a73c83bec225d0832d0996f53614fb7a1eb795",
+      "target_duration_seconds": 2.573875
+    },
+    {
+      "id": "RECITATION324_091",
+      "text": "本番前はメチャメチャ不安になる。,ホンバンマエワメチャメチャフアンニナル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_091.wav",
+      "target_sha256": "776bcaafab1f98facfab39251866c1e64d584dcb3beafb746df409044c440508",
+      "target_duration_seconds": 2.9309583333333333
+    },
+    {
+      "id": "RECITATION324_092",
+      "text": "三角関数においてピュタゴラスの定理は必須です。,サンカクカンスウニオイテピュタゴラスノテーリワヒッスデス。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_092.wav",
+      "target_sha256": "244aea8b2ad20ea1574a28d6a940fd14bf34e3f4f95c75b2e1a179f3afae11a0",
+      "target_duration_seconds": 4.220916666666667
+    },
+    {
+      "id": "RECITATION324_093",
+      "text": "著名なラニョン博士が患者と接していた。,チョメーナラニョンハカセガカンジャトセッシテイタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_093.wav",
+      "target_sha256": "0f5078c0187d9bcee2ca19971e296f9c1cf28169828ddb276f729842c6ab3dd0",
+      "target_duration_seconds": 3.4050833333333332
+    },
+    {
+      "id": "RECITATION324_094",
+      "text": "おもちゃの刀を持った少年が、お百度石に寄りかかっている。,オモチャノカタナヲモッタショーネンガ、オヒャクドイシニヨリカカッテイル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_094.wav",
+      "target_sha256": "7e2bc49f09700c23d37ed5ea2988171613fbcf9b7f50bbf4a1fcf592e66178a0",
+      "target_duration_seconds": 5.2629166666666665
+    },
+    {
+      "id": "RECITATION324_095",
+      "text": "食料の補給が急務であると伝えられた。,ショクリョーノホキュウガキュウムデアルトツタエラレタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_095.wav",
+      "target_sha256": "017bd6b59abe8818720b2536e421ef0dc8ed73c7499d6a4b03b9b0e14a6c8549",
+      "target_duration_seconds": 3.647291666666667
+    },
+    {
+      "id": "RECITATION324_096",
+      "text": "展示会であの作品のみ不評だった。,テンジカイデアノサクヒンノミフヒョーダッタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_096.wav",
+      "target_sha256": "50ef36ddbd55e2d1244ab0fe8264286bd4e03092d1a2ca931bbf36795e26196c",
+      "target_duration_seconds": 3.2627916666666668
+    },
+    {
+      "id": "RECITATION324_097",
+      "text": "客人をもてなすのは当然です。,キャクジンヲモテナスノワトーゼンデス。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_097.wav",
+      "target_sha256": "2638664083643a9cb4439c1bd596a4aa0c38939f8c200688d1c11029b927405f",
+      "target_duration_seconds": 3.007625
+    },
+    {
+      "id": "RECITATION324_098",
+      "text": "旅行客が楽しめるように工夫しましょう。,リョコーキャクガタノシメルヨーニクフウシマショー。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_098.wav",
+      "target_sha256": "74aa7a74ee08d9e68d9c143abf4d7419ae931664635f13fd4f9979bef98818eb",
+      "target_duration_seconds": 3.5195
+    },
+    {
+      "id": "RECITATION324_099",
+      "text": "こんな冗談のようなニュースはない。,コンナジョーダンノヨーナニュースワナイ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_099.wav",
+      "target_sha256": "ddfedb61b2c1c4b71cc57739212ac020306cb6a3c85b0f2b5525a71a50240729",
+      "target_duration_seconds": 2.8605416666666668
+    },
+    {
+      "id": "RECITATION324_100",
+      "text": "小さい星をたくさん描いた、水飲みグラスはよくある。,チイサイホシヲタクサンエガイタ、ミズノミグラスワヨクアル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_100.wav",
+      "target_sha256": "27e8b7464430b3f538634cbe93ff4c68a474ca05e518c4853d1f070368350a1f",
+      "target_duration_seconds": 4.711416666666667
+    },
+    {
+      "id": "RECITATION324_101",
+      "text": "柄は、猫の尻尾でもあるように、尖端をぶるぶると震わせながら、動いていく。,エワ、ネコノシッポデモアルヨーニ、センタンヲブルブルトフルワセナガラ、ウゴイテイク。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_101.wav",
+      "target_sha256": "5c108c44073f1b287e7393a2dce1207cf4c7bb9ef20f6004e712b4cdf61507d3",
+      "target_duration_seconds": 6.853041666666667
+    },
+    {
+      "id": "RECITATION324_102",
+      "text": "開店当初プリンが一番売れていた。,カイテントーショプリンガイチバンウレテイタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_102.wav",
+      "target_sha256": "f66d4f0c3c64327c84268248ae03022a5c5e66f3102b1fe290720e2e93424a3d",
+      "target_duration_seconds": 3.2312916666666665
+    },
+    {
+      "id": "RECITATION324_103",
+      "text": "ロナルドホープ大尉が大将のマンションへ急行しました。,ロナルドホープタイイガタイショーノマンションエキュウコーシマシタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_103.wav",
+      "target_sha256": "bfd4272f70484781af358b8eb87e5ba8ef69fbe17274ccc2b5f2d89d45f08640",
+      "target_duration_seconds": 4.544958333333334
+    },
+    {
+      "id": "RECITATION324_104",
+      "text": "日刊センティナル紙のヘプバンです。,ニッカンセンティナルシノヘプバンデス。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_104.wav",
+      "target_sha256": "e316523d072fe78276a83039440a952c222f1a557692a2563a4e3f902d7fbb4f",
+      "target_duration_seconds": 2.8978333333333333
+    },
+    {
+      "id": "RECITATION324_105",
+      "text": "この宝石は、ひとつ百万円以上のお値段です。,コノホーセキワ、ヒトツヒャクマンエンイジョーノオネダンデス。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_105.wav",
+      "target_sha256": "3e175bc48fc1b6a6cae9ae09d2b4037ba73f05fa1b539580e4905c5e690002c1",
+      "target_duration_seconds": 4.339875
+    },
+    {
+      "id": "RECITATION324_106",
+      "text": "チョウチョと仲良くなるんだから。,チョーチョトナカヨクナルンダカラ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_106.wav",
+      "target_sha256": "849e51100136df80f1fca2c06864931a4cb2d702f7a53012331bd8dffd2a6f59",
+      "target_duration_seconds": 2.5247916666666668
+    },
+    {
+      "id": "RECITATION324_107",
+      "text": "宇宙では、エントロピーは無際限に増大している。,ウチュウデワ、エントロピーワムサイゲンニゾーダイシテイル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_107.wav",
+      "target_sha256": "fbdceab4bf5ac7eef10a47b8a6528db0212121e1602807b6bec0ba6410bc7f1d",
+      "target_duration_seconds": 4.42975
+    },
+    {
+      "id": "RECITATION324_108",
+      "text": "川の中流に集落がある。,カワノチュウリュウニシュウラクガアル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_108.wav",
+      "target_sha256": "7baebb8a7cbf2c31444d8e594a6bd002d7b82f2757b35339fa1ab265f02c3572",
+      "target_duration_seconds": 2.7265
+    },
+    {
+      "id": "RECITATION324_109",
+      "text": "是非お話させて頂きたいと思います。,ゼヒオハナシサセテイタダキタイトオモイマス。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_109.wav",
+      "target_sha256": "0cbbbda1ee9725673809f8bb4850f1c6878e64928ad4ec6195d39b97e92f5243",
+      "target_duration_seconds": 3.4324583333333334
+    },
+    {
+      "id": "RECITATION324_110",
+      "text": "お隣さんが蒟蒻を持っていらっしゃる。,オトナリサンガコンニャクヲモッテイラッシャル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_110.wav",
+      "target_sha256": "161c937a8a3adce83dc36aa90830648f5b621985e316cdde5a92783ba754bfd8",
+      "target_duration_seconds": 3.15975
+    },
+    {
+      "id": "RECITATION324_111",
+      "text": "パーティーは楽しむものです。,パーティーワタノシムモノデス。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_111.wav",
+      "target_sha256": "0c6000fac667b519ea9564c27de73dcc810dc46b9047c84073f3eff74c80fa03",
+      "target_duration_seconds": 2.342625
+    },
+    {
+      "id": "RECITATION324_112",
+      "text": "おてつと大きく書かれた番茶茶碗は、これらの人々の前に置かれた。,オテツトオオキクカカレタバンチャジャワンワ、コレラノヒトビトノマエニオカレタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_112.wav",
+      "target_sha256": "4217cf13757f4ec1bd1235554f42e5b25bdd032b4228fefbadb825da60e50545",
+      "target_duration_seconds": 5.635666666666666
+    },
+    {
+      "id": "RECITATION324_113",
+      "text": "私のポケットの中には携帯電話が入っています。,ワタシノポケットノナカニワケータイデンワガハイッテイマス。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_113.wav",
+      "target_sha256": "e75d8694d9caea736b699f37ac75448976f3c27e33f75a57f582e320850a6fcb",
+      "target_duration_seconds": 4.2635
+    },
+    {
+      "id": "RECITATION324_114",
+      "text": "彼は今度は牧場へ行って、沼地で小悪魔の尻尾一つ見つけました。,カレワコンドワボクジョーエイッテ、ヌマチデコアクマノシッポヒトツミツケマシタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_114.wav",
+      "target_sha256": "557810d8f913b29fe3e21d7e0ee171b5ab6f2e1a67f5aff60164807dca20f682",
+      "target_duration_seconds": 6.091958333333333
+    },
+    {
+      "id": "RECITATION324_115",
+      "text": "五行説による占いがあるという情報あり。,ゴギョーセツニヨルウラナイガアルトユウジョーホーアリ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_115.wav",
+      "target_sha256": "dd05dae42cc854cd3b3267dce59a7c5d845c3cb4dc7733d58b460932fc8fb8ec",
+      "target_duration_seconds": 3.846625
+    },
+    {
+      "id": "RECITATION324_116",
+      "text": "テンプル君、既に真逆だと言った。,テンプルクン、スデニマギャクダトイッタ。",
+      "split": "heldout",
+      "pilot": false,
+      "target_path": "heldout/kokage_mono/RECITATION324_116.wav",
+      "target_sha256": "36f5f8ca727a448707fd2de14008da47eb7a671e8d98d7734df12cf97f4c8a32",
+      "target_duration_seconds": 3.49675
+    },
+    {
+      "id": "RECITATION324_117",
+      "text": "世界中の様々なモニュメントを訪ね歩いた。,セカイジュウノサマザマナモニュメントヲタズネアルイタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_117.wav",
+      "target_sha256": "769c16414fa90a61bd2caec69245e7bb501a5e65e1cd8ed99bf4f333a82a4cec",
+      "target_duration_seconds": 4.031875
+    },
+    {
+      "id": "RECITATION324_118",
+      "text": "アンソニー・ホプキンスは有名な俳優です。,アンソニーホプキンスワユウメーナハイユウデス。",
+      "split": "train",
+      "pilot": true,
+      "target_path": "train/kokage_mono/RECITATION324_118.wav",
+      "target_sha256": "22f5c73193a8eea9ec637aac33b59eedea269acee417bfefe9d777363b39e1e6",
+      "target_duration_seconds": 3.541333333333333
+    },
+    {
+      "id": "RECITATION324_119",
+      "text": "彼女は出来るだけぴったりと耳をあてて聴きました。,カノジョワデキルダケピッタリトミミヲアテテキキマシタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_119.wav",
+      "target_sha256": "950a3b27e4c69060c298eb5c550f7196eb92e9236e0b08a4a332d0b6160baeee",
+      "target_duration_seconds": 4.232916666666667
+    },
+    {
+      "id": "RECITATION324_120",
+      "text": "茶一つ参らぬか、まあいいで。,チャヒトツマイラヌカ、マアイイデ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_120.wav",
+      "target_sha256": "9dfa079c33ef3fea2f0ecbd0b11416c00daba13de25a5329f22242554f539d85",
+      "target_duration_seconds": 3.0715416666666666
+    },
+    {
+      "id": "RECITATION324_121",
+      "text": "ボヤですんでよかった。,ボヤデスンデヨカッタ。",
+      "split": "heldout",
+      "pilot": true,
+      "target_path": "heldout/kokage_mono/RECITATION324_121.wav",
+      "target_sha256": "90a589157f98ed5d2966551dbc616d96f6d8c1978cc29f0017919a1cc90b17d3",
+      "target_duration_seconds": 2.082666666666667
+    },
+    {
+      "id": "RECITATION324_122",
+      "text": "モンタギュ・ゴーシ卿がマンチェスターに来た。,モンタギュゴーシキョーガマンチェスターニキタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_122.wav",
+      "target_sha256": "6a501c8e95100c15830247cf79a24b729be7a216228a00c7b66f3bcee3d107f9",
+      "target_duration_seconds": 3.133166666666667
+    },
+    {
+      "id": "RECITATION324_123",
+      "text": "ウィスキーの水割りをガッツリ飲んだ。,ウィスキーノミズワリヲガッツリノンダ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_123.wav",
+      "target_sha256": "61b3ecf988985aa25a6f174d1d77f90ff93e8dda144b7d022fc8cd29a682b656",
+      "target_duration_seconds": 2.9580416666666665
+    },
+    {
+      "id": "RECITATION324_124",
+      "text": "これやお祭りを若いものに見せるにゃ持ってこいだ。,コレヤオマツリヲワカイモノニミセルニャモッテコイダ。",
+      "split": "heldout",
+      "pilot": true,
+      "target_path": "heldout/kokage_mono/RECITATION324_124.wav",
+      "target_sha256": "d82d468b8ba2ca022d733c07415abe7f3e91a44a2d5770f212b048206e028ea0",
+      "target_duration_seconds": 3.9633333333333334
+    },
+    {
+      "id": "RECITATION324_125",
+      "text": "私はイメージカラーをピンクに決めた。,ワタシワイメージカラーヲピンクニキメタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_125.wav",
+      "target_sha256": "30d5d5692dad5276d5035e0f4365e517e0c82c27b994f7889d328e3788ef6a61",
+      "target_duration_seconds": 3.2712916666666665
+    },
+    {
+      "id": "RECITATION324_126",
+      "text": "ムニャムニャ、もう食べれません。,ムニャムニャ、モータベレマセン。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_126.wav",
+      "target_sha256": "ba0e4721315a32e0fb9e98f0cb47cecf5727187e3b45ee748b6941863f2b5a59",
+      "target_duration_seconds": 2.720875
+    },
+    {
+      "id": "RECITATION324_127",
+      "text": "満洲は雨季以外には雨が少ないと言われているが、わたしが満洲にあるあいだは、大戦中のせいか、ずいぶん雨が多かった。,マンシュウワウキイガイニワアメガスクナイトイワレテイルガ、ワタシガマンシュウニアルアイダワ、タイセンチュウノセーカ、ズイブンアメガオオカッタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_127.wav",
+      "target_sha256": "cc44991c083870f29cb9477ad859ef8256c6d86bb73ce118dffdf7dda8c6ca03",
+      "target_duration_seconds": 10.42975
+    },
+    {
+      "id": "RECITATION324_128",
+      "text": "均一居酒屋では一番売れても二人で八千円くらいだ。,キンイツイザカヤデワイチバンウレテモフタリデハッセンエンクライダ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_128.wav",
+      "target_sha256": "444f11721e345ae63bc752069254b0cd040c2b482d8c84c4721ca66f9b5a098e",
+      "target_duration_seconds": 4.724125
+    },
+    {
+      "id": "RECITATION324_129",
+      "text": "願いをかなえる。,ネガイヲカナエル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_129.wav",
+      "target_sha256": "92e08e8017da62aa47f8a1c5d5c921e483a22defd63c2f32d1351e3459595fc8",
+      "target_duration_seconds": 1.8044583333333333
+    },
+    {
+      "id": "RECITATION324_130",
+      "text": "最初辛かったけど、花や園芸が好きだったから、失意が癒やされないこともない。,サイショツラカッタケド、ハナヤエンゲーガスキダッタカラ、シツイガイヤサレナイコトモナイ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_130.wav",
+      "target_sha256": "e2bba3d8ed89b865f44222c1b65adeed1cab76fe614e8f5d1015285b06b97d0d",
+      "target_duration_seconds": 6.734916666666667
+    },
+    {
+      "id": "RECITATION324_131",
+      "text": "ペピス爺さんはもう寝るらしい。,ペピスジイサンワモーネルラシイ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_131.wav",
+      "target_sha256": "d6a75e12683d7c92963c2416a85e72384ef895f0ce84ad7dd14ea75ad6beb79d",
+      "target_duration_seconds": 2.712375
+    },
+    {
+      "id": "RECITATION324_132",
+      "text": "直ぐウィルキンソンを呼びに行け。,スグウィルキンソンヲヨビニイケ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_132.wav",
+      "target_sha256": "44bd3180f451e84c7b3a9b494286aca11aa4355cbb8d8cdeb3dc71c96708630f",
+      "target_duration_seconds": 2.6281666666666665
+    },
+    {
+      "id": "RECITATION324_133",
+      "text": "お昼前ジャスパーさん宅へ再びお邪魔しました。,オヒルマエジャスパーサンタクエフタタビオジャマシマシタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_133.wav",
+      "target_sha256": "1c0b18e0fb2a473cb519557c54d131d371cef11e122abeb42db560d1c1f6e167",
+      "target_duration_seconds": 3.9962916666666666
+    },
+    {
+      "id": "RECITATION324_134",
+      "text": "その竜の百の頭が恐ろしい。,ソノリュウノヒャクノアタマガオソロシイ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_134.wav",
+      "target_sha256": "e707bf2c25131062324331e9f9109a88a04cd24f0e076e9527235ec0f3c89815",
+      "target_duration_seconds": 3.081916666666667
+    },
+    {
+      "id": "RECITATION324_135",
+      "text": "必要なミョウバンの量はプリントに書いてあります。,ヒツヨーナミョーバンノリョーワプリントニカイテアリマス。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_135.wav",
+      "target_sha256": "9f2e28ce8c3251eefb2c209d12386a805c552aabcdd8ac6e3226c8c36dbe9ffd",
+      "target_duration_seconds": 3.9822083333333333
+    },
+    {
+      "id": "RECITATION324_136",
+      "text": "マリー・ロジェはパヴェサンタンの家を出た。,マリーロジェワパヴェサンタンノイエヲデタ。",
+      "split": "heldout",
+      "pilot": false,
+      "target_path": "heldout/kokage_mono/RECITATION324_136.wav",
+      "target_sha256": "5387c0051c7fae8446c84088b9e37f2b9cdf5ba93ab60144c46ee401a3f349b0",
+      "target_duration_seconds": 3.156083333333333
+    },
+    {
+      "id": "RECITATION324_137",
+      "text": "読み進むにつれ、ますます興味が湧いた。,ヨミススムニツレ、マスマスキョーミガワイタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_137.wav",
+      "target_sha256": "c00c0d21b4c094f66e6749d85c5735b006786886125bc2d5176879fa6d9aec7b",
+      "target_duration_seconds": 3.734541666666667
+    },
+    {
+      "id": "RECITATION324_138",
+      "text": "笑いかけながら一二歩近寄った。,ワライカケナガライチニホチカヨッタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_138.wav",
+      "target_sha256": "3a91e6caf5a979257b663cd1e6679d4359374f2857f594c7738a96f7d2d284b3",
+      "target_duration_seconds": 2.995416666666667
+    },
+    {
+      "id": "RECITATION324_139",
+      "text": "地表を緑化して、温暖化を抑止する能力を強くする。,チヒョーヲリョクカシテ、オンダンカヲヨクシスルノーリョクヲツヨクスル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_139.wav",
+      "target_sha256": "7e6ce32c711c128701b1d4f9ec2d95a9c5823dfd464d0608abc7ee7e2cf5eb6f",
+      "target_duration_seconds": 5.150458333333333
+    },
+    {
+      "id": "RECITATION324_140",
+      "text": "ハサミでプツッと切った切れ端をペットにあげた。,ハサミデプツットキッタキレハシヲペットニアゲタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_140.wav",
+      "target_sha256": "a8a9a3b874593415c30184c848423ce860c1d281280847a29f63b6d30376cffb",
+      "target_duration_seconds": 3.772666666666667
+    },
+    {
+      "id": "RECITATION324_141",
+      "text": "ホームランを打つ。,ホームランヲウツ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_141.wav",
+      "target_sha256": "3fe857fc218135ff5f4480076bcf52ce1d2cc08497409ce0eff2f6ee9cee7981",
+      "target_duration_seconds": 1.764125
+    },
+    {
+      "id": "RECITATION324_142",
+      "text": "プレゼントをギャロウェイさんに渡してください。,プレゼントヲギャロウェイサンニワタシテクダサイ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_142.wav",
+      "target_sha256": "62d2a741ef52bbac618e11be0f59f504620945bfea48c5c841f8d9bd5cc3c6e0",
+      "target_duration_seconds": 3.367541666666667
+    },
+    {
+      "id": "RECITATION324_143",
+      "text": "ケプラーの法則について直接私に聞いてきた。,ケプラーノホーソクニツイテチョクセツワタシニキイテキタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_143.wav",
+      "target_sha256": "bcd55c5077832c279f1aac2111201884e00876ecfa4f5c9e99e793738420d185",
+      "target_duration_seconds": 4.2123333333333335
+    },
+    {
+      "id": "RECITATION324_144",
+      "text": "ウェンディーズはハンバーガー屋さんです。,ウェンディーズワハンバーガーヤサンデス。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_144.wav",
+      "target_sha256": "f223d5347d14a88ac8cfdad9f97a0c96f64e19945c72bcab976f117c7403343e",
+      "target_duration_seconds": 2.9010416666666665
+    },
+    {
+      "id": "RECITATION324_145",
+      "text": "しかし氷河はアルプスだけにあるものではない。,シカシヒョーガワアルプスダケニアルモノデワナイ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_145.wav",
+      "target_sha256": "f70ecda2f3392f42f3864fedc6eeb909fc57c69185619f4dfd8ddec807fffeac",
+      "target_duration_seconds": 3.52625
+    },
+    {
+      "id": "RECITATION324_146",
+      "text": "この先百年も抹茶は衰退しない。,コノサキヒャクネンモマッチャワスイタイシナイ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_146.wav",
+      "target_sha256": "934af27cd50515f8413c4545524577e57afc08e4783e3426b8a89724fceb3426",
+      "target_duration_seconds": 3.327
+    },
+    {
+      "id": "RECITATION324_147",
+      "text": "自分を評価するのは会社であって、行き過ぎた自己表現は失脚につながる。,ジブンヲヒョーカスルノワカイシャデアッテ、イキスギタジコヒョーゲンワシッキャクニツナガル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_147.wav",
+      "target_sha256": "c3a627a6ac44dde6214fbc3b54c4930da94e964eb3a2390fca910b29127c38a7",
+      "target_duration_seconds": 6.36475
+    },
+    {
+      "id": "RECITATION324_148",
+      "text": "夜に吹く風のヒュウヒュウという音が私を不安にさせる。,ヨルニフクカゼノヒュウヒュウトユウオトガワタシヲフアンニサセル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_148.wav",
+      "target_sha256": "1ca1e618c3aa40a7f538556c32d919e0aaf0493f409f677287442cb801816a87",
+      "target_duration_seconds": 4.609125
+    },
+    {
+      "id": "RECITATION324_149",
+      "text": "可愛い華奢な女の子。,カワイイキャシャナオンナノコ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_149.wav",
+      "target_sha256": "57b81434275433e268f72ae3ef281a36958ba7240a9953bc255980eb7b6b5148",
+      "target_duration_seconds": 2.3361666666666667
+    },
+    {
+      "id": "RECITATION324_150",
+      "text": "水中の金魚をすくうためのポイ。,スイチュウノキンギョヲスクウタメノポイ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_150.wav",
+      "target_sha256": "c3873c447ea59bdcfcd191e0c84dc89c673bf485a910cbec6a9599723fea4019",
+      "target_duration_seconds": 3.0380833333333332
+    },
+    {
+      "id": "RECITATION324_151",
+      "text": "グレンエルギンはウィスキーの蒸留所です。,グレンエルギンワウィスキーノジョーリュウジョデス。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_151.wav",
+      "target_sha256": "385df83c55e82d0cb775781849485d1173b45f84835c2552e6c68dbfc5a1f1e5",
+      "target_duration_seconds": 3.251875
+    },
+    {
+      "id": "RECITATION324_152",
+      "text": "一寸法師が、ヒョコヒョコと彼の方へ近づいた。,イッスンボーシガ、ヒョコヒョコトカレノホーエチカヅイタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_152.wav",
+      "target_sha256": "6d5d0da6671614f3f2df5802e2f4f29c1dc5d4143bb9756805b24e182b62e3ef",
+      "target_duration_seconds": 4.316416666666667
+    },
+    {
+      "id": "RECITATION324_153",
+      "text": "連中はリビングでぺちゃくちゃ喋って、警戒していない。,レンチュウワリビングデペチャクチャシャベッテ、ケーカイシテイナイ。",
+      "split": "train",
+      "pilot": true,
+      "target_path": "train/kokage_mono/RECITATION324_153.wav",
+      "target_sha256": "97368e4ba58b1517705532293889b8aa85247cb3eb08a2ec42b956f98b2bd821",
+      "target_duration_seconds": 4.4969166666666665
+    },
+    {
+      "id": "RECITATION324_154",
+      "text": "平一郎はシャツ一枚になって絹物の布団の中へ潜りこんだ。,ヘーイチローワシャツイチマイニナッテキヌモノノフトンノナカエモグリコンダ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_154.wav",
+      "target_sha256": "bcddc5f3b0fac226953deb924bc32aead5f0b5318ca1b949cd3fc2a95cdce1cf",
+      "target_duration_seconds": 5.1622916666666665
+    },
+    {
+      "id": "RECITATION324_155",
+      "text": "下京区に引っ越す。,シモギョークニヒッコス。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_155.wav",
+      "target_sha256": "219b3d11511b876fb8c95f69c75de13c2bfee83e8a305b87c917a32a5acdf4a0",
+      "target_duration_seconds": 2.1189583333333335
+    },
+    {
+      "id": "RECITATION324_156",
+      "text": "彼の言葉に一種不思議な感覚を覚えた。,カレノコトバニイッシュフシギナカンカクヲオボエタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_156.wav",
+      "target_sha256": "ef609dd7206b20d7563b8310113f350b30b3206ace359c3e2991eb9549314270",
+      "target_duration_seconds": 3.5404166666666668
+    },
+    {
+      "id": "RECITATION324_157",
+      "text": "この事業所には百人以上の人が勤めています。,コノジギョーショニワヒャクニンイジョーノヒトガツトメテイマス。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_157.wav",
+      "target_sha256": "76dbb18de36c3f7426486792392719f506c1bbce32633d144c57405d642148a2",
+      "target_duration_seconds": 4.031791666666667
+    },
+    {
+      "id": "RECITATION324_158",
+      "text": "わたしの家ばかりでなく、近所の住居といわず、商店といわず、バラックの家々ではみな草花を植えている。,ワタシノイエバカリデナク、キンジョノジュウキョトイワズ、ショーテントイワズ、バラックノイエイエデワミナクサバナヲウエテイル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_158.wav",
+      "target_sha256": "4fcfe31b336eeebe90b542f59d1bb0a8c873dd0dac3f4048e7b93835cf0385bd",
+      "target_duration_seconds": 9.223
+    },
+    {
+      "id": "RECITATION324_159",
+      "text": "どうせ私は馬の世話をせにゃならんから、外へ行こう。,ドーセワタシワウマノセワヲセニャナランカラ、ソトエイコー。",
+      "split": "heldout",
+      "pilot": false,
+      "target_path": "heldout/kokage_mono/RECITATION324_159.wav",
+      "target_sha256": "c5d0fb12371957e1abcda9e6f57b5cfc79fdaac9d4e7980a20f698212b4585ce",
+      "target_duration_seconds": 4.45725
+    },
+    {
+      "id": "RECITATION324_160",
+      "text": "ヤン・セチャンというお笑い芸人。,ヤンセチャントユウオワライゲーニン。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_160.wav",
+      "target_sha256": "ecd8a75bbddecff022b7ecd8eba4fac25c6687cd96881e4905a137421b206c74",
+      "target_duration_seconds": 2.7152083333333334
+    },
+    {
+      "id": "RECITATION324_161",
+      "text": "男が妙な顔をして、一瞬残忍になった。,オトコガミョーナカオヲシテ、イッシュンザンニンニナッタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_161.wav",
+      "target_sha256": "fbe1147c7333304466ae808b1f4e687b05b973db33ed8789d6738902896d2087",
+      "target_duration_seconds": 4.376166666666666
+    },
+    {
+      "id": "RECITATION324_162",
+      "text": "普及活動に幻滅した。,フキュウカツドーニゲンメツシタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_162.wav",
+      "target_sha256": "b7a7f50ad498cc569f499c3f2c0af3a7473c51ab6a3aabfd52e1dc193cdb7496",
+      "target_duration_seconds": 2.614875
+    },
+    {
+      "id": "RECITATION324_163",
+      "text": "雨がぽつぽつ降りだした。,アメガポツポツフリダシタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_163.wav",
+      "target_sha256": "be366ad1dbce9d73d455154efd5437d985fb0a1511fcdee992a7e06c26dfe77f",
+      "target_duration_seconds": 2.367875
+    },
+    {
+      "id": "RECITATION324_164",
+      "text": "ペリウィンクルやプランティンはブルーアイです。,ペリウィンクルヤプランティンワブルーアイデス。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_164.wav",
+      "target_sha256": "b1bd3f22eef17c8b56022787b717d7146dbbcff20ea539b8bd3ac93106540a4d",
+      "target_duration_seconds": 3.220375
+    },
+    {
+      "id": "RECITATION324_165",
+      "text": "姫や侍女たちが、キンポウゲやタンポポの花を持って、彼の方へ駆け寄っていった。,ヒメヤジジョタチガ、キンポーゲヤタンポポノハナヲモッテ、カレノホーエカケヨッテイッタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_165.wav",
+      "target_sha256": "9adfa4ccde75dfc6537d5031f6353c1fd5f3d53fb6f4a0836609a2a63bf195a8",
+      "target_duration_seconds": 6.984416666666666
+    },
+    {
+      "id": "RECITATION324_166",
+      "text": "皆の協力のおかげで帰郷できた。,ミンナノキョーリョクノオカゲデキキョーデキタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_166.wav",
+      "target_sha256": "7c770d33364faddf14ccbdcc18b0154db0618eb3d6d6c6ff5d2c0677dfc5fa7e",
+      "target_duration_seconds": 3.199
+    },
+    {
+      "id": "RECITATION324_167",
+      "text": "ウォルターとウォードが入室すると、ノラが真っ赤になった。,ウォルタートウォードガニュウシツスルト、ノラガマッカニナッタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_167.wav",
+      "target_sha256": "5e4cb6ffc082c88ae000f1092092fa609f889089302467bcb446a9ec09eb259a",
+      "target_duration_seconds": 4.629708333333333
+    },
+    {
+      "id": "RECITATION324_168",
+      "text": "今の持ち札ではあがれずに終わる。,イマノモチフダデワアガレズニオワル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_168.wav",
+      "target_sha256": "6e8722235747a509b85a75f149560b46c01afd31e7e2855b60fb3dd0cba8d935",
+      "target_duration_seconds": 3.0336666666666665
+    },
+    {
+      "id": "RECITATION324_169",
+      "text": "勉強中は話しかけないで。,ベンキョーチュウワハナシカケナイデ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_169.wav",
+      "target_sha256": "b44e53da10decb1be197537ccdf9985c1dc4c936ecab9ac6aa18ded0eaf9c589",
+      "target_duration_seconds": 2.644416666666667
+    },
+    {
+      "id": "RECITATION324_170",
+      "text": "レパードの花壇が枯れ果てた。,レパードノカダンガカレハテタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_170.wav",
+      "target_sha256": "28de0007a9d13d22c73b2b56d59b2854a56e53c47393c9ee68d0f720239a73c0",
+      "target_duration_seconds": 2.604833333333333
+    },
+    {
+      "id": "RECITATION324_171",
+      "text": "蒸留酒にミョウバンを加える。,ジョーリュウシュニミョーバンヲクワエル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_171.wav",
+      "target_sha256": "5306cd5af6c928b62f56c2df8717104808feddccab89a6489b29100fe9fe5b0d",
+      "target_duration_seconds": 2.64075
+    },
+    {
+      "id": "RECITATION324_172",
+      "text": "取っつきにくい女中が三人いる。,トッツキニクイジョチュウガサンニンイル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_172.wav",
+      "target_sha256": "eb07ef311616ed2c9da0faf09bd6312af5ff38c6b0a608c8908cbd909f41b037",
+      "target_duration_seconds": 2.894375
+    },
+    {
+      "id": "RECITATION324_173",
+      "text": "レインボーブリッジは東京の名所。,レインボーブリッジワトーキョーノメーショ。",
+      "split": "heldout",
+      "pilot": false,
+      "target_path": "heldout/kokage_mono/RECITATION324_173.wav",
+      "target_sha256": "9c2e34b9daba124f65d2f1a0acbcfcd7eed001407b7e8821d5a2fee3e7ca568e",
+      "target_duration_seconds": 2.974375
+    },
+    {
+      "id": "RECITATION324_174",
+      "text": "卑怯者は悪党です。,ヒキョーモノワアクトーデス。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_174.wav",
+      "target_sha256": "f2a94d37dfb144194709beaa5ac38a699100315f66f9b8c83eb84ea666e1a10f",
+      "target_duration_seconds": 2.2055833333333332
+    },
+    {
+      "id": "RECITATION324_175",
+      "text": "突然海へ飛び込んだ。,トツゼンウミエトビコンダ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_175.wav",
+      "target_sha256": "432d02a6742985fa24e03758e49b33acf64782a7b4aabcda1089a15c718ba1ef",
+      "target_duration_seconds": 2.266208333333333
+    },
+    {
+      "id": "RECITATION324_176",
+      "text": "仕事はどっさりとあります。,シゴトワドッサリトアリマス。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_176.wav",
+      "target_sha256": "aadcb41d8d96a338fa19e682e7f58c4c0ca57ab84fd119f830981660360249e5",
+      "target_duration_seconds": 2.425375
+    },
+    {
+      "id": "RECITATION324_177",
+      "text": "葉巻パイプはありましたか。,ハマキパイプワアリマシタカ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_177.wav",
+      "target_sha256": "b6de554591c4fefd419fa3766baeeb964162b5a3deec13271be7de0462ded051",
+      "target_duration_seconds": 2.394083333333333
+    },
+    {
+      "id": "RECITATION324_178",
+      "text": "八百屋に行って百円で大根を買った。,ヤオヤニイッテヒャクエンデダイコンヲカッタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_178.wav",
+      "target_sha256": "72db74f083f141b8d977fabd822c186422a27741b7fa369ed48afb23120c25bb",
+      "target_duration_seconds": 3.1984583333333334
+    },
+    {
+      "id": "RECITATION324_179",
+      "text": "般若とは鬼女の能面の事です。,ハンニャトワキジョノノーメンノコトデス。",
+      "split": "train",
+      "pilot": true,
+      "target_path": "train/kokage_mono/RECITATION324_179.wav",
+      "target_sha256": "05dce2cc6b96025d606f60716bc3f7dd2426a948c26ce361f472755edbd15d17",
+      "target_duration_seconds": 2.972875
+    },
+    {
+      "id": "RECITATION324_180",
+      "text": "日本へ行くには船か飛行機が必要です。,ニホンエイクニワフネカヒコーキガヒツヨーデス。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_180.wav",
+      "target_sha256": "eb6b53c4cc09b6ddf70f052367e38da0e4ec42daee20f898b821bacd4b4dbe13",
+      "target_duration_seconds": 3.623
+    },
+    {
+      "id": "RECITATION324_181",
+      "text": "しかしパーで回るのも難しい。,シカシパーデマワルノモムズカシイ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_181.wav",
+      "target_sha256": "942dbdd642725548f3f23c2d866bca0aa29a4633ecb21b2c4e8fdae3411f1a30",
+      "target_duration_seconds": 2.922083333333333
+    },
+    {
+      "id": "RECITATION324_182",
+      "text": "のぼせないように入浴するにはお湯の量と温度が大事。,ノボセナイヨーニニュウヨクスルニワオユノリョートオンドガダイジ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_182.wav",
+      "target_sha256": "cdc1718910d1ddcd3116444aadfe6c02cd6ccb31341e90c9bc8f740a4e46aff9",
+      "target_duration_seconds": 4.505375
+    },
+    {
+      "id": "RECITATION324_183",
+      "text": "鬼太郎くんは冗談半分で盗みに入って怪我をした。,キタロークンワジョーダンハンブンデヌスミニハイッテケガヲシタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_183.wav",
+      "target_sha256": "e993afab95721a15f67582ce638fd3c276a0616bed494d64f25340e1ae5ca120",
+      "target_duration_seconds": 4.441958333333333
+    },
+    {
+      "id": "RECITATION324_184",
+      "text": "バーニ医師がピシッと答えた。,バーニイシガピシットコタエタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_184.wav",
+      "target_sha256": "8df058f82045b02158274948d87106c96b75fd3be233e9c4ce8a7dde5a06f5d3",
+      "target_duration_seconds": 2.465333333333333
+    },
+    {
+      "id": "RECITATION324_185",
+      "text": "男の妙な動きが怪しい。,オトコノミョーナウゴキガアヤシイ。",
+      "split": "heldout",
+      "pilot": false,
+      "target_path": "heldout/kokage_mono/RECITATION324_185.wav",
+      "target_sha256": "6c990bee8b5882f096ba0e347560406b4d076a7cb5d9267043c31432254a21c9",
+      "target_duration_seconds": 2.6725
+    },
+    {
+      "id": "RECITATION324_186",
+      "text": "私の病気は先天性なのです。,ワタシノビョーキワセンテンセーナノデス。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_186.wav",
+      "target_sha256": "7cae2e5533cf6cd7f0e74777795af33588de6d62c297bb14a8bc7f47f14e2936",
+      "target_duration_seconds": 3.097541666666667
+    },
+    {
+      "id": "RECITATION324_187",
+      "text": "三国志の関羽という将軍はすごく有名です。,サンゴクシノカンウトユウショーグンワスゴクユウメーデス。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_187.wav",
+      "target_sha256": "dfae6131e757b60063312865ce0b22ba90761e66e91b476359ff3b4505b7b934",
+      "target_duration_seconds": 4.137875
+    },
+    {
+      "id": "RECITATION324_188",
+      "text": "過酷な業務に耐える。,カコクナギョームニタエル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_188.wav",
+      "target_sha256": "6425029b6222f72116ed0709834d95d3177553e0053cbcb4b854177bfc9f5256",
+      "target_duration_seconds": 2.1992083333333334
+    },
+    {
+      "id": "RECITATION324_189",
+      "text": "町の女房らしい二人連れが、日傘を持って入ってきた。,マチノニョーボーラシイフタリヅレガ、ヒガサヲモッテハイッテキタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_189.wav",
+      "target_sha256": "d18d76e5a9ba497e9671c7a2311b3b9dff90aa728f79e9e98ac8a45633a7f053",
+      "target_duration_seconds": 4.870916666666667
+    },
+    {
+      "id": "RECITATION324_190",
+      "text": "名をツァウォツキイといった。,ナヲツァウォツキイトイッタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_190.wav",
+      "target_sha256": "9eb70268ca920348ceeeddaae15b7dfd03742b0e46df1f40d8d23afdcb382046",
+      "target_duration_seconds": 2.23775
+    },
+    {
+      "id": "RECITATION324_191",
+      "text": "飲み会の参加を拒否した。,ノミカイノサンカヲキョヒシタ。",
+      "split": "heldout",
+      "pilot": true,
+      "target_path": "heldout/kokage_mono/RECITATION324_191.wav",
+      "target_sha256": "845458de11373f18ba8b8ef68bbf58fd33ced703653904d1b84c10e7a70f129d",
+      "target_duration_seconds": 2.3783333333333334
+    },
+    {
+      "id": "RECITATION324_192",
+      "text": "夫人が仰天したのも無理はない。,フジンガギョーテンシタノモムリワナイ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_192.wav",
+      "target_sha256": "a251b075ec989f4817b72e35a1f3ff509ea24e2d6a16d713f644a0d8b878771c",
+      "target_duration_seconds": 2.8890833333333332
+    },
+    {
+      "id": "RECITATION324_193",
+      "text": "セファドールはめまいを抑える薬です。,セファドールワメマイヲオサエルクスリデス。",
+      "split": "train",
+      "pilot": true,
+      "target_path": "train/kokage_mono/RECITATION324_193.wav",
+      "target_sha256": "f6717252295ccd94f9596adc7d839aeb4997b30162ed47174c7120f44e05485f",
+      "target_duration_seconds": 3.20325
+    },
+    {
+      "id": "RECITATION324_194",
+      "text": "明の一訓詁学者は、宋代典籍の一つにあげてある茶せんの形状を思い起こすに苦しんでいる。,ミンノイチクンコガクシャワ、ソーダイテンセキノヒトツニアゲテアルチャセンノケージョーヲオモイオコスニクルシンデイル。",
+      "split": "heldout",
+      "pilot": true,
+      "target_path": "heldout/kokage_mono/RECITATION324_194.wav",
+      "target_sha256": "42a0f1ee7a8bdeb9456b63f59ca2e0b48299f41dce8e6edc92d0e6c52d038645",
+      "target_duration_seconds": 8.0035
+    },
+    {
+      "id": "RECITATION324_195",
+      "text": "深海魚は見た目は悪いがおいしいことが多い。,シンカイギョワミタメワワルイガオイシイコトガオオイ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_195.wav",
+      "target_sha256": "e9c85987b7b26180fb0236ac7b3a4eaf625b0872c762ae5dfbcb6218a5f0cdbc",
+      "target_duration_seconds": 3.801458333333333
+    },
+    {
+      "id": "RECITATION324_196",
+      "text": "ニューヨークでイヴニングポストの記事に注目した。,ニューヨークデイヴニングポストノキジニチュウモクシタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_196.wav",
+      "target_sha256": "ec07947ab60e44a02f5647b5db5e4cb8f84007ce101dbfb5814d5246d590b7f2",
+      "target_duration_seconds": 3.90575
+    },
+    {
+      "id": "RECITATION324_197",
+      "text": "確かに牛乳とコーンフレークの相性は抜群だ。,タシカニギュウニュウトコーンフレークノアイショーワバツグンダ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_197.wav",
+      "target_sha256": "9a70ee5994b22651a9be117d62f0e4c6e1b987762e5cc70d557b8b1fc8560673",
+      "target_duration_seconds": 4.080583333333333
+    },
+    {
+      "id": "RECITATION324_198",
+      "text": "その一は、明治三十七年の九月八日か九日の夜とおぼえている。,ソノイチワ、メージサンジュウナナネンノクガツヨーカカココノカノヨルトオボエテイル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_198.wav",
+      "target_sha256": "6a39f7ed492d88e2573f0c41aa7951634a4c90436c60a0988369d1a2195a40a2",
+      "target_duration_seconds": 6.4255
+    },
+    {
+      "id": "RECITATION324_199",
+      "text": "マルメゾンの店主はジェシーとは仲良しだ。,マルメゾンノテンシュワジェシートワナカヨシダ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_199.wav",
+      "target_sha256": "faf16889dcf8f7054b69b2cf99a6344ec3cd259ba025b50815924eaa653ec158",
+      "target_duration_seconds": 3.386041666666667
+    },
+    {
+      "id": "RECITATION324_200",
+      "text": "釣竿を肩にかけた処士あり。,ツリザオヲカタニカケタショシアリ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_200.wav",
+      "target_sha256": "ee4ae2fc9a38a4ae4a18de663134894804828de4212da18f44802b7808cddad5",
+      "target_duration_seconds": 2.742125
+    },
+    {
+      "id": "RECITATION324_201",
+      "text": "最新鋭機に乗り込む。,サイシンエーキニノリコム。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_201.wav",
+      "target_sha256": "54818ac82ff9d874d7214f71b8e39be3a6d025f9d90a9a9e4191323cac622406",
+      "target_duration_seconds": 2.3760416666666666
+    },
+    {
+      "id": "RECITATION324_202",
+      "text": "誰かが後ろへ来て、変な声で叫んだのでぞっとした。,ダレカガウシロエキテ、ヘンナコエデサケンダノデゾットシタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_202.wav",
+      "target_sha256": "378a6e0b36b266d1ef67ec115847f55a5473732807b598cb2d391349cf93d18f",
+      "target_duration_seconds": 4.668125
+    },
+    {
+      "id": "RECITATION324_203",
+      "text": "おおでらの石段の前に立ち止まって、その出て来るのを待ちあわせた。,オオデラノイシダンノマエニタチドマッテ、ソノデテクルノヲマチアワセタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_203.wav",
+      "target_sha256": "ba29c69f8643747ec8a0553e5f3e3d26b27aef6f86f8e22728c34a934de665a5",
+      "target_duration_seconds": 5.4515
+    },
+    {
+      "id": "RECITATION324_204",
+      "text": "未解決の懸案を持って重役と対峙する。,ミカイケツノケンアンヲモッテジュウヤクトタイジスル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_204.wav",
+      "target_sha256": "195a6b8c2d2fd885f45fba4f50be58426d276267fcadadb09f8342bd1c750ef7",
+      "target_duration_seconds": 3.8450416666666665
+    },
+    {
+      "id": "RECITATION324_205",
+      "text": "薄月の光が庭を照らす。,ウスヅキノヒカリガニワヲテラス。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_205.wav",
+      "target_sha256": "de77f41f309ea1560908f3da8b7df267cbe1768369748046d6ab6453416ead50",
+      "target_duration_seconds": 2.7112083333333334
+    },
+    {
+      "id": "RECITATION324_206",
+      "text": "犯人がどっちの部屋へ入ったかわからない。,ハンニンガドッチノヘヤエハイッタカワカラナイ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_206.wav",
+      "target_sha256": "0d246bf245baa514db91c5482ea641d8d293760c905e4425f0a3ae01fba0597f",
+      "target_duration_seconds": 3.357
+    },
+    {
+      "id": "RECITATION324_207",
+      "text": "渓谷から出た氷河が一本に合流する。,ケーコクカラデタヒョーガガイッポンニゴーリュウスル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_207.wav",
+      "target_sha256": "cdd9854efd8e580b6799f1b974be82f1f461fd813d8d8240c74f74caa13b5160",
+      "target_duration_seconds": 3.673
+    },
+    {
+      "id": "RECITATION324_208",
+      "text": "ディスカッションを進める。,ディスカッションヲススメル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_208.wav",
+      "target_sha256": "1a1a8823c1c2f6e6ac92b8a4f2a452d5202c43e8d5847260d32f438f48a5e933",
+      "target_duration_seconds": 2.0794166666666665
+    },
+    {
+      "id": "RECITATION324_209",
+      "text": "九頭竜明神を祭るために灯篭をながす。,クズリュウミョージンヲマツルタメニトーローヲナガス。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_209.wav",
+      "target_sha256": "b07592747032260112f30a946b00e89dd1db1275bf8906f55b82bdb9f390a3f2",
+      "target_duration_seconds": 3.8125833333333334
+    },
+    {
+      "id": "RECITATION324_210",
+      "text": "今回の資料作りは深い思慮を必要としたが、先日やっと終了した。,コンカイノシリョーヅクリワフカイシリョヲヒツヨートシタガ、センジツヤットシュウリョーシタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_210.wav",
+      "target_sha256": "7a232be2ad805f72275c9074469c0054384b6962b9300936c59c31a68bcdf011",
+      "target_duration_seconds": 6.251708333333333
+    },
+    {
+      "id": "RECITATION324_211",
+      "text": "骨子をしっかりと組み立てる。,コッシヲシッカリトクミタテル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_211.wav",
+      "target_sha256": "3453f70b1d41616450a9e78278454e6d87b059079d5081a9a2f8853668fdeb3b",
+      "target_duration_seconds": 2.517125
+    },
+    {
+      "id": "RECITATION324_212",
+      "text": "気球にのって空を楽しむ。,キキュウニノッテソラヲタノシム。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_212.wav",
+      "target_sha256": "55c206a5819c92d8e75b8d2054121d074184093b4ccced99484ed6d3bbb7142d",
+      "target_duration_seconds": 2.550125
+    },
+    {
+      "id": "RECITATION324_213",
+      "text": "批評ばかりでなく対案も出すべき。,ヒヒョーバカリデナクタイアンモダスベキ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_213.wav",
+      "target_sha256": "4516f92d42a88761ad81b6477f3480fe3a0acd2dadebbae9d73ca553488e6bfe",
+      "target_duration_seconds": 3.2222916666666666
+    },
+    {
+      "id": "RECITATION324_214",
+      "text": "かれらは幕のあいだに木戸の外を散歩しているのである。,カレラワマクノアイダニキドノソトヲサンポシテイルノデアル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_214.wav",
+      "target_sha256": "1f1e17885e1c12892c99d780d8b7e55ce5b284bf49aa97ec5d44c193821df54b",
+      "target_duration_seconds": 4.334
+    },
+    {
+      "id": "RECITATION324_215",
+      "text": "過去の数々の奇病が治るようになりつつある。,カコノカズカズノキビョーガナオルヨーニナリツツアル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_215.wav",
+      "target_sha256": "0e5549280e64d5767d9481033932f0e107bdcc01124d22685fddd121e4b0fa6c",
+      "target_duration_seconds": 3.89425
+    },
+    {
+      "id": "RECITATION324_216",
+      "text": "購入者はポンプの修理が必要なことに気がついた。,コーニュウシャワポンプノシュウリガヒツヨーナコトニキガツイタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_216.wav",
+      "target_sha256": "09e63e2b50ccebce592ba297e4107b085ff480df52107747fa7220016f3cc95f",
+      "target_duration_seconds": 4.2935
+    },
+    {
+      "id": "RECITATION324_217",
+      "text": "彼自身は、レジ業務につきたいと思っている。,カレジシンワ、レジギョームニツキタイトオモッテイル。",
+      "split": "heldout",
+      "pilot": true,
+      "target_path": "heldout/kokage_mono/RECITATION324_217.wav",
+      "target_sha256": "21ab567b0566eadccb79e6b0a92a1c776994dcc31717d98f258f5235d054d0f4",
+      "target_duration_seconds": 4.144958333333333
+    },
+    {
+      "id": "RECITATION324_218",
+      "text": "地毛は金色なんです。,ジゲワキンイロナンデス。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_218.wav",
+      "target_sha256": "1e3082b0ab8c4ff64574812e868fc806f91e15552fdc75bd35d0cdddc11f11a8",
+      "target_duration_seconds": 2.101541666666667
+    },
+    {
+      "id": "RECITATION324_219",
+      "text": "鉛筆は折れやすくて不便です。,エンピツワオレヤスクテフベンデス。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_219.wav",
+      "target_sha256": "dbce6716ec7be2744a50c308099071c2b18d0fdaf01117ecfb9d4807935f09ae",
+      "target_duration_seconds": 2.7102083333333336
+    },
+    {
+      "id": "RECITATION324_220",
+      "text": "ヒポクラテスは医学の父と呼ばれます。,ヒポクラテスワイガクノチチトヨバレマス。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_220.wav",
+      "target_sha256": "2216a8931de73703843af8d7833c1476da7e30d1f9d109ce7e160c575a925b1c",
+      "target_duration_seconds": 3.2632083333333335
+    },
+    {
+      "id": "RECITATION324_221",
+      "text": "ところが商人は、国ざかいのすぐ近くへ住まって、やはり前と同じようにやっています。,トコロガショーニンワ、クニザカイノスグチカクエスマッテ、ヤハリマエトオナジヨーニヤッテイマス。",
+      "split": "train",
+      "pilot": true,
+      "target_path": "train/kokage_mono/RECITATION324_221.wav",
+      "target_sha256": "7dc23812be96bbf0a948ef4eddd5f8ac6028d6bbbd5c5e9c9c48e6d86839d7b4",
+      "target_duration_seconds": 7.292583333333333
+    },
+    {
+      "id": "RECITATION324_222",
+      "text": "今まで明るかった二階の窓は、急にまっくらになってしまいました。,イママデアカルカッタニカイノマドワ、キュウニマックラニナッテシマイマシタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_222.wav",
+      "target_sha256": "807e520c8e0492575fad01bc856bd732af4636d74fbbbd57f1cb65f648f46fb9",
+      "target_duration_seconds": 5.4685
+    },
+    {
+      "id": "RECITATION324_223",
+      "text": "アスファルトに囲まれた中にケヤキの木が一本。,アスファルトニカコマレタナカニケヤキノキガイッポン。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_223.wav",
+      "target_sha256": "cd28e16173cadce2e8301501b73cf0e0158866bfca9c68a20c5645a7fa39767a",
+      "target_duration_seconds": 3.898875
+    },
+    {
+      "id": "RECITATION324_224",
+      "text": "名札を用意する。,ナフダヲヨーイスル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_224.wav",
+      "target_sha256": "a9f2d9e3f3fb70296eb936f6511586cd8b40ca6ed1b7bbbc1dc0a95c1bbec3bb",
+      "target_duration_seconds": 1.9085416666666666
+    },
+    {
+      "id": "RECITATION324_225",
+      "text": "マッチョな男性はモテるそう。,マッチョナダンセーワモテルソー。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_225.wav",
+      "target_sha256": "841b1a46fd1b6f47b81e980118941fce80be1cb36580d6c5d514c7864a48f97c",
+      "target_duration_seconds": 2.480125
+    },
+    {
+      "id": "RECITATION324_226",
+      "text": "社務所の人の話に嘘はなかった。,シャムショノヒトノハナシニウソワナカッタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_226.wav",
+      "target_sha256": "cbea104591cd453069f16639211549b51cedcf2ee017658f638dfc3a8813932f",
+      "target_duration_seconds": 3.147875
+    },
+    {
+      "id": "RECITATION324_227",
+      "text": "行楽シーズンの京都は人でいっぱい。,コーラクシーズンノキョートワヒトデイッパイ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_227.wav",
+      "target_sha256": "d029e3620fa6d8c3d07ec77c7a68b49dcd4498ee75f44a082a0ce2f3a7aaa8ac",
+      "target_duration_seconds": 3.1702083333333335
+    },
+    {
+      "id": "RECITATION324_228",
+      "text": "どこからかパチパチと音が聞こえる。,ドコカラカパチパチトオトガキコエル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_228.wav",
+      "target_sha256": "9e28a1ec1b8f900fd35c43cfbbff2069f59f7396ce9827f9069fd3ac386c9074",
+      "target_duration_seconds": 2.9615
+    },
+    {
+      "id": "RECITATION324_229",
+      "text": "プロ野球はどのチームが優勝するだろう？,プロヤキュウワドノチームガユウショースルダロー？",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_229.wav",
+      "target_sha256": "6488dc689f35f81b7368a36ce427b5c345937da2adecd9261da5f3e3c72d725c",
+      "target_duration_seconds": 3.375125
+    },
+    {
+      "id": "RECITATION324_230",
+      "text": "しかし、これではまるで私が誘拐しましたと自首して出るようなもので、そんな馬鹿なことをするやつはあるまい。,シカシ、コレデワマルデワタシガユウカイシマシタトジシュシテデルヨーナモノデ、ソンナバカナコトヲスルヤツワアルマイ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_230.wav",
+      "target_sha256": "ca765cd2ba752f85803180fd57542488932b832d6dc9a52399617854b12ba857",
+      "target_duration_seconds": 8.492208333333334
+    },
+    {
+      "id": "RECITATION324_231",
+      "text": "切望しつつ、主を待つ。,セツボーシツツ、ヌシヲマツ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_231.wav",
+      "target_sha256": "c98351611ed30192a1346849ca52bba5c51347694ed447eb48cac567631e1889",
+      "target_duration_seconds": 2.8295416666666666
+    },
+    {
+      "id": "RECITATION324_232",
+      "text": "しばらくしてパチパチという音も止んだ。,シバラクシテパチパチトユウオトモヤンダ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_232.wav",
+      "target_sha256": "3abf43bad2e1d8dee14184e3259ab83a0cbb38fab2ed426f54e73ff6aa722dc4",
+      "target_duration_seconds": 3.28825
+    },
+    {
+      "id": "RECITATION324_233",
+      "text": "身分をわきまえず放った狂言。,ミブンヲワキマエズハナッタキョーゲン。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_233.wav",
+      "target_sha256": "659adeaf7b6b0a84eb872d00316e39b7cb5428cbbc136f2586b43dafc29457c3",
+      "target_duration_seconds": 2.8579583333333334
+    },
+    {
+      "id": "RECITATION324_234",
+      "text": "天を翔ける竜の姿は神秘的だ。,テンヲカケルリュウノスガタワシンピテキダ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_234.wav",
+      "target_sha256": "e8bdff844916715cdf38f6d83cd0188746b512591928c72aa0214d7d4ce9bec9",
+      "target_duration_seconds": 3.234
+    },
+    {
+      "id": "RECITATION324_235",
+      "text": "私の精神と一脈相通じるものがあると思いました。,ワタシノセーシントイチミャクアイツウジルモノガアルトオモイマシタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_235.wav",
+      "target_sha256": "73736f8ee160d138b6a481b850efed9d231e26bd94004293b47fbd62075a6224",
+      "target_duration_seconds": 4.676458333333334
+    },
+    {
+      "id": "RECITATION324_236",
+      "text": "皆も球場に行きましょう。,ミンナモキュウジョーニイキマショー。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_236.wav",
+      "target_sha256": "6e5fed3b690185253d05d87b416cdd9597fa392a936cce54339edc4ae8eb86b3",
+      "target_duration_seconds": 2.46175
+    },
+    {
+      "id": "RECITATION324_237",
+      "text": "コペルニクスはポーランドの天文学者です。,コペルニクスワポーランドノテンモンガクシャデス。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_237.wav",
+      "target_sha256": "fcfab099e36513c7d995e3d2f56bddcb8a6cb3eb79f6132ae4be64a706903e5a",
+      "target_duration_seconds": 3.5839583333333334
+    },
+    {
+      "id": "RECITATION324_238",
+      "text": "海沿いの旅館は眺めがいい。,ウミゾイノリョカンワナガメガイイ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_238.wav",
+      "target_sha256": "e5688dde6c050bc6fb43ca68a76b9d2d87412f7835fe772426959cd49f7a4e63",
+      "target_duration_seconds": 2.6061666666666667
+    },
+    {
+      "id": "RECITATION324_239",
+      "text": "集中すると周りが見えない。,シュウチュウスルトマワリガミエナイ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_239.wav",
+      "target_sha256": "712164a4f461c0fc6a720810ebca2a5f594b60a59e8e2d21bf91e5584cb0dc2d",
+      "target_duration_seconds": 2.672
+    },
+    {
+      "id": "RECITATION324_240",
+      "text": "春木座は今日の本郷座である。,ハルキザワコンニチノホンゴーザデアル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_240.wav",
+      "target_sha256": "9b672e4983219b894e99897a7437fb891485854810407354487b1c1a7328ac52",
+      "target_duration_seconds": 3.130625
+    },
+    {
+      "id": "RECITATION324_241",
+      "text": "私の手を引っ張るようにして、手のひらへくれました。,ワタシノテヲヒッパルヨーニシテ、テノヒラエクレマシタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_241.wav",
+      "target_sha256": "347d34fd53026dfdbae093642968855f7ff6a76d4086bb50eb01ea86bca8eb9e",
+      "target_duration_seconds": 4.388583333333333
+    },
+    {
+      "id": "RECITATION324_242",
+      "text": "北海の荒波は、その氷の絶壁の根を噛んで、激しく飛沫を散らしている。,ホッカイノアラナミワ、ソノコオリノゼッペキノネヲカンデ、ハゲシクシブキヲチラシテイル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_242.wav",
+      "target_sha256": "48102743f688043130cbd01d737e40651a760565ab60a87465edcff1f18e2517",
+      "target_duration_seconds": 7.02375
+    },
+    {
+      "id": "RECITATION324_243",
+      "text": "戦意を喪失させるのが勝利への近道。,センイヲソーシツサセルノガショーリエノチカミチ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_243.wav",
+      "target_sha256": "a6f9356c311d4d3cf36d101fa0c5e1720ffe74fa47990cb1d5314af4552360db",
+      "target_duration_seconds": 3.6142083333333335
+    },
+    {
+      "id": "RECITATION324_244",
+      "text": "がちょうを飼う。,ガチョーヲカウ。",
+      "split": "train",
+      "pilot": true,
+      "target_path": "train/kokage_mono/RECITATION324_244.wav",
+      "target_sha256": "f8346dca42dfe40de94cb773da532b83a3a96c86244354949eed15ff90f065a4",
+      "target_duration_seconds": 1.5272083333333333
+    },
+    {
+      "id": "RECITATION324_245",
+      "text": "ふぁふぁと笑いながら楽しく手拍子。,ファファトワライナガラタノシクテビョーシ。",
+      "split": "train",
+      "pilot": true,
+      "target_path": "train/kokage_mono/RECITATION324_245.wav",
+      "target_sha256": "b2e254e479786d70b723edad2f1af7424e5b838b6810d81fff53683c0e86ef9b",
+      "target_duration_seconds": 2.969875
+    },
+    {
+      "id": "RECITATION324_246",
+      "text": "従軍記者は大尉相当の待遇を受ける。,ジュウグンキシャワタイイソートーノタイグウヲウケル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_246.wav",
+      "target_sha256": "15e7b0c8b1d992699ce7ea9db35c165da2972c8678b02b8497625d17f788a9e1",
+      "target_duration_seconds": 3.6502083333333335
+    },
+    {
+      "id": "RECITATION324_247",
+      "text": "茶碗にかかるほど、シャツの袖のふくらかなので、掻き抱く体に茶碗を持った。,チャワンニカカルホド、シャツノソデノフクラカナノデ、カキイダクテーニチャワンヲモッタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_247.wav",
+      "target_sha256": "b6b09bc22598d7db7e4c1ce86f7978dafec8424e81312c43a7e6a6cce20b7d13",
+      "target_duration_seconds": 6.5460416666666665
+    },
+    {
+      "id": "RECITATION324_248",
+      "text": "色々隠して今日まで犯人と共にいる。,イロイロカクシテキョーマデハンニントトモニイル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_248.wav",
+      "target_sha256": "d59f6e0fdae3473404c9e1e0244f55282f88f1bf2ce1233cd3b08bcd6c47b043",
+      "target_duration_seconds": 3.502291666666667
+    },
+    {
+      "id": "RECITATION324_249",
+      "text": "浦子は寝ながら息を引いた。,ウラコワネナガライキヲヒイタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_249.wav",
+      "target_sha256": "1226eeb798552b2af689b13c92182cf1f856526b27ee315e4310ffab2179a40b",
+      "target_duration_seconds": 2.6292916666666666
+    },
+    {
+      "id": "RECITATION324_250",
+      "text": "兄が邪険にされた。,アニガジャケンニサレタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_250.wav",
+      "target_sha256": "277976bbefa5f7142bbf542417deacfd0e729e5277b23cb93c41f927f5e96c97",
+      "target_duration_seconds": 2.1119583333333334
+    },
+    {
+      "id": "RECITATION324_251",
+      "text": "彼は不服そうに呟いた。,カレワフフクソーニツブヤイタ。",
+      "split": "train",
+      "pilot": true,
+      "target_path": "train/kokage_mono/RECITATION324_251.wav",
+      "target_sha256": "9c0daedb076f0ad7f19c9b4063dec9315d74aee9525323961f698f538effe668",
+      "target_duration_seconds": 2.604416666666667
+    },
+    {
+      "id": "RECITATION324_252",
+      "text": "摸造品ばかりでなく、本物のドイツ将校や兵卒のヘルメットを売っているのもある。,モゾーヒンバカリデナク、ホンモノノドイツショーコーヤヘーソツノヘルメットヲウッテイルノモアル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_252.wav",
+      "target_sha256": "4a09f43a681289f54126dd856fed3522fe6cc5f8ea3a1f9f87d7340db3a08b66",
+      "target_duration_seconds": 6.782875
+    },
+    {
+      "id": "RECITATION324_253",
+      "text": "彼女と一緒にいると落ち着きます。,カノジョトイッショニイルトオチツキマス。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_253.wav",
+      "target_sha256": "4bcb1b86ca8ad5905490e3b75cb98262b73282026ec021c82f365179b7570c29",
+      "target_duration_seconds": 2.8580833333333335
+    },
+    {
+      "id": "RECITATION324_254",
+      "text": "困ってる人に向けて寄付をしました。,コマッテルヒトニムケテキフヲシマシタ。",
+      "split": "train",
+      "pilot": true,
+      "target_path": "train/kokage_mono/RECITATION324_254.wav",
+      "target_sha256": "509520cb4421a53e638adc6a2d8244c990aead8a6bcf590c647f661c06705c90",
+      "target_duration_seconds": 3.0671666666666666
+    },
+    {
+      "id": "RECITATION324_255",
+      "text": "落ち込んでいるのか、うつむいてじっとしている。,オチコンデイルノカ、ウツムイテジットシテイル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_255.wav",
+      "target_sha256": "840c57dc070e5599c4b153bc85f49c1957f97732f2b56448a2dcdf8ecca3b6e6",
+      "target_duration_seconds": 3.8265
+    },
+    {
+      "id": "RECITATION324_256",
+      "text": "改良が進むとパンはどんどんおいしくなる。,カイリョーガススムトパンワドンドンオイシクナル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_256.wav",
+      "target_sha256": "8a66e35d820970e7aa2423fda854cd6d884267721ee50a0dcbe2bef2ca5ed6eb",
+      "target_duration_seconds": 3.43825
+    },
+    {
+      "id": "RECITATION324_257",
+      "text": "こんなことを言いながら、気の短いおじいさんは下駄を突っかけて、そそくさと出て行ってしまった。,コンナコトヲイイナガラ、キノミジカイオジイサンワゲタヲツッカケテ、ソソクサトデテイッテシマッタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_257.wav",
+      "target_sha256": "08dea3fcd81b2ecf429fd861bb4923609e6fd61f694be96126503278dd4bb9ab",
+      "target_duration_seconds": 7.468541666666667
+    },
+    {
+      "id": "RECITATION324_258",
+      "text": "彼女と初デートの今日は夢うつつ。,カノジョトハツデートノキョーワユメウツツ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_258.wav",
+      "target_sha256": "6de13c454a030c083ebf57197ecd46b58d6d9c91221fedae515aec84a6b82ddb",
+      "target_duration_seconds": 3.2295416666666665
+    },
+    {
+      "id": "RECITATION324_259",
+      "text": "おなじ東京の名をよぶにも、今後はおそらく旧東京と新東京とに区別されるであろう。,オナジトーキョーノナヲヨブニモ、コンゴワオソラクキュウトーキョートシントーキョートニクベツサレルデアロー。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_259.wav",
+      "target_sha256": "6c1e65cc9d0ad594607cd1c22f46c0a3f3c1cb7c0bb8e8f808412d5825278568",
+      "target_duration_seconds": 7.479958333333333
+    },
+    {
+      "id": "RECITATION324_260",
+      "text": "腰振りを二分間続ける。,コシフリヲニフンカンツヅケル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_260.wav",
+      "target_sha256": "7e717fd8467d4928110209e9737b427fbde5a52297c24baca1b68646e03be912",
+      "target_duration_seconds": 2.5882916666666667
+    },
+    {
+      "id": "RECITATION324_261",
+      "text": "臆病者が逃げ出した。,オクビョーモノガニゲダシタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_261.wav",
+      "target_sha256": "8a9e2a59e401bed929cb0fd3bd188036a2265cdde7129819f9d2a1faaf4333be",
+      "target_duration_seconds": 2.3009166666666667
+    },
+    {
+      "id": "RECITATION324_262",
+      "text": "絵葉書と一緒に銀色のルアーをマッシュに送った。,エハガキトイッショニギンイロノルアーヲマッシュニオクッタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_262.wav",
+      "target_sha256": "768573e4c48f0cebb3f48e9b4616f34fdc1ee267c4a5c1c550ccd16860d90335",
+      "target_duration_seconds": 3.8500833333333335
+    },
+    {
+      "id": "RECITATION324_263",
+      "text": "オムライスにはケチャップが一番。,オムライスニワケチャップガイチバン。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_263.wav",
+      "target_sha256": "ae404c481274b058e9fa42f1462c2b12f6fc522d0076f0a3661380a5e475d2fc",
+      "target_duration_seconds": 2.6815
+    },
+    {
+      "id": "RECITATION324_264",
+      "text": "ストレスは適度に発散しましょう。,ストレスワテキドニハッサンシマショー。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_264.wav",
+      "target_sha256": "e3959eb9806168c08d6b34f73471b7ca36aa62f9b4cc636c8758da81a96f2d79",
+      "target_duration_seconds": 2.9683333333333333
+    },
+    {
+      "id": "RECITATION324_265",
+      "text": "この人よりぞ始まりける。,コノヒトヨリゾハジマリケル。",
+      "split": "heldout",
+      "pilot": false,
+      "target_path": "heldout/kokage_mono/RECITATION324_265.wav",
+      "target_sha256": "f4ce8d379dacab0a8541ff232377f7684fb757740ae54ff439b06257b2425fb9",
+      "target_duration_seconds": 2.3356666666666666
+    },
+    {
+      "id": "RECITATION324_266",
+      "text": "中学生の時、避暑旅行中に体調を崩した。,チュウガクセーノトキ、ヒショリョコーチュウニタイチョーヲクズシタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_266.wav",
+      "target_sha256": "7375e40f22f4bf6c35fd7d196f3de48678715f8fb5ba29ce1f17b3d5bc9b9cfa",
+      "target_duration_seconds": 4.431333333333333
+    },
+    {
+      "id": "RECITATION324_267",
+      "text": "軍医は病院の門に入るのである。,グンイワビョーインノモンニハイルノデアル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_267.wav",
+      "target_sha256": "a0a4e4685920f50e0c887fbb474f9c4115bd02bc5b6e3820c0007edee23b0583",
+      "target_duration_seconds": 3.00125
+    },
+    {
+      "id": "RECITATION324_268",
+      "text": "一日中明るい白夜は、一切太陽が沈まないことで起こります。,イチニチジュウアカルイビャクヤワ、イッサイタイヨーガシズマナイコトデオコリマス。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_268.wav",
+      "target_sha256": "204257d5ae025556ba7c03d7ca7f66c9a095b2683f2d21d777797e6979efaf50",
+      "target_duration_seconds": 5.7599583333333335
+    },
+    {
+      "id": "RECITATION324_269",
+      "text": "もう、あなたにばかりも精一杯、誰にも見せられます体ではないんです。,モー、アナタニバカリモセーイッパイ、ダレニモミセラレマスカラダデワナインデス。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_269.wav",
+      "target_sha256": "d3d69000de483ff91712b119ddc0a58014d7bf2034e3b6f54e478445e8d5d42e",
+      "target_duration_seconds": 6.2335
+    },
+    {
+      "id": "RECITATION324_270",
+      "text": "みんな揃って海に飛び込んだ。,ミンナソロッテウミニトビコンダ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_270.wav",
+      "target_sha256": "d35a362e5dac45efe5d317764547f186ca79a9dfc2d6a0b25a4cbf0fc51ef21d",
+      "target_duration_seconds": 2.599
+    },
+    {
+      "id": "RECITATION324_271",
+      "text": "なんだそりゃ、到底無理なお願いだ。,ナンダソリャ、トーテームリナオネガイダ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_271.wav",
+      "target_sha256": "b7b5ea91abd9b32caa4bf51fd507f671e76f801d13b46e148bbd8a208aaa2a80",
+      "target_duration_seconds": 3.31375
+    },
+    {
+      "id": "RECITATION324_272",
+      "text": "腸チフスは怖い病気。,チョーチフスワコワイビョーキ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_272.wav",
+      "target_sha256": "9ecb246c41382a55af90e0ffd1cd4da1878280b8f9e9a192bb6ec3750a38480d",
+      "target_duration_seconds": 2.4094583333333333
+    },
+    {
+      "id": "RECITATION324_273",
+      "text": "排球はバレーボールの事です。,ハイキュウワバレーボールノコトデス。",
+      "split": "train",
+      "pilot": true,
+      "target_path": "train/kokage_mono/RECITATION324_273.wav",
+      "target_sha256": "a172edc086df73863640e53ae583896a8de3712969e7f2a77ea5032442420c71",
+      "target_duration_seconds": 2.804333333333333
+    },
+    {
+      "id": "RECITATION324_274",
+      "text": "マッチを買いに入ったのかな。,マッチヲカイニハイッタノカナ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_274.wav",
+      "target_sha256": "0563179d82263ab88fe9ba8ecb613e9074fff4b42cf742c5b29012c766443497",
+      "target_duration_seconds": 2.3802916666666665
+    },
+    {
+      "id": "RECITATION324_275",
+      "text": "盆栽は風情がある。,ボンサイワフゼーガアル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_275.wav",
+      "target_sha256": "5084f7ebd55fdff84f65b1f456fe7b75d0351d28394170588c6eef0163b617c0",
+      "target_duration_seconds": 2.077958333333333
+    },
+    {
+      "id": "RECITATION324_276",
+      "text": "やがて陪審員は合議をするために法廷を出て行った。,ヤガテバイシンインワゴーギヲスルタメニホーテーヲデテイッタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_276.wav",
+      "target_sha256": "ba09c9c6ae709164368bd6e5c9559cabc6e364d5e8c37e79db4365f660300cad",
+      "target_duration_seconds": 4.388791666666667
+    },
+    {
+      "id": "RECITATION324_277",
+      "text": "芸術の求める永遠性に疑問を感じる。,ゲージュツノモトメルエーエンセーニギモンヲカンジル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_277.wav",
+      "target_sha256": "d21acdf3c72a5c94a6cfe670c7b4c6d568b759e81ace62e94ed240d892453e9d",
+      "target_duration_seconds": 3.8462916666666667
+    },
+    {
+      "id": "RECITATION324_278",
+      "text": "聞きつけて、件の嫗、ぶるぶるとかぶりをふった。,キキツケテ、クダンノオーナ、ブルブルトカブリヲフッタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_278.wav",
+      "target_sha256": "944a53391454449000be9ed4fc3b5eaad0fc992496e230ed3eccda382289e3bc",
+      "target_duration_seconds": 4.74025
+    },
+    {
+      "id": "RECITATION324_279",
+      "text": "キェルツェを通ってドビェに、ザリピェからミェイに行く。,キェルツェヲトオッテドビェニ、ザリピェカラミェイニイク。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_279.wav",
+      "target_sha256": "814186cc4abc812dca2509675f192d239cd5293f2ae60a8659423d03f2f68109",
+      "target_duration_seconds": 4.004208333333334
+    },
+    {
+      "id": "RECITATION324_280",
+      "text": "マリアーンスケー・ラーズニェを訪れる。,マリアーンスケーラーズニェヲオトズレル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_280.wav",
+      "target_sha256": "3dc2758f6a80447643953346c80286732f7f3c348c0f907b4240ec707bfe296b",
+      "target_duration_seconds": 2.833625
+    },
+    {
+      "id": "RECITATION324_281",
+      "text": "乳牛を見ながら、レテュの入ったピッツァを食べる。,ニュウギュウヲミナガラ、レテュノハイッタピッツァヲタベル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_281.wav",
+      "target_sha256": "811322655676e07122c01804153e6bfef972bf94d99d86564bb8cb26ef7736e6",
+      "target_duration_seconds": 3.9511666666666665
+    },
+    {
+      "id": "RECITATION324_282",
+      "text": "ウドゥの奏者を施療した。,ウドゥノソーシャヲセリョーシタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_282.wav",
+      "target_sha256": "ffc5abb9779fe65a2b0a0a7fc1b399928b433d21a934eb28d5de00d0778f4c51",
+      "target_duration_seconds": 2.367541666666667
+    },
+    {
+      "id": "RECITATION324_283",
+      "text": "インスティテュートで、リデュースの話と併せて、ルデュックの話も聞いた。,インスティテュートデ、リデュースノハナシトアワセテ、ルデュックノハナシモキイタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_283.wav",
+      "target_sha256": "9c22a20cef06b4846855f6971fc5dc62ffe4d979a15e6e48fa34da7de8bc4381",
+      "target_duration_seconds": 5.983583333333334
+    },
+    {
+      "id": "RECITATION324_284",
+      "text": "ギェナーを見てイェーイと叫ぶ。,ギェナーヲミテイェーイトサケブ。",
+      "split": "train",
+      "pilot": true,
+      "target_path": "train/kokage_mono/RECITATION324_284.wav",
+      "target_sha256": "0079bd84a7d9c9c80a8f6387991bd3dd0392b6c2d7aeb078ee5789164b427cf4",
+      "target_duration_seconds": 2.4655416666666667
+    },
+    {
+      "id": "RECITATION324_285",
+      "text": "スィーディーを聞きながら、でゃーこんを食べる。,スィーディーヲキキナガラ、デャーコンヲタベル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_285.wav",
+      "target_sha256": "513dee901f181291ba62dba4a8f930935181330c3adc442613164ab69c684c1f",
+      "target_duration_seconds": 3.586875
+    },
+    {
+      "id": "RECITATION324_286",
+      "text": "テョさんはズィーブラを見た。,テョサンワズィーブラヲミタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_286.wav",
+      "target_sha256": "12ad3980c660ce3778af0192a8d251f9b6790b3f65c30354e5107df00e53496b",
+      "target_duration_seconds": 2.1398333333333333
+    },
+    {
+      "id": "RECITATION324_287",
+      "text": "レヴォリューション。レギュレーション。エデュケーション。,レヴォリューション。レギュレーション。エデュケーション。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_287.wav",
+      "target_sha256": "d45a429cf9280bfb61d6d6a12a82525cce5df97d2cfedab40d726537d71b31b4",
+      "target_duration_seconds": 3.870375
+    },
+    {
+      "id": "RECITATION324_288",
+      "text": "ブレンドデョート。ラーテャン。,ブレンドデョート。ラーテャン。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_288.wav",
+      "target_sha256": "c134e1b5ce394b49e3b9fa484284678fda2a23b2bdad685f9d51a78974400d05",
+      "target_duration_seconds": 2.601541666666667
+    },
+    {
+      "id": "RECITATION324_289",
+      "text": "あっあの。いっいえ。えっえぇ。おっおい。んーとね。,アッアノ。イッイエ。エッエェ。オッオイ。ンートネ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_289.wav",
+      "target_sha256": "9853cc8868d2febb8e819a0e435a018ad312e97314e10a59e9dcb2c631968bae",
+      "target_duration_seconds": 7.5675
+    },
+    {
+      "id": "RECITATION324_290",
+      "text": "いぶかしげに見上げた雨雲から、琥珀色のドラゴンがギュンと現れた。,イブカシゲニミアゲタアマグモカラ、コハクイロノドラゴンガギュントアラワレタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_290.wav",
+      "target_sha256": "7b400912c681634dbc64f56a0de9c5530d1c48519c884754f59ebc34370edb0b",
+      "target_duration_seconds": 5.580958333333333
+    },
+    {
+      "id": "RECITATION324_291",
+      "text": "布でギュギュっとヌンチャクを縛る。,ヌノデギュギュットヌンチャクヲシバル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_291.wav",
+      "target_sha256": "512bfb949dc87667b42dc20d9d535f536ea9e5ab8aaed4305931132dcd4e72da",
+      "target_duration_seconds": 2.690166666666667
+    },
+    {
+      "id": "RECITATION324_292",
+      "text": "服を脱ぐが、いつも上下が逆さまだ。,フクヲヌグガ、イツモジョーゲガサカサマダ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_292.wav",
+      "target_sha256": "e34ba2441a004160afc95a7d27990e11a99b70ac668e7c216b6b1b9e5e48cfa8",
+      "target_duration_seconds": 3.576208333333333
+    },
+    {
+      "id": "RECITATION324_293",
+      "text": "放課後の音楽室で、高音を頑張って出した。,ホーカゴノオンガクシツデ、コーオンヲガンバッテダシタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_293.wav",
+      "target_sha256": "666b1b71e189227bcc2ef7c9d4df3a787b7a49245c85c3e8b8ac81686ed2094f",
+      "target_duration_seconds": 4.156208333333334
+    },
+    {
+      "id": "RECITATION324_294",
+      "text": "モゴモゴしながら言うギャグは面白くない。,モゴモゴシナガラユウギャグワオモシロクナイ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_294.wav",
+      "target_sha256": "29131b82791b49cb5bea9f2aef2baf7a605716ad9570c9dbd87fdcd8710718e1",
+      "target_duration_seconds": 3.2321666666666666
+    },
+    {
+      "id": "RECITATION324_295",
+      "text": "海水魚の漁業の一環として、稚魚が育てられている。,カイスイギョノギョギョーノイッカントシテ、チギョガソダテラレテイル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_295.wav",
+      "target_sha256": "e244ee6d957bdf0d5e3243d964e97a8427172744eb511281bca9e88577bc52b5",
+      "target_duration_seconds": 4.826875
+    },
+    {
+      "id": "RECITATION324_296",
+      "text": "ムンムンとした熱気に、あの淡水魚もへとへとになっている。,ムンムントシタネッキニ、アノタンスイギョモヘトヘトニナッテイル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_296.wav",
+      "target_sha256": "ab5220cd4e60c56953f3c86cc7af44ab92fa292e14b98449ffeffd5865fef89f",
+      "target_duration_seconds": 4.860666666666667
+    },
+    {
+      "id": "RECITATION324_297",
+      "text": "ヘスティア所長は、十二音音楽の作法を知っている。,ヘスティアショチョーワ、ジュウニオンオンガクノサホーヲシッテイル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_297.wav",
+      "target_sha256": "a46925ad0165bd2f8a8d5de4cbf93b43e32145880f5b48d659dad7849237120d",
+      "target_duration_seconds": 4.610916666666666
+    },
+    {
+      "id": "RECITATION324_298",
+      "text": "主催者は、このフェスのキャパが小さいことを、セシルから聞いた。,シュサイシャワ、コノフェスノキャパガチイサイコトヲ、セシルカラキイタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_298.wav",
+      "target_sha256": "7570192090d135be85fcbedaa3f5d8d5805af6b75513b42120eb5603f551f7fa",
+      "target_duration_seconds": 5.451875
+    },
+    {
+      "id": "RECITATION324_299",
+      "text": "母は、サフランライスと、さつまいもの入ったシチューと、ポトフをハフハフしながら食べた。,ハハワ、サフランライスト、サツマイモノハイッタシチュート、ポトフヲハフハフシナガラタベタ。",
+      "split": "heldout",
+      "pilot": true,
+      "target_path": "heldout/kokage_mono/RECITATION324_299.wav",
+      "target_sha256": "d7fb9f7935eee6c1357deaab285d286a6365eadccb22fd010f86ae92619a547d",
+      "target_duration_seconds": 7.234583333333333
+    },
+    {
+      "id": "RECITATION324_300",
+      "text": "そして、左京と千紗はヘファ駅に着いた。,ソシテ、サキョートチサワヘファエキニツイタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_300.wav",
+      "target_sha256": "b71e163f1c537031910e8c94ae5a3f0866ac757c9c2ebc586fdaf4dac3207e01",
+      "target_duration_seconds": 3.624375
+    },
+    {
+      "id": "RECITATION324_301",
+      "text": "根本と曽原は主君を批判した。,ネモトトソハラワシュクンヲヒハンシタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_301.wav",
+      "target_sha256": "926692d0fcbb161ef829f48a66ebefc0355ae60837c04bb69bffd34af28c035a",
+      "target_duration_seconds": 3.053916666666667
+    },
+    {
+      "id": "RECITATION324_302",
+      "text": "ケケっと笑いながら、津原はパトカーに乗った。,ケケットワライナガラ、ツハラワパトカーニノッタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_302.wav",
+      "target_sha256": "1799d4ef0bdff0ad70a9b9ed1cd17c100a809c410a242e8b8545cd08bf3a60b6",
+      "target_duration_seconds": 3.994291666666667
+    },
+    {
+      "id": "RECITATION324_303",
+      "text": "キュキュッと鳴らした靴でパスを出した。,キュキュットナラシタクツデパスヲダシタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_303.wav",
+      "target_sha256": "5c2b0bb9d37dc0888fc6c08b8d90b59f1c73081cee87ce41212d5957455ac95e",
+      "target_duration_seconds": 2.9624166666666665
+    },
+    {
+      "id": "RECITATION324_304",
+      "text": "ティファニーはパピーにムギュッと抱き着きながら、チュチュッとキスをし、センキュと言った。,ティファニーワパピーニムギュットダキツキナガラ、チュチュットキスヲシ、センキュトイッタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_304.wav",
+      "target_sha256": "a0984e84687059d4aee8d0d996fa1a758252e96823726a7c29eec6d386228117",
+      "target_duration_seconds": 6.124666666666666
+    },
+    {
+      "id": "RECITATION324_305",
+      "text": "その義軍は、一ヘクタールほふく前進をした。,ソノギグンワ、イチヘクタールホフクゼンシンヲシタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_305.wav",
+      "target_sha256": "44a0f7d2482a0b2c0db301b2b7a89dd4ad634fb67d861d29283340ab9929d915",
+      "target_duration_seconds": 4.147625
+    },
+    {
+      "id": "RECITATION324_306",
+      "text": "へへっと、きゃつは媚びへつらった。,ヘヘット、キャツワコビヘツラッタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_306.wav",
+      "target_sha256": "515cc454c330a6ae9f1f02b91281e192ebbca58de98ecc2c615c036908140b2c",
+      "target_duration_seconds": 2.94175
+    },
+    {
+      "id": "RECITATION324_307",
+      "text": "ほとんどの被調査者は、写真を車載した。,ホトンドノヒチョーサシャワ、シャシンヲシャサイシタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_307.wav",
+      "target_sha256": "419b0d38dd4fc3473b8fe5cf45ea03768323bfbd1296140c9ccf0918e038bd53",
+      "target_duration_seconds": 3.6595416666666667
+    },
+    {
+      "id": "RECITATION324_308",
+      "text": "補佐が、一酸化炭素中毒になるというハプニングは起きなかった。,ホサガ、イッサンカタンソチュウドクニナルトユウハプニングワオキナカッタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_308.wav",
+      "target_sha256": "44a5a35e95a6d40466312586963ee05f741997f0f21cc7df742b15bfabfc5a92",
+      "target_duration_seconds": 5.354541666666667
+    },
+    {
+      "id": "RECITATION324_309",
+      "text": "スチューデントが被災するファクターを、可能な限り取り払う。,スチューデントガヒサイスルファクターヲ、カノーナカギリトリハラウ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_309.wav",
+      "target_sha256": "f02e4e6a39a7dde84146ef76188d2a2ba119ec3d433f5d51ccfb5b428db4337f",
+      "target_duration_seconds": 4.850083333333333
+    },
+    {
+      "id": "RECITATION324_310",
+      "text": "カフェとは、ブレックファストとして、フォカッチャを食べれる場所でもある。,カフェトワ、ブレックファストトシテ、フォカッチャヲタベレルバショデモアル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_310.wav",
+      "target_sha256": "b5de567887d25ed7d83ee1679e5dbbb266c2b10750ba5ee72aa89afaf3b14428",
+      "target_duration_seconds": 5.318708333333333
+    },
+    {
+      "id": "RECITATION324_311",
+      "text": "普通、初級者では、高音を伸ばすことはできない。,フツウ、ショキュウシャデワ、コーオンヲノバスコトワデキナイ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_311.wav",
+      "target_sha256": "ed40ee8ae281f6f05dacc34354845e1cca26136ebe18b6ffdb52ae78ec2d421a",
+      "target_duration_seconds": 4.495208333333333
+    },
+    {
+      "id": "RECITATION324_312",
+      "text": "彼からしたら、左中間から見る景色は貴重だった。,カレカラシタラ、サチュウカンカラミルケシキワキチョーダッタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_312.wav",
+      "target_sha256": "a2ed18bc885aad6a71f9286c479e3b82856d37ec300564129c13f26fea5e7498",
+      "target_duration_seconds": 4.598916666666667
+    },
+    {
+      "id": "RECITATION324_313",
+      "text": "シェパードと同居中に、フォスターはその格付け表を見た。,シェパードトドーキョチュウニ、フォスターワソノカクヅケヒョーヲミタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_313.wav",
+      "target_sha256": "ff780c06b277ad1fb921837d7f211d016b833a2cd1c427b1da4532ba34659d32",
+      "target_duration_seconds": 4.763416666666667
+    },
+    {
+      "id": "RECITATION324_314",
+      "text": "去々年、虚数とヘ長調について学んだ。,キョキョネン、キョスウトヘチョーチョーニツイテマナンダ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_314.wav",
+      "target_sha256": "ceb9eda1feb2c78461d87bc0a1058790a302e7e742f3c401ff4f31f20d53bb3a",
+      "target_duration_seconds": 3.7992083333333335
+    },
+    {
+      "id": "RECITATION324_315",
+      "text": "脚立の上でヒュヒューと風が吹くと、彼は背筋を伸ばした。,キャタツノウエデヒュヒュートカゼガフクト、カレワセスジヲノバシタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_315.wav",
+      "target_sha256": "edb06e22742be08a768b6a1125c7cf347f4917a3a3783d6a88429063f5adb383",
+      "target_duration_seconds": 4.9585
+    },
+    {
+      "id": "RECITATION324_316",
+      "text": "昼にはペスカトーレを、夜には寿司をパクパク食べた。,ヒルニワペスカトーレヲ、ヨルニワスシヲパクパクタベタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_316.wav",
+      "target_sha256": "9d1d682aaa9a741b7fae50cf45abc41ce07b9c88c68222b7aafa043c12e58a70",
+      "target_duration_seconds": 4.57675
+    },
+    {
+      "id": "RECITATION324_317",
+      "text": "ケフィアに関するこの本は、初版では三百部くらいだったが、次から波及的に増加した。,ケフィアニカンスルコノホンワ、ショハンデワサンビャクブクライダッタガ、ツギカラハキュウテキニゾーカシタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_317.wav",
+      "target_sha256": "3cabbfd7a1a944ec5ac73e3dcf6fced943b3d08687e569137cf949d749cfe585",
+      "target_duration_seconds": 7.483416666666667
+    },
+    {
+      "id": "RECITATION324_318",
+      "text": "皮膚が私のフェチである。,ヒフガワタシノフェチデアル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_318.wav",
+      "target_sha256": "56dc6959e6d19ac2b94eb7bc911ad3f9f83b7543e8c4e22044c5634a3ffb896f",
+      "target_duration_seconds": 2.3291666666666666
+    },
+    {
+      "id": "RECITATION324_319",
+      "text": "社販で巨富を築くという、彼の目論見は途中でへし折られた。,シャハンデキョフヲキズクトユウ、カレノモクロミワトチュウデヘシオラレタ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_319.wav",
+      "target_sha256": "24c18e7cb2e58c910a71e77cdfc9ef66b5460e60fee3f7f1373eabbf6b461951",
+      "target_duration_seconds": 5.373833333333334
+    },
+    {
+      "id": "RECITATION324_320",
+      "text": "左表のとおりの支出になることが、ある意味わが社の社風である。,サヒョーノトオリノシシュツニナルコトガ、アルイミワガシャノシャフウデアル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_320.wav",
+      "target_sha256": "58fb0621cfa26c90d360d606c64e4e45e91b09b452117d09fba37c08f3916962",
+      "target_duration_seconds": 5.354666666666667
+    },
+    {
+      "id": "RECITATION324_321",
+      "text": "この古風な酒瓢は故郷のものだ。,コノコフウナシュヒョーワコキョーノモノダ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_321.wav",
+      "target_sha256": "0860dd9eb9220dfb6f9e4977db52f995abff485a8e4fbee4a951a373366fa371",
+      "target_duration_seconds": 3.0039166666666666
+    },
+    {
+      "id": "RECITATION324_322",
+      "text": "そのほつれが腐敗しているというのは、誇張した表現だと思う。,ソノホツレガフハイシテイルトユウノワ、コチョーシタヒョーゲンダトオモウ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_322.wav",
+      "target_sha256": "5e3ac79e00905249a5be0c2e0a9a7e1096bcf4ef66d8f585ceba20933d908755",
+      "target_duration_seconds": 5.322208333333333
+    },
+    {
+      "id": "RECITATION324_323",
+      "text": "その映画の出演者である彼が、主犯である可能性はフィフティーフィフティーだ。,ソノエーガノシュツエンシャデアルカレガ、シュハンデアルカノーセーワフィフティーフィフティーダ。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_323.wav",
+      "target_sha256": "cf4494554e484c58c5dff27ecc20eb004a6b26f57d4be6801b9dbe0857b43b94",
+      "target_duration_seconds": 6.078083333333334
+    },
+    {
+      "id": "RECITATION324_324",
+      "text": "チュクンの波長は、パツンと共通している。,チュクンノハチョーワ、パツントキョーツウシテイル。",
+      "split": "train",
+      "pilot": false,
+      "target_path": "train/kokage_mono/RECITATION324_324.wav",
+      "target_sha256": "2cc4b35a75697d49a1282485dd4d86ff9fbe82585a597da90d9daf83915e3879",
+      "target_duration_seconds": 3.7985416666666665
+    }
+  ]
+}

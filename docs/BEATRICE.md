@@ -1,6 +1,6 @@
 # Beatrice 日本語向けの準備と利用条件
 
-0.2.1は、Project Beatriceが公式に公開したWindows VST3と学習済み公式モデル1をホストします。CPUだけで動作し、音声は48kHzで処理します。公式推論ライブラリのプライベートAPIを直接利用する構成ではありません。
+本アプリは、Project Beatriceが公式に公開したWindows VST3と学習済み公式モデル1をホストします。CPUだけで動作し、音声は48kHzで処理します。公式推論ライブラリのプライベートAPIを直接利用する構成ではありません。
 
 ## 公式ファイルの取得
 
@@ -26,13 +26,13 @@
 開発環境から同じセットアップを行う場合:
 
 ```powershell
-.venv/Scripts/python.exe src/setup_beatrice.py --app-dir dist/clear/KoeSwitch
+.venv/Scripts/python.exe src/setup_beatrice.py --app-dir dist/0.3.2/KoeSwitch
 ```
 
 ブラウザーで保存済みの公式ZIPを使う場合:
 
 ```powershell
-.venv/Scripts/python.exe src/setup_beatrice.py --app-dir dist/clear/KoeSwitch --plugin-zip C:/Downloads/beatrice_2.0.0-rc.3_win.zip --model-zip C:/Downloads/beatrice_2.0.0-rc.0_official_model_1.zip
+.venv/Scripts/python.exe src/setup_beatrice.py --app-dir dist/0.3.2/KoeSwitch --plugin-zip C:/Downloads/beatrice_2.0.0-rc.3_win.zip --model-zip C:/Downloads/beatrice_2.0.0-rc.0_official_model_1.zip
 ```
 
 取得済みのモデルを引き継ぐ場合は、同じPC上で旧版の `settings.json` と `external` フォルダーを新しいexeと同じ階層へコピーし、画面のVST3・TOML指定を確認します。再取得は不要です。`external` を配布ZIPへ含めない条件は更新後も同じです。

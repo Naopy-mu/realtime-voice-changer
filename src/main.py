@@ -12,19 +12,41 @@ def main():
     parser.add_argument('--devices', action='store_true')
     parser.add_argument('--gui-smoke', action='store_true', help='Initialize and close hidden GUI without starting audio')
     parser.add_argument('--gui-live-test', action='store_true', help='Test saved devices through actual GUI start/stop threads with output gains zero')
+    parser.add_argument('--with-voice-diagnostic', action='store_true', help='Include the real GUI diagnostic countdown in --gui-live-test')
+    parser.add_argument('--enhancement-check', action='store_true', help='Run the bundled noise suppressor on generated audio; no microphone or speaker')
     parser.add_argument('--benchmark', action='store_true')
     parser.add_argument('--convert', type=Path)
     parser.add_argument('--capture', type=int, metavar='DEVICE_ID')
+    parser.add_argument('--profile-input', type=int, metavar='DEVICE_ID', help='Measure microphone levels and pitch without saving audio or playing output')
     parser.add_argument('--seconds', type=float, default=8)
     parser.add_argument('--live-test', nargs=3, type=int, metavar=('MIC','CALL','MONITOR'))
     parser.add_argument('--model-dir', type=Path, default=app_dir()/'models')
     parser.add_argument('--output', type=Path, default=app_dir()/'artifacts'/'converted.wav')
     parser.add_argument('--report', type=Path, default=app_dir()/'artifacts'/'diagnostics.json')
     args = parser.parse_args()
+    if args.with_voice_diagnostic and not args.gui_live_test:
+        parser.error('--with-voice-diagnostic requires --gui-live-test')
+    if args.profile_input is not None:
+        from input_profile import profile_input
+        from diagnostics import write_json
+        try:
+            write_json(args.report, profile_input(args.profile_input, args.seconds))
+        except Exception as exc:
+            write_json(args.report, {'error': str(exc)})
+            raise
+        return 0
+    if args.enhancement_check:
+        from diagnostics import enhancement_check, write_json
+        try:
+            write_json(args.report, enhancement_check())
+        except Exception as exc:
+            write_json(args.report, {'error': str(exc)})
+            raise
+        return 0
     if args.gui_live_test:
         from diagnostics import gui_live_test, write_json
         try:
-            result = gui_live_test()
+            result = gui_live_test(with_voice_diagnostic=args.with_voice_diagnostic)
             write_json(args.report, result)
         except Exception as exc:
             write_json(args.report, {'error': str(exc)})
@@ -88,4 +110,4 @@ if __name__ == '__main__':
             root=tk.Tk(); root.withdraw()
             messagebox.showerror('起動できませんでした','logs/error.log を確認してください。\n'+traceback.format_exc()[-1800:])
             root.destroy()
-        raise
+        raise SystemExit(1)

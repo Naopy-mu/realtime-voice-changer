@@ -1,0 +1,265 @@
+{
+  "model": "Official DeepFilterNet3_ll_onnx, original archive unchanged",
+  "source": "https://github.com/Rikorose/DeepFilterNet/tree/main/models",
+  "model_license": "MIT or Apache-2.0, author clarification commit7b14b89, 2026-11-06",
+  "source_archive_sha256": "5998e58e8ba0e09bb76986ef97b84afa065a571ef282d4a1222f341e3251cf3a",
+  "implementation": "Research prototype, explicit 6 GRU +9 causal convolution states. No RMS or local-SNR hard gate. Windows CPUExecutionProvider, one thread.",
+  "design_delay_samples": 960,
+  "warning": "Engineering comparison with synthetic hiss; no naturalness or actual microphone quality claim.",
+  "levels": {
+    "public_original_level": {
+      "peak": 0.08314650505781174,
+      "rms_dbfs": -44.45798857349637,
+      "input_si_sdr_db": 17.989091669508916,
+      "variants": {
+        "balanced_gain1": {
+          "speech_rms_retention_db": -0.3196633056553225,
+          "quiet_speech_rms_retention_db": -0.28817193288310405,
+          "speech_projection_gain": 0.9618695974349976,
+          "clean_si_sdr_db": 23.813466384536056,
+          "noisy_output_si_sdr_db": 21.058371871177705,
+          "incremental_hiss_attenuation_db": -3.6157560668609277,
+          "measured_correlation_lag_samples": 960,
+          "output_peak": 0.08121426403522491,
+          "clean_runtime": {
+            "mean_ms_per_624": 1.9465606322008735,
+            "p95_ms_per_624": 3.238984999893545,
+            "max_ms_per_624": 12.376300000141782
+          },
+          "noisy_runtime": {
+            "mean_ms_per_624": 1.8059827586248294,
+            "p95_ms_per_624": 2.959699999996701,
+            "max_ms_per_624": 4.259100000126637
+          }
+        },
+        "strong_gain1": {
+          "speech_rms_retention_db": -0.3535951886089903,
+          "quiet_speech_rms_retention_db": -0.3180549350978227,
+          "speech_projection_gain": 0.9576331377029419,
+          "clean_si_sdr_db": 22.859973759863372,
+          "noisy_output_si_sdr_db": 20.98078315990535,
+          "incremental_hiss_attenuation_db": -3.6239339991941657,
+          "measured_correlation_lag_samples": 960,
+          "output_peak": 0.08099956810474396,
+          "clean_runtime": {
+            "mean_ms_per_624": 1.8837091954132663,
+            "p95_ms_per_624": 3.190324999877703,
+            "max_ms_per_624": 4.572899999857327
+          },
+          "noisy_runtime": {
+            "mean_ms_per_624": 2.0509864942679954,
+            "p95_ms_per_624": 3.3791950000249926,
+            "max_ms_per_624": 5.126999999902182
+          }
+        },
+        "balanced_gain4": {
+          "speech_rms_retention_db": -0.1884143419108117,
+          "quiet_speech_rms_retention_db": -0.25006767354291365,
+          "speech_projection_gain": 0.9784438610076904,
+          "clean_si_sdr_db": 37.00071532216366,
+          "noisy_output_si_sdr_db": 22.494444645990622,
+          "incremental_hiss_attenuation_db": -4.777171482628262,
+          "measured_correlation_lag_samples": 960,
+          "output_peak": 0.08160445094108582,
+          "clean_runtime": {
+            "mean_ms_per_624": 2.0219433907947137,
+            "p95_ms_per_624": 3.4813850001228266,
+            "max_ms_per_624": 4.366099999970174
+          },
+          "noisy_runtime": {
+            "mean_ms_per_624": 1.902011206880161,
+            "p95_ms_per_624": 3.197809999687706,
+            "max_ms_per_624": 3.8104000000203087
+          }
+        },
+        "strong_gain4": {
+          "speech_rms_retention_db": -0.20949375822044314,
+          "quiet_speech_rms_retention_db": -0.2762418397244617,
+          "speech_projection_gain": 0.9760487675666809,
+          "clean_si_sdr_db": 36.0642771531056,
+          "noisy_output_si_sdr_db": 22.557281893981937,
+          "incremental_hiss_attenuation_db": -4.874006452898085,
+          "measured_correlation_lag_samples": 960,
+          "output_peak": 0.08143310993909836,
+          "clean_runtime": {
+            "mean_ms_per_624": 1.9114206896475303,
+            "p95_ms_per_624": 3.163975000143182,
+            "max_ms_per_624": 4.225799999858282
+          },
+          "noisy_runtime": {
+            "mean_ms_per_624": 2.020992816108122,
+            "p95_ms_per_624": 3.332625000052758,
+            "max_ms_per_624": 17.901199999869277
+          }
+        },
+        "balanced_gain16": {
+          "speech_rms_retention_db": -0.5251348065089559,
+          "quiet_speech_rms_retention_db": -0.322130994584769,
+          "speech_projection_gain": 0.9207214117050171,
+          "clean_si_sdr_db": 13.441531590575757,
+          "noisy_output_si_sdr_db": 11.631390055070032,
+          "incremental_hiss_attenuation_db": -1.4646171752916006,
+          "measured_correlation_lag_samples": 960,
+          "output_peak": 0.08113433420658112,
+          "clean_runtime": {
+            "mean_ms_per_624": 1.9863933907917555,
+            "p95_ms_per_624": 3.3174299998108836,
+            "max_ms_per_624": 11.21740000007776
+          },
+          "noisy_runtime": {
+            "mean_ms_per_624": 1.8817781609131685,
+            "p95_ms_per_624": 3.0989850000196384,
+            "max_ms_per_624": 3.884100000050239
+          }
+        },
+        "strong_gain16": {
+          "speech_rms_retention_db": -0.5602729611238306,
+          "quiet_speech_rms_retention_db": -0.3498512301026667,
+          "speech_projection_gain": 0.9119126796722412,
+          "clean_si_sdr_db": 12.442881776051383,
+          "noisy_output_si_sdr_db": 10.642290748215071,
+          "incremental_hiss_attenuation_db": -0.8309300995331171,
+          "measured_correlation_lag_samples": 960,
+          "output_peak": 0.08091076463460922,
+          "clean_runtime": {
+            "mean_ms_per_624": 1.836118678170351,
+            "p95_ms_per_624": 3.0139649998545788,
+            "max_ms_per_624": 4.7988000001168984
+          },
+          "noisy_runtime": {
+            "mean_ms_per_624": 1.8008304597588412,
+            "p95_ms_per_624": 2.9399800001556287,
+            "max_ms_per_624": 4.098399999747926
+          }
+        }
+      }
+    },
+    "converted_peak_0.034": {
+      "peak": 0.03400000184774399,
+      "rms_dbfs": -52.2252894763986,
+      "input_si_sdr_db": 17.989091676452542,
+      "variants": {
+        "balanced_gain1": {
+          "speech_rms_retention_db": -0.5637370488482283,
+          "quiet_speech_rms_retention_db": -0.5441384111268134,
+          "speech_projection_gain": 0.9200536608695984,
+          "clean_si_sdr_db": 14.25647648796371,
+          "noisy_output_si_sdr_db": 13.255646615701204,
+          "incremental_hiss_attenuation_db": -2.032047608078063,
+          "measured_correlation_lag_samples": 960,
+          "output_peak": 0.032954152673482895,
+          "clean_runtime": {
+            "mean_ms_per_624": 1.8275462643575975,
+            "p95_ms_per_624": 3.0232549999254843,
+            "max_ms_per_624": 3.602700000101322
+          },
+          "noisy_runtime": {
+            "mean_ms_per_624": 1.8722830459854327,
+            "p95_ms_per_624": 3.0715199999121974,
+            "max_ms_per_624": 4.359800000202085
+          }
+        },
+        "strong_gain1": {
+          "speech_rms_retention_db": -0.6075464409076382,
+          "quiet_speech_rms_retention_db": -0.600470978715091,
+          "speech_projection_gain": 0.911171019077301,
+          "clean_si_sdr_db": 13.25705895743852,
+          "noisy_output_si_sdr_db": 12.38162340384223,
+          "incremental_hiss_attenuation_db": -1.7479201699486944,
+          "measured_correlation_lag_samples": 960,
+          "output_peak": 0.032837945967912674,
+          "clean_runtime": {
+            "mean_ms_per_624": 1.8896844827570503,
+            "p95_ms_per_624": 3.1959500000766634,
+            "max_ms_per_624": 4.339499999787222
+          },
+          "noisy_runtime": {
+            "mean_ms_per_624": 1.8887227011617498,
+            "p95_ms_per_624": 3.1985749998739257,
+            "max_ms_per_624": 4.0598999999019725
+          }
+        },
+        "balanced_gain4": {
+          "speech_rms_retention_db": -0.21661630189378336,
+          "quiet_speech_rms_retention_db": -0.25619439898722124,
+          "speech_projection_gain": 0.9751379489898682,
+          "clean_si_sdr_db": 33.235879300673226,
+          "noisy_output_si_sdr_db": 21.962294051760132,
+          "incremental_hiss_attenuation_db": -4.246437782516022,
+          "measured_correlation_lag_samples": 960,
+          "output_peak": 0.033286385238170624,
+          "clean_runtime": {
+            "mean_ms_per_624": 1.92735172414495,
+            "p95_ms_per_624": 3.22234500004015,
+            "max_ms_per_624": 3.811099999893486
+          },
+          "noisy_runtime": {
+            "mean_ms_per_624": 1.9639928160625553,
+            "p95_ms_per_624": 3.304924999883951,
+            "max_ms_per_624": 4.792700000052719
+          }
+        },
+        "strong_gain4": {
+          "speech_rms_retention_db": -0.24075912678534903,
+          "quiet_speech_rms_retention_db": -0.28343345611332427,
+          "speech_projection_gain": 0.9723754525184631,
+          "clean_si_sdr_db": 32.29608829121788,
+          "noisy_output_si_sdr_db": 22.090819067185357,
+          "incremental_hiss_attenuation_db": -4.408179153719073,
+          "measured_correlation_lag_samples": 960,
+          "output_peak": 0.03320709615945816,
+          "clean_runtime": {
+            "mean_ms_per_624": 1.9366295976974524,
+            "p95_ms_per_624": 3.280579999932342,
+            "max_ms_per_624": 5.98210000043764
+          },
+          "noisy_runtime": {
+            "mean_ms_per_624": 1.8779370689652823,
+            "p95_ms_per_624": 3.1029250001665782,
+            "max_ms_per_624": 4.866400000082649
+          }
+        },
+        "balanced_gain16": {
+          "speech_rms_retention_db": -0.1988471097446132,
+          "quiet_speech_rms_retention_db": -0.2687768834178497,
+          "speech_projection_gain": 0.9770733118057251,
+          "clean_si_sdr_db": 32.21276527981439,
+          "noisy_output_si_sdr_db": 22.568137046422436,
+          "incremental_hiss_attenuation_db": -4.690630474900656,
+          "measured_correlation_lag_samples": 960,
+          "output_peak": 0.03338257223367691,
+          "clean_runtime": {
+            "mean_ms_per_624": 2.1176652298734178,
+            "p95_ms_per_624": 3.549279999879218,
+            "max_ms_per_624": 5.184099999951286
+          },
+          "noisy_runtime": {
+            "mean_ms_per_624": 2.071987643668616,
+            "p95_ms_per_624": 3.5759799999368616,
+            "max_ms_per_624": 4.5214000001578825
+          }
+        },
+        "strong_gain16": {
+          "speech_rms_retention_db": -0.22089351472816293,
+          "quiet_speech_rms_retention_db": -0.2948451535139464,
+          "speech_projection_gain": 0.9745259881019592,
+          "clean_si_sdr_db": 31.274940302582237,
+          "noisy_output_si_sdr_db": 22.531557945155072,
+          "incremental_hiss_attenuation_db": -4.649595446211094,
+          "measured_correlation_lag_samples": 960,
+          "output_peak": 0.033313971012830734,
+          "clean_runtime": {
+            "mean_ms_per_624": 1.8652620689664772,
+            "p95_ms_per_624": 3.049519999740369,
+            "max_ms_per_624": 3.542500000094151
+          },
+          "noisy_runtime": {
+            "mean_ms_per_624": 1.8455364942430355,
+            "p95_ms_per_624": 3.0918750000182627,
+            "max_ms_per_624": 3.7784999999530555
+          }
+        }
+      }
+    }
+  }
+}

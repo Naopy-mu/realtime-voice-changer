@@ -1,0 +1,42 @@
+{
+  "source": "https://github.com/mmorise/ita-corpus",
+  "revision": "994844bcac6925c900fd4ab45beab11b0b9ea7bd",
+  "files": [
+    {
+      "path": "README.md",
+      "url": "https://raw.githubusercontent.com/mmorise/ita-corpus/994844bcac6925c900fd4ab45beab11b0b9ea7bd/README.md",
+      "sha256": "83b5dac86090ace56615cc9eeb5c56370d4e9eb8560722bd0b467e27e7e4eb09",
+      "bytes": 3367
+    },
+    {
+      "path": "LICENCE.txt",
+      "url": "https://raw.githubusercontent.com/mmorise/ita-corpus/994844bcac6925c900fd4ab45beab11b0b9ea7bd/LICENCE.txt",
+      "sha256": "386cc42a45b1a239d3abbe6f1223626f8359780affc0cc43494e8acc65fd15a4",
+      "bytes": 1210
+    },
+    {
+      "path": "emotion_transcript_utf8.txt",
+      "url": "https://raw.githubusercontent.com/mmorise/ita-corpus/994844bcac6925c900fd4ab45beab11b0b9ea7bd/emotion_transcript_utf8.txt",
+      "sha256": "4d03d760b1a5cb49deee519b357f758a63cd75cab00d5cf441694414e859a3b6",
+      "bytes": 18899
+    },
+    {
+      "path": "recitation_transcript_utf8.txt",
+      "url": "https://raw.githubusercontent.com/mmorise/ita-corpus/994844bcac6925c900fd4ab45beab11b0b9ea7bd/recitation_transcript_utf8.txt",
+      "sha256": "385fe5ed754ce0363510526a0ca09ebd657682e3a5097fcbaa757f6b239ffbd9",
+      "bytes": 52150
+    },
+    {
+      "path": "emotion_transcript_ruby_utf8.txt",
+      "url": "https://raw.githubusercontent.com/mmorise/ita-corpus/994844bcac6925c900fd4ab45beab11b0b9ea7bd/emotion_transcript_ruby_utf8.txt",
+      "sha256": "8df6127ebde55e7c96d0540c51d1ce83cfb13b9c85138fe64f3508a46e30a5d2",
+      "bytes": 23121
+    },
+    {
+      "path": "recitation_transcript_ruby_utf8.txt",
+      "url": "https://raw.githubusercontent.com/mmorise/ita-corpus/994844bcac6925c900fd4ab45beab11b0b9ea7bd/recitation_transcript_ruby_utf8.txt",
+      "sha256": "87d63cc57e071c5a438378f59109a75b13466298d9fd504650e89ea6145d553c",
+      "bytes": 64815
+    }
+  ]
+}

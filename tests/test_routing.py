@@ -270,6 +270,55 @@ class DormantWorker:
 
 
 class ControllerTests(unittest.TestCase):
+    def test_diagnostic_failure_does_not_stop_converted_audio(self):
+        attempted = threading.Event()
+        class NativeFake(FakeEngine):
+            sample_rate = 48000
+        class BrokenDiagnostic:
+            active = True
+            def offer(self, source, converted):
+                attempted.set()
+                raise RuntimeError('diagnostic-only failure')
+            def abort(self, message):
+                self.active = False
+            def cancel(self):
+                self.active = False
+        with patch('engine.LLVCEngine', NativeFake):
+            self.controller.start(self.settings)
+        self.controller.voice_diagnostic = BrokenDiagnostic()
+        capture = FakeStream.created[-1]
+        data = np.full((self.controller.frames, 1), .2, np.float32)
+        capture.callback(data, len(data), SimpleNamespace(currentTime=1., inputBufferAdcTime=.99), False)
+        self.assertTrue(attempted.wait(2))
+        self.assertTrue(self.controller.running)
+        self.assertEqual(self.controller.error, '')
+        self.assertGreater(self.controller.router.call.size, 0)
+
+    def test_voice_diagnostic_receives_the_same_input_and_converted_stream(self):
+        received = threading.Event()
+        class NativeFake(FakeEngine):
+            sample_rate = 48000
+        class DiagnosticProbe:
+            active = True
+            def offer(self, source, converted):
+                self.source, self.converted = source.copy(), converted.copy()
+                received.set()
+            def cancel(self):
+                self.active = False
+        with patch('engine.LLVCEngine', NativeFake):
+            self.controller.start(self.settings)
+        diagnostic = DiagnosticProbe()
+        self.controller.voice_diagnostic = diagnostic
+        capture = FakeStream.created[-1]
+        data = np.full((self.controller.frames, 1), .2, np.float32)
+        capture.callback(data, len(data), SimpleNamespace(currentTime=1., inputBufferAdcTime=.99), False)
+        self.assertTrue(received.wait(2))
+        np.testing.assert_allclose(diagnostic.source, .2)
+        np.testing.assert_allclose(diagnostic.converted, .1)
+        self.assertTrue(self.controller.running)
+        self.controller.stop()
+        self.assertFalse(diagnostic.active)
+
     def setUp(self):
         FakeStream.created = []
         self.devices = [

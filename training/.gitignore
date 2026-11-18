@@ -1,0 +1,13 @@
+incoming/
+work/
+upstream/
+upstream-ready/
+private-kit/
+package-check-*/
+data/
+models/
+.venv-verify/
+reports/
+output/
+recordings/
+*.zip

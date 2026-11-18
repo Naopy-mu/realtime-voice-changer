@@ -1,0 +1,107 @@
+{
+  "checked_date_japan": "2026-11-18",
+  "requested_voice": "日本語の若い女性の会話声。女子高生・女子大生くらいに聞こえる年齢感。自然さと明瞭さを優先。",
+  "status": "木陰モノのーまるv5を採用。大学NVIDIA GPU向けの学習実行セットを準備中。学習は未開始。",
+  "user_feedback": {
+    "verbatim": "この中なら夜更かしだけどもっと他も見てみたい。",
+    "preferred_reference_style": "あみたろ・よふかし",
+    "speaker_finalized": true,
+    "selected_speaker": "木陰モノ"
+  },
+  "primary_candidate": {
+    "speaker": "あみたろ",
+    "corpus": "ITAコーパス読み上げ音声",
+    "style": "るんるん",
+    "published_version": "1.0",
+    "source": "https://amitaro.net/voice/corpus-list/ita/",
+    "download_page": "https://amitaro.net/voice/corpus-list/itazip/",
+    "selection_reason": "公式説明で、読み上げ向けの通常声より人間らしい発音を残した、明るいおしゃべり向けスタイル。",
+    "heard_by_user": null,
+    "desired_age_impression_verified": false,
+    "actual_speaker_age": "非公開。推定しない。"
+  },
+  "alternate_candidate": {
+    "speaker": "あみたろ",
+    "corpus": "ITAコーパス読み上げ音声",
+    "style": "よふかし",
+    "published_version": "1.1",
+    "source": "https://amitaro.net/voice/corpus-list/ita/",
+    "selection_reason": "公式説明で、自然で落ち着いた会話声のスタイル。",
+    "heard_by_user": null,
+    "desired_age_impression_verified": false
+  },
+  "terms": {
+    "source": "https://amitaro.net/voice/voice_rule/",
+    "page_updated_date": "2026-10-23",
+    "private_model_training": "許可。個人の学習・実験は事前連絡不要。",
+    "voice_changer_use": "規約範囲内で許可。クレジット表記が必要。テキスト表記手段のない通話では条件付き省略可。声のことを聞かれた場合は素材由来を明示。",
+    "credit": "学習データ：あみたろの声素材工房（https://amitaro.net/）",
+    "public_distribution": "個人用学習とは別条件。モデル公開やアプリへの同梱前に現行規約を再確認し、必要な相談を行う。",
+    "automatic_hotlinking": "あみたろのサーバー上の音声を外部ツールから直接再生・取得させる機能は実装しない。公式配布ページを使う。",
+    "license_is_not_unrestricted": true
+  },
+  "candidate_only": false,
+  "additional_candidates": [
+    {
+      "speaker": "欲音ルコ♀",
+      "styles_to_compare": [
+        "普通",
+        "テンション低め"
+      ],
+      "sample_page": "https://long-sleeper.net/index.php?id=115",
+      "sample_section": "ITAコーパス読み上げ音声素材 Ver.1.00",
+      "sample_type": "録音コーパスの音声",
+      "terms": "https://long-sleeper.net/index.php?id=22",
+      "corpus_readme": "https://d1ur6xrrtdgdi7.cloudfront.net/zip/ITAcorpus_YokuneRuko_f_Readme_Ver1.00.txt",
+      "training": "READMEで音声合成ソフトの製作等を許可。ガイドラインが適用される。学習モデル等の一般公開は事前相談。",
+      "quality_limit": "READMEに通常・高め・低めはノイズ除去未実施と明記。選定後に録音品質を実測する。",
+      "subjective_voice_verified": false
+    },
+    {
+      "speaker": "木陰モノ",
+      "style": "のーまるv5",
+      "sample_page": "https://booth.pm/ja/items/7273556",
+      "sample_type": "録音コーパス配布ページのプレーヤー",
+      "terms": "https://oyasumi-zutto.com/規約について/規約：itaコーパス・manaコーパス読み上げ音声/",
+      "training": "作者の規約で個人利用・機械学習・音声合成を許可。クレジット・コーパス名が必要。元音声の再配布不可。",
+      "subjective_voice_verified": false
+    },
+    {
+      "speaker": "AI声優-朱花",
+      "sample_page": "https://aiseiyou.com/",
+      "sample_section": "朱花 サンプルボイス",
+      "sample_type": "公式ボイス見本。学習に使う生録音とは区別する。",
+      "recorded_corpus": "https://booth.pm/ja/items/4373936",
+      "archive_name": "AYAKA_ITACorpus.zip",
+      "official_description": "ツンデレ寄りの女の子の声。落ち着いた会話声との比較候補。",
+      "training": "作者の規約で録音からのモデル作成を許可。クレジット必須。モデル公開・不特定多数への組込みは要相談。",
+      "subjective_voice_verified": false
+    }
+  ],
+  "excluded_candidates": [
+    {
+      "name": "ITA-Corpus-Rion",
+      "reason": "2026-10-28改定の現行利用規約では特定話者の声質を再現する生成用途は許諾対象外。旧CC BY表記を選定根拠にしない。",
+      "source": "https://github.com/Rion-Dev/ita-corpus-Rion"
+    },
+    {
+      "name": "のほしお",
+      "reason": "BOOTHページにPrivate表示があり、現在の入手可否と試聴導線を十分確認できないため今回の主候補から外す。",
+      "source": "https://ssohsn.booth.pm/items/3939132"
+    }
+  ],
+  "corpus_downloaded": true,
+  "training_started": false,
+  "user_microphone_recorded": false,
+  "existing_voice_changer_modified": false,
+  "amd_training_verified": false,
+  "notes": "公式の音声サンプルは録音素材であり、このユーザーの変換結果ではない。声質を決めてから学習環境とデータの実体を検証する。",
+  "selected_corpus": {
+    "name": "木陰モノ ITAコーパス のーまるv5",
+    "archive_sha256": "798130d4acd44d1cf3a37397b0d643390f0174026a883e8b2728b297e68363f6",
+    "train_clips": 404,
+    "heldout_clips": 20,
+    "total_seconds": 1728.1598125,
+    "training_compute": "大学のNVIDIA GPUサーバー。まず1GPUで短い試験を実施する予定。接続・投入情報は最後に一括確認。"
+  }
+}

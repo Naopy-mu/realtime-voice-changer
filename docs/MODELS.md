@@ -47,9 +47,20 @@ PowerShellから `scripts/download-model.ps1` を実行すると、既定では�
 
 日本語の自然さと聞き取りやすさを優先する場合は、Beatrice経路と比較してください。Beatriceも任意の入力で自然さを保証するものではなく、マイクや話し方に合わせた実声評価が必要です。
 
+## 0.3.0のノイズ抑制モデル
+
+Beatriceの変換後に、公開済みの **DeepFilterNet3_ll** を使います。女声への変換モデルとは別の、48kHz音声用のノイズ抑制モデルです。学習や音声の外部送信は行いません。
+
+- 配布元: [DeepFilterNet公式モデル](https://github.com/Rikorose/DeepFilterNet/tree/7b14b895fe7fc42cab72b4a4c1e49c982bd6404b/models)。原本は `DeepFilterNet3_ll_onnx.tar.gz`、SHA256は `5998e58e8ba0e09bb76986ef97b84afa065a571ef282d4a1222f341e3251cf3a`。
+- 配置先: `models/enhancement/DeepFilterNet3_ll/`。`enc.onnx`、`erb_dec.onnx`、`df_dec.onnx`、`state.json`、`MODEL.json` を一組で保持します。配布ZIPに同梱します。
+- 利用条件: 著者の公式READMEでコード・重みとも **MITまたはApache-2.0**。通知文と変更内容を `licenses/deepfilter` に収録します。
+- 変更: 学習済み重みを保持し、GRUと畳み込みの過去状態を次のフレームへ渡すONNX入出力を追加しています。元モデルとの連続推論の一致を検証します。
+
+「サー音の抑制」を「切」にすると、この段を通しません。配置・再取得・追加遅延・聴き比べの説明は [NOISE-SUPPRESSION.md](NOISE-SUPPRESSION.md) を参照してください。
+
 ## 同梱するランタイム
 
-GUIにはPython 3.11、PyTorch CPU版、NumPy、SciPy、sounddevice/PortAudio、Tk/TclをPyInstallerのフォルダー形式で同梱します。VSTホストは別フォルダーの専用ランタイムにNumPyとPedalboardを同梱します。2つの `_internal` は統合しません。利用者がPythonを別途インストールする必要はありません。
+GUIにはPython 3.11、PyTorch CPU版、ONNX Runtime CPU版、NumPy、SciPy、sounddevice/PortAudio、Tk/TclをPyInstallerのフォルダー形式で同梱します。VSTホストは別フォルダーの専用ランタイムにNumPyとPedalboardを同梱します。2つの `_internal` は統合しません。利用者がPythonを別途インストールする必要はありません。
 
 GUI・IPCクライアントはMIT、自作ホストの `src/beatrice_vst.py`、`src/vst_host.py` とホスト用ビルドスクリプトはGPL-3.0-onlyです。PedalboardはGPLv3です。ライセンス全文、Pedalboard v0.9.26と固定サブモジュールのソース、自作ホストのソースを `licenses/vst-host-source` に収録します。上流C++ソースの再コンパイルは今回の検証範囲に含みません。依存物のバージョンとライセンス文は `licenses/third-party/DEPENDENCIES.json` と同フォルダー、LLVCの変更点は `licenses/LLVC-SOURCE.md` を参照してください。
 

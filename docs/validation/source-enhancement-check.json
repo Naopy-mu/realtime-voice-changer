@@ -1,0 +1,15 @@
+{
+  "source": "generated harmonics; no microphone or audio devices",
+  "mode": "balanced",
+  "algorithmic_delay_design_ms": 20.0,
+  "acoustic_end_to_end_ms": null,
+  "subjective_quality_verified": false,
+  "startup_peak": 0.0,
+  "output_samples": 49920,
+  "input_samples": 49920,
+  "output_peak": 0.09762313961982727,
+  "mean_processing_ms": 1.9811037499493978,
+  "p95_processing_ms": 3.372304998629261,
+  "reset_silence_peak": 0.0,
+  "ok": true
+}

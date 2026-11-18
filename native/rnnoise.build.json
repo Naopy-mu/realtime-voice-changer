@@ -1,0 +1,50 @@
+﻿{
+    "library":  "RNNoise",
+    "version":  "0.1.1",
+    "source_tag":  "v0.1.1",
+    "source_url":  "https://codeload.github.com/xiph/rnnoise/zip/refs/tags/v0.1.1",
+    "source_archive_sha256":  "0ecd574a7f466ca16761bdf6593518ff4fd24ea6e4b316c56af4c4b4080454b0",
+    "compiler":  "D:\\Programs\\MSYS2\\ucrt64\\bin\\gcc.exe",
+    "compiler_version":  "gcc.exe (Rev5, Built by MSYS2 project) 15.1.0",
+    "target":  "x86_64-w64-mingw32",
+    "flags":  [
+                  "-shared",
+                  "-O3",
+                  "-std=gnu99",
+                  "-march=x86-64",
+                  "-mtune=generic",
+                  "-static-libgcc",
+                  "-DRNNOISE_BUILD",
+                  "-DDLL_EXPORT",
+                  "-DWIN32",
+                  "-Wl,--no-undefined",
+                  "-I",
+                  "D:\\realtime-voice-changer\\licenses\\rnnoise\\source\\include",
+                  "-I",
+                  "D:\\realtime-voice-changer\\licenses\\rnnoise\\source\\src"
+              ],
+    "source_files":  [
+                         "denoise.c",
+                         "rnn.c",
+                         "rnn_data.c",
+                         "rnn_reader.c",
+                         "pitch.c",
+                         "kiss_fft.c",
+                         "celt_lpc.c"
+                     ],
+    "output":  "D:\\realtime-voice-changer\\native\\rnnoise.dll",
+    "output_sha256":  "CDB9A75A623CEA56F19EEAE02C71B8297053E0C55A070FEC5E6A2DF2BFED04B5",
+    "output_bytes":  234003,
+    "dll_imports":  [
+                        "KERNEL32.dll",
+                        "api-ms-win-crt-heap-l1-1-0.dll",
+                        "api-ms-win-crt-math-l1-1-0.dll",
+                        "api-ms-win-crt-private-l1-1-0.dll",
+                        "api-ms-win-crt-runtime-l1-1-0.dll",
+                        "api-ms-win-crt-stdio-l1-1-0.dll",
+                        "api-ms-win-crt-string-l1-1-0.dll"
+                    ],
+    "only_windows_system_imports":  true,
+    "default_trained_model":  "src/rnn_data.c from the same v0.1.1 tag",
+    "runtime_loading_test":  "Run scripts/check-rnnoise.py separately; not implied by import inspection."
+}

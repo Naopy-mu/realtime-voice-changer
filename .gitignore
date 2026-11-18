@@ -10,6 +10,8 @@ external/
 __pycache__/
 *.pyc
 models/*.pth
+models/enhancement/
+native/*.dll
 settings.json
 settings.json.tmp
 

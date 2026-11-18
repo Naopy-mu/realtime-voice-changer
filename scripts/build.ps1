@@ -32,11 +32,17 @@ $hostEntry = Join-Path $sourceDir 'vst_host.py'
 $mainBuild = Join-Path $taskRoot 'build'
 Push-Location -LiteralPath $taskRoot
 try {
+    $enhancementModels = Join-Path $taskRoot 'models\enhancement'
+    $enhancementManifest = Join-Path $enhancementModels 'DeepFilterNet3_ll\MODEL.json'
+    if (-not (Test-Path -LiteralPath $enhancementManifest)) {
+        & $pythonPath (Join-Path $taskRoot 'scripts\prepare-deepfilter.py')
+        if ($LASTEXITCODE -ne 0) { throw 'Noise suppression model preparation failed.' }
+    }
     if (-not $SkipTests) {
         & $pythonPath -m unittest discover -s tests -v
         if ($LASTEXITCODE -ne 0) { throw 'Verification tests failed.' }
     }
-    & $pythonPath -m PyInstaller --noconfirm --onedir --windowed --name KoeSwitch --version-file $versionFile --paths $sourceDir --additional-hooks-dir $hookDir --hidden-import llvc.model --hidden-import llvc.cached_convnet --exclude-module pedalboard --exclude-module pedalboard_native --exclude-module beatrice_vst --exclude-module vst_host --distpath $outputAbsolute --workpath $mainBuild $mainEntry
+    & $pythonPath -m PyInstaller --noconfirm --onedir --windowed --name KoeSwitch --version-file $versionFile --paths $sourceDir --additional-hooks-dir $hookDir --hidden-import llvc.model --hidden-import llvc.cached_convnet --exclude-module onnx --exclude-module pedalboard --exclude-module pedalboard_native --exclude-module beatrice_vst --exclude-module vst_host --distpath $outputAbsolute --workpath $mainBuild $mainEntry
     if ($LASTEXITCODE -ne 0) { throw 'PyInstaller failed.' }
     # The GPL VST host is a separate process with a separate Python runtime.
     # Never merge its _internal directory with the GUI's _internal directory.
@@ -52,6 +58,7 @@ try {
         if (-not (Test-Path -LiteralPath $source)) { throw ('Missing model file: ' + $source) }
         Copy-Item -LiteralPath $source -Destination (Join-Path $releaseModels $filename) -Force
     }
+    Copy-Item -LiteralPath $enhancementModels -Destination $releaseModels -Recurse -Force
     foreach ($folder in @('docs', 'licenses')) {
         Copy-Item -LiteralPath (Join-Path $taskRoot $folder) -Destination $releaseDir -Recurse -Force
     }
