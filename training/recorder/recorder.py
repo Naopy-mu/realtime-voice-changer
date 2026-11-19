@@ -2,7 +2,10 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import contextmanager
+import ctypes
 import json
+import math
 import os
 from pathlib import Path
 import queue
@@ -15,13 +18,106 @@ from tkinter import filedialog, messagebox, ttk
 import numpy as np
 import sounddevice as sd
 
-from core import CaptureBuffer, MAX_SECONDS, RATE, RecordingSession, utc_now
+from core import (CaptureBuffer, MAX_SECONDS, RATE, RecordingSession, utc_now,
+                  SILENT_TAKE_MESSAGE, nonzero_pcm_samples, prompt_text_for_display)
+from ruby_data import load_ruby_prompts
+from ruby_view import RubyPromptView
+
+
+@contextmanager
+def windows_audio_com():
+    """Initialize COM on this audio worker and release only our own reference."""
+    if os.name != 'nt':
+        yield
+        return
+    ole32 = ctypes.WinDLL('ole32', use_last_error=True)
+    ole32.CoInitializeEx.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
+    ole32.CoInitializeEx.restype = ctypes.c_long
+    ole32.CoUninitialize.argtypes = []
+    ole32.CoUninitialize.restype = None
+    result = int(ole32.CoInitializeEx(None, 0)) & 0xffffffff
+    # S_OK and S_FALSE each acquire a COM reference and require balancing.
+    # RPC_E_CHANGED_MODE means this thread already has another valid apartment;
+    # its owner, rather than this context, remains responsible for cleanup.
+    acquired = result in (0, 1)
+    if not acquired and result != 0x80010106:
+        raise RuntimeError(f'音声処理スレッドのCOM初期化に失敗しました: 0x{result:08X}')
+    try:
+        yield
+    finally:
+        if acquired:
+            ole32.CoUninitialize()
 
 
 def asset_root():
     if getattr(sys, 'frozen', False):
         return Path(sys._MEIPASS) / 'recorder'
     return Path(__file__).resolve().parent
+
+
+def default_recordings_root(executable=None, frozen=None):
+    """Keep workspace builds on the shared training recordings directory."""
+    frozen = getattr(sys, 'frozen', False) if frozen is None else frozen
+    if not frozen:
+        return Path(__file__).resolve().parents[1] / 'recordings'
+    program = Path(executable or sys.executable).resolve()
+    for ancestor in program.parents:
+        if (ancestor.name.lower() == 'recorder' and ancestor.parent.name.lower() == 'training'
+                and (ancestor / 'core.py').is_file() and (ancestor / 'prompts.json').is_file()
+                and (ancestor.parent / 'toolkit/start_source_recorder.ps1').is_file()
+                and (ancestor.parent.parent / 'src/main.py').is_file()):
+            return ancestor.parent / 'recordings'
+    return program.parent / 'recordings'
+
+
+def latest_recording_session(recordings_root, plan):
+    """Find the most complete recent saved session; validate before returning.
+
+    Empty launches never hide existing recordings. A new additional session
+    includes its validated inherited takes and therefore remains resumable.
+    This function reads only; it does not rewrite manifests or record audio.
+    """
+    root = Path(recordings_root)
+    if (not root.is_dir() or root.is_symlink()
+            or getattr(root.lstat(), 'st_file_attributes', 0) & 0x400):
+        return None
+    candidates = []
+    for folder in root.glob('source-*'):
+        manifest = folder / 'manifest.json'
+        try:
+            if (folder.is_symlink() or manifest.is_symlink()
+                    or getattr(folder.lstat(), 'st_file_attributes', 0) & 0x400
+                    or getattr(manifest.lstat(), 'st_file_attributes', 0) & 0x400
+                    or manifest.stat().st_size > 4 * 1024 * 1024):
+                continue
+            value = json.loads(manifest.read_text(encoding='utf-8'))
+            if value.get('task') != 'source-speaker-adaptation':
+                continue
+            accepted = sum(row.get('status') == 'accepted' for row in value['utterances'])
+            if accepted:
+                updated = value.get('updated_utc', value.get('created_utc', ''))
+                updated = updated if isinstance(updated, str) else ''
+                candidates.append(((accepted, updated,
+                                    manifest.stat().st_mtime_ns), folder))
+        except (OSError, ValueError, TypeError, KeyError, AttributeError):
+            continue
+    for score, folder in sorted(candidates, reverse=True):
+        try:
+            return RecordingSession.resume(folder, root, plan)
+        except (OSError, ValueError, TypeError, KeyError):
+            continue
+    return None
+
+
+def session_progress(session):
+    rows = session.manifest['utterances']
+    result = dict(saved=sum(row['status'] == 'accepted' for row in rows), total=len(rows))
+    batch = session.manifest.get('additional_batch')
+    if batch:
+        new_ids = set(batch['new_ids'])
+        result.update(inherited=batch['inherited_count'], new_total=len(new_ids),
+                      new_saved=sum(row['status'] == 'accepted' and row['id'] in new_ids for row in rows))
+    return result
 
 
 def eligible_devices():
@@ -70,9 +166,114 @@ def input_stream_arguments(device):
                 if 'WASAPI' in device['hostapi'].upper() else None)
 
 
+def resolve_output_device(selected):
+    """Resolve only the explicitly selected playback endpoint and its format."""
+    if 'WDM-KS' in selected.get('hostapi', '').upper():
+        raise RuntimeError('試聴にはWDM-KS以外のヘッドホンを選択してください。')
+    hosts = sd.query_hostapis()
+    matches = []
+    for index, device in enumerate(sd.query_devices()):
+        host = hosts[device['hostapi']]['name']
+        if (device['max_output_channels'] >= 1 and device['name'] == selected.get('name')
+                and host == selected.get('hostapi') and 'WDM-KS' not in host.upper()):
+            rate = float(device['default_samplerate'])
+            if not math.isfinite(rate) or not 8000 <= rate <= 384000 or rate != round(rate):
+                raise RuntimeError('選択した出力機器の標準サンプルレートを確認できません。')
+            matches.append(dict(index=index, name=device['name'], hostapi=host,
+                                default_samplerate=int(rate),
+                                max_output_channels=int(device['max_output_channels'])))
+    if len(matches) != 1:
+        raise RuntimeError('選択したヘッドホンを一意に確認できません。出力先を選び直してください。')
+    return matches[0]
+
+
+def preview_stream_data(samples, device):
+    """Adapt a playback copy to the endpoint without modifying the raw take."""
+    original = np.asarray(samples)
+    if original.ndim != 1 or not len(original) or not np.isfinite(original).all():
+        raise ValueError('試聴用の録音データが無効です。')
+    rate = int(device['default_samplerate'])
+    channels = min(2, int(device['max_output_channels']))
+    if channels < 1:
+        raise ValueError('選択した機器は音声出力に対応していません。')
+    copied = original.astype(np.float32, copy=True)
+    if rate != RATE:
+        # Import the resampler only for devices that require another rate.
+        from scipy.signal import resample_poly
+        divisor = math.gcd(rate, RATE)
+        copied = resample_poly(copied, rate // divisor, RATE // divisor).astype(np.float32, copy=False)
+    data = np.repeat(copied[:, None], channels, axis=1)
+    arguments = dict(device=int(device['index']), samplerate=rate,
+                     blocksize=0, latency=.04,
+                     extra_settings=sd.WasapiSettings(auto_convert=True)
+                     if 'WASAPI' in device['hostapi'].upper() else None)
+    return data, arguments
+
+
+def play_preview(samples, selected, cancel=None, timeout_seconds=None):
+    """Play one owned stream with a bounded wait and cooperative cancellation.
+
+    Native device calls can themselves hang. The GUI separately bounds its
+    wait and quarantines a still-running worker without calling the driver.
+    """
+    cancel = cancel if cancel is not None else threading.Event()
+    duration = len(samples) / RATE
+    timeout = float(timeout_seconds) if timeout_seconds is not None else duration + 4.
+    if not math.isfinite(timeout) or timeout <= 0:
+        raise ValueError('Invalid preview timeout')
+    deadline = time.monotonic() + timeout
+    if cancel.is_set():
+        return dict(cancelled=True)
+    device = resolve_output_device(selected)
+    data, arguments = preview_stream_data(samples, device)
+    sd.check_output_settings(device=device['index'], samplerate=arguments['samplerate'],
+                             channels=data.shape[1], dtype='float32',
+                             extra_settings=arguments['extra_settings'])
+    finished = threading.Event()
+    offset = 0
+
+    def callback(outdata, frames, timing, status):
+        nonlocal offset
+        outdata.fill(0)
+        if cancel.is_set() or time.monotonic() >= deadline:
+            raise sd.CallbackAbort
+        count = min(frames, len(data) - offset)
+        if count:
+            outdata[:count] = data[offset:offset + count]
+            offset += count
+        if offset >= len(data):
+            raise sd.CallbackStop
+
+    stream = None
+    try:
+        if cancel.is_set():
+            return dict(device, cancelled=True)
+        stream = sd.OutputStream(channels=data.shape[1], dtype='float32',
+                                 callback=callback, finished_callback=finished.set,
+                                 **arguments)
+        if not cancel.is_set():
+            stream.start()
+        while not finished.is_set() and not cancel.is_set():
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError('試聴の応答が制限時間内に返りませんでした。')
+            finished.wait(min(.05, remaining))
+        if not cancel.is_set() and offset < len(data):
+            raise TimeoutError('試聴が録音の終わりに達する前に停止しました。')
+    finally:
+        if stream is not None:
+            # Only this worker owns this stream. Never call global sd.stop().
+            try:
+                stream.abort()
+            finally:
+                stream.close()
+    return device
+
+
 class RecorderWindow:
     def __init__(self, root, recordings_root, plan):
         self.root, self.recordings_root, self.plan = root, Path(recordings_root), plan
+        self.ruby_prompts = load_ruby_prompts(asset_root())
         self.session = None
         self.prompt = None
         self.preview = None
@@ -85,6 +286,8 @@ class RecorderWindow:
         self.elapsed = 0.0
         self.countdown_until = None
         self.playing = False
+        self.playback_job = None
+        self.playback_generation = 0
         self.inputs, self.outputs = eligible_devices()
         self.input_label = tk.StringVar(value=self.inputs[0]['label'] if self.inputs else '')
         self.output_label = tk.StringVar(value='')
@@ -98,10 +301,11 @@ class RecorderWindow:
         root.bind('<space>', self._space)
         root.protocol('WM_DELETE_WINDOW', self.close)
         root.after(50, self._poll)
+        self._auto_resume()
 
     def _build(self):
         root = self.root
-        root.title('こえスイッチ — 自分の声の学習用録音 0.1.1')
+        root.title('こえスイッチ — 自分の声の学習用録音 0.1.6')
         root.geometry('940x760')
         root.minsize(900, 680)
         style = ttk.Style(root)
@@ -134,13 +338,13 @@ class RecorderWindow:
         self.output_combo.grid(row=3, column=1, columnspan=2, sticky='ew', pady=5)
         ttk.Label(frame, text='試聴するときだけ選択。スピーカーからの回り込みを避け、ヘッドホンを使ってください。',
                   font=('Yu Gothic UI', 9)).grid(row=4, column=0, columnspan=3, sticky='w')
-        ttk.Label(frame, textvariable=self.progress, font=('Yu Gothic UI', 12, 'bold')).grid(
+        ttk.Label(frame, textvariable=self.progress, font=('Yu Gothic UI', 12, 'bold'), wraplength=780).grid(
             row=5, column=0, columnspan=3, sticky='w', pady=(17, 6))
         prompt_frame = ttk.LabelFrame(frame, text='読み上げ文', padding=14)
         prompt_frame.grid(row=6, column=0, columnspan=3, sticky='nsew')
         frame.rowconfigure(6, weight=1)
-        ttk.Label(prompt_frame, textvariable=self.prompt_text, font=('Yu Gothic UI', 18),
-                  wraplength=820, justify='left').pack(fill='both', expand=True)
+        self.prompt_view = RubyPromptView(prompt_frame)
+        self.prompt_view.pack(fill='both', expand=True)
         self.record_button = ttk.Button(frame, text='録音を開始（Space）', style='Record.TButton', command=self.toggle_record)
         self.record_button.grid(row=7, column=0, columnspan=3, sticky='ew', pady=(13, 8))
         actions = ttk.Frame(frame)
@@ -162,10 +366,14 @@ class RecorderWindow:
             row=11, column=0, columnspan=3, sticky='w', pady=(8, 5))
         bottom = ttk.Frame(frame)
         bottom.grid(row=12, column=0, columnspan=3, sticky='ew', pady=8)
+        bottom.columnconfigure(0, weight=1)
+        bottom.columnconfigure(1, weight=1)
         self.resume_button = ttk.Button(bottom, text='保存した録音を再開', command=self.resume)
-        self.resume_button.pack(side='left')
+        self.resume_button.grid(row=0, column=0, sticky='ew')
         self.extend_button = ttk.Button(bottom, text='追加収録へ（学習60文＋評価10文）', command=self.extend)
-        self.extend_button.pack(side='left', padx=10)
+        self.extend_button.grid(row=0, column=1, sticky='ew', padx=(8, 0))
+        self.additional_button = ttk.Button(bottom, text='別セッションで追加収録', command=self.create_additional)
+        self.additional_button.grid(row=1, column=0, columnspan=2, sticky='ew', pady=(6, 0))
         ttk.Label(frame, textvariable=self.folder_text, font=('Yu Gothic UI', 9), wraplength=880).grid(
             row=13, column=0, columnspan=3, sticky='w')
 
@@ -184,26 +392,48 @@ class RecorderWindow:
             rows = [dict(row, status='pending') for row in selected_rows(self.plan)]
             self.prompt = rows[0]
         accepted = sum(row['status'] == 'accepted' for row in rows)
+        batch = self.session.manifest.get('additional_batch') if self.session else None
+        if batch:
+            progress = session_progress(self.session)
+            progress_text = f"これまで {progress['inherited']}文 ＋ 追加 {progress['new_saved']} / {progress['new_total']}文（全体 {accepted} / {len(rows)}文）"
+        else:
+            progress_text = f'保存済み {accepted} / {len(rows)}文'
         if self.prompt:
             label = '評価用（学習に入れません）' if self.prompt['split'] == 'heldout' else '学習用'
-            self.progress.set(f"保存済み {accepted} / {len(rows)}文　{self.prompt['id']}　{label}")
-            self.prompt_text.set(self.prompt['text'])
+            self.progress.set(f"{progress_text}　{self.prompt['id']}　{label}")
+            sentence = prompt_text_for_display(self.prompt['text'])
+            self.prompt_text.set(sentence)
+            self.prompt_view.set_spans(self.ruby_prompts.get(self.prompt['id'], [(sentence, None)]))
         else:
-            self.progress.set(f'収録終了　保存済み {accepted} / {len(rows)}文')
+            self.progress.set('収録終了　' + progress_text)
             self.prompt_text.set('収録ありがとうございます。画面を閉じても保存した録音は残ります。')
+            self.prompt_view.set_spans([(self.prompt_text.get(), None)])
             self.status.set('収録が終わりました。「後回し」の文は再開時に続けて録音できます。')
         self._controls()
 
     def _controls(self):
         idle = self.state in ('ready', 'review') and not self.playing
-        review = self.state == 'review' and self.preview is not None and not self.playing
+        review = self.state == 'review' and self.preview is not None
         self.input_combo.configure(state='readonly' if self.state == 'ready' and not self.playing else 'disabled')
         self.output_combo.configure(state='readonly' if idle else 'disabled')
         self.record_button.configure(state='normal' if self.prompt and self.state in ('ready', 'countdown', 'recording') and not self.playing else 'disabled')
-        for button in (self.keep_button, self.retry_button, self.play_button):
+        for button in (self.keep_button, self.retry_button):
             button.configure(state='normal' if review else 'disabled')
+        if self.playing:
+            self.play_button.configure(text='試聴を停止', state='normal')
+        elif self._preview_worker_active():
+            self.play_button.configure(text='試聴の停止待ち', state='disabled')
+        else:
+            self.play_button.configure(text='録音を試聴', state='normal' if review else 'disabled')
         for button in (self.skip_button, self.resume_button, self.extend_button):
             button.configure(state='normal' if idle else 'disabled')
+        session = getattr(self, 'session', None)
+        if session is not None and (session.manifest.get('extended') or len(session.manifest['utterances']) >= 70):
+            self.extend_button.configure(state='disabled')
+        additional = getattr(self, 'additional_button', None)
+        if additional is not None:
+            available = session is not None and any(row['status'] == 'accepted' for row in session.manifest['utterances'])
+            additional.configure(state='normal' if idle and available else 'disabled')
 
     def _space(self, event):
         if isinstance(event.widget, (tk.Entry, ttk.Entry, ttk.Combobox)):
@@ -238,6 +468,13 @@ class RecorderWindow:
         self._controls()
 
     def _capture(self):
+        try:
+            with windows_audio_com():
+                self._capture_audio()
+        except Exception as exc:
+            self.events.put(('error', str(exc)))
+
+    def _capture_audio(self):
         blocks = queue.Queue(maxsize=8)
         overflow = threading.Event()
         buffer = CaptureBuffer()
@@ -291,6 +528,7 @@ class RecorderWindow:
                     except queue.Empty:
                         continue
                     self.level = min(1., float(np.max(np.abs(block))))
+                    self.capture_peak = max(getattr(self, 'capture_peak', 0.), self.level)
                     self.elapsed = buffer.frames / RATE
                     if not buffer.feed(block):
                         break
@@ -299,6 +537,12 @@ class RecorderWindow:
             samples = buffer.finish()
             if len(samples) < RATE * .25:
                 raise RuntimeError('録音が短すぎます。もう一度録音してください。')
+            diagnostic.update(peak=float(np.max(np.abs(samples))),
+                              rms=float(np.sqrt(np.mean(samples.astype(np.float64) ** 2))),
+                              float_nonzero_count=int(np.count_nonzero(samples)),
+                              pcm_nonzero_count=nonzero_pcm_samples(samples))
+            if diagnostic['pcm_nonzero_count'] == 0:
+                raise RuntimeError(SILENT_TAKE_MESSAGE)
             report('captured_in_memory')
             self.events.put(('captured', samples))
         except Exception as exc:
@@ -315,7 +559,7 @@ class RecorderWindow:
                 self.countdown_until = None
                 self.state = 'recording'
                 self.stop.clear()
-                self.elapsed, self.level = 0., 0.
+                self.elapsed, self.level, self.capture_peak = 0., 0., 0.
                 self.record_button.configure(text='読み終えたら停止（Space）')
                 self.status.set('録音中です。普段の声で読み、読み終わったら停止してください。最大30秒です。')
                 threading.Thread(target=self._capture, daemon=True, name='SourceRecorderAudio').start()
@@ -325,6 +569,8 @@ class RecorderWindow:
         if self.state in ('recording', 'finishing'):
             self.meter['value'] = self.level
             self.metrics.set(f'録音 {self.elapsed:.1f} / {MAX_SECONDS}秒　入力ピーク {self.level * 100:.0f}%')
+            if self.state == 'recording' and self.elapsed >= 4 and getattr(self, 'capture_peak', 0.) <= .5 / 32768:
+                self.status.set('まだ音声入力を検出していません。マイクのミュート・入力音量を確認し、停止して録り直せます。')
         try:
             while True:
                 kind, value = self.events.get_nowait()
@@ -344,9 +590,25 @@ class RecorderWindow:
                     self.record_button.configure(text='録音を開始（Space）')
                     self.status.set('PC内に保存しました。次の文を録音できます。')
                     self._show_next()
-                elif kind == 'played':
-                    self.playing = False
-                    self.status.set('試聴が終わりました。保存または録り直しを選んでください。')
+                elif kind == 'preview_finished':
+                    self._finish_preview(value)
+                elif kind == 'session_loaded':
+                    self.session = value['session']
+                    self.preview = None
+                    self.state = 'ready'
+                    self.record_button.configure(text='録音を開始（Space）')
+                    if self.session is not None:
+                        self.recordings_root = self.session.root
+                        self.folder_text.set('保存先: ' + str(self.session.folder))
+                    self._show_next()
+                    if self.session is not None:
+                        saved = session_progress(self.session)['saved']
+                        self.status.set(value.get('message') or f'保存済みの{saved}文を復元しました。続きの録音、または「別セッションで追加収録」を選べます。')
+                    else:
+                        self.status.set('マイクを確認し、「録音を開始」を押してください。まだ録音していません。')
+                elif kind == 'session_error':
+                    self.state = 'review' if self.preview is not None else 'ready'
+                    self.status.set('録音フォルダーを開けません: ' + value)
                 elif kind == 'error':
                     self.playing = False
                     self.state = 'review' if self.preview is not None else 'ready'
@@ -355,11 +617,13 @@ class RecorderWindow:
                 self._controls()
         except queue.Empty:
             pass
+        self._preview_watchdog()
         self.root.after(50, self._poll)
 
     def keep(self):
         if self.state != 'review' or self.preview is None:
             return
+        self.stop_preview()
         self.state = 'saving'
         self._controls()
         def work():
@@ -373,6 +637,7 @@ class RecorderWindow:
 
     def retry(self):
         if self.state == 'review':
+            self.stop_preview()
             self.preview = None
             self.state = 'ready'
             self.record_button.configure(text='録音を開始（Space）')
@@ -380,21 +645,85 @@ class RecorderWindow:
             self._controls()
 
     def play(self):
-        if self.state != 'review' or self.preview is None or self.playing:
+        if self.playing:
+            self.stop_preview()
+            return
+        if self.state != 'review' or self.preview is None:
+            return
+        if self._preview_worker_active():
+            self.status.set('出力機器の処理が終了していません。録音の保存・録り直しは可能です。試聴を再開するには録音ツールを開き直してください。')
             return
         device = next((row for row in self.outputs if row['label'] == self.output_label.get()), None)
         if not device:
             self.status.set('試聴用のヘッドホンを選んでください。')
             return
+        samples = self.preview.copy()
+        generation = getattr(self, 'playback_generation', 0) + 1
+        self.playback_generation = generation
+        job = dict(generation=generation, cancel=threading.Event(), ui_finished=False,
+                   started=time.monotonic(),
+                   deadline=time.monotonic() + len(samples) / RATE + 5., thread=None)
+        self.playback_job = job
         self.playing = True
-        self._controls()
         def work():
+            result = dict(generation=generation, error=None)
             try:
-                sd.play(self.preview, samplerate=RATE, device=device['index'], blocking=True)
-                self.events.put(('played', None))
+                with windows_audio_com():
+                    play_preview(samples, device, cancel=job['cancel'],
+                                 timeout_seconds=len(samples) / RATE + 4.)
             except Exception as exc:
-                self.events.put(('error', str(exc)))
-        threading.Thread(target=work, daemon=True, name='SourceRecorderPlayback').start()
+                result['error'] = str(exc)
+            result['cancelled'] = job['cancel'].is_set()
+            self.events.put(('preview_finished', result))
+        job['thread'] = threading.Thread(target=work, daemon=True, name='SourceRecorderPlayback')
+        self._controls()
+        self.status.set('試聴中です（この録音はPCに未保存）。「試聴を停止」で止められます。保存・録り直しも選べます。')
+        job['thread'].start()
+
+    def _preview_worker_active(self):
+        job = getattr(self, 'playback_job', None)
+        return bool(job and job.get('thread') is not None and job['thread'].is_alive())
+
+    def stop_preview(self):
+        job = getattr(self, 'playback_job', None)
+        if job is not None:
+            job['cancel'].set()
+            job['ui_finished'] = True
+        was_playing = self.playing
+        self.playing = False
+        if was_playing:
+            self.status.set('試聴の停止を指示しました。録音は保持しています。保存または録り直しを選べます。')
+        self._controls()
+
+    def _finish_preview(self, result):
+        job = getattr(self, 'playback_job', None)
+        if not job or result['generation'] != job['generation'] or job['ui_finished']:
+            return
+        job['ui_finished'] = True
+        self.playing = False
+        if result.get('error'):
+            self.status.set('試聴できません: ' + result['error'] + ' 録音は保持しています。保存・録り直しを選べます。')
+        elif result.get('cancelled'):
+            self.status.set('試聴を停止しました。録音は保持しています。')
+        else:
+            self.status.set('試聴が終わりました。保存または録り直しを選んでください。')
+
+    def _preview_watchdog(self, now=None):
+        job = getattr(self, 'playback_job', None)
+        if not job:
+            return
+        if self.playing and (now if now is not None else time.monotonic()) >= job['deadline']:
+            job['cancel'].set()
+            job['ui_finished'] = True
+            self.playing = False
+            self.status.set('試聴の応答待ちを打ち切りました。録音は保持しています。保存・録り直しを選べます。出力処理が戻らない場合、試聴は再起動後に再開してください。')
+            self._controls()
+        elif not self.playing and not self._preview_worker_active():
+            self.playback_job = None
+            self._controls()
+        elif self.playing:
+            elapsed = max(0., (now if now is not None else time.monotonic()) - job['started'])
+            self.status.set(f'試聴中 {elapsed:.1f}秒（この録音はPCに未保存）。「試聴を停止」で止められます。保存・録り直しも選べます。')
 
     def skip(self):
         if self.state not in ('ready', 'review') or not self.prompt:
@@ -412,19 +741,56 @@ class RecorderWindow:
         folder = filedialog.askdirectory(parent=self.root, title='録音のmanifest.jsonがあるフォルダー',
                                          initialdir=self.recordings_root)
         if folder:
+            if self.preview is not None and not messagebox.askyesno('未保存の録音', '未保存の録音を破棄し、選択した録音フォルダーを開きますか。', parent=self.root):
+                return
+            self.stop_preview()
+            self.state = 'loading'
+            self._controls()
+            self.status.set('選択した録音フォルダーを確認しています。')
+            def work():
+                try:
+                    # An explicit user-selected session may live outside the
+                    # current root. Core validates paths and WAV hashes there.
+                    selected = Path(folder)
+                    session = RecordingSession.resume(selected, selected.parent, self.plan)
+                    for row in session.manifest['utterances']:
+                        if row['status'] == 'skipped':
+                            row['status'] = 'pending'
+                    self.events.put(('session_loaded', dict(session=session)))
+                except Exception as exc:
+                    self.events.put(('session_error', str(exc)))
+            threading.Thread(target=work, daemon=True, name='SourceRecorderResume').start()
+
+    def _auto_resume(self):
+        self.state = 'loading'
+        self.status.set('保存済みの録音を確認しています。音声入力は開始しません。')
+        self._controls()
+        def work():
             try:
-                self.session = RecordingSession.resume(folder, self.recordings_root, self.plan)
-                # Skipped prompts are explicitly restored on user-requested resume.
-                for row in self.session.manifest['utterances']:
-                    if row['status'] == 'skipped':
-                        row['status'] = 'pending'
-                self.preview = None
-                self.state = 'ready'
-                self.folder_text.set('保存先: ' + str(self.session.folder))
-                self.record_button.configure(text='録音を開始（Space）')
-                self._show_next()
+                session = latest_recording_session(self.recordings_root, self.plan)
+                self.events.put(('session_loaded', dict(session=session)))
             except Exception as exc:
-                self.status.set('再開できません: ' + str(exc))
+                self.events.put(('session_error', str(exc)))
+        threading.Thread(target=work, daemon=True, name='SourceRecorderRestore').start()
+
+    def create_additional(self):
+        if self.state not in ('ready', 'review') or self.playing or self.session is None:
+            return
+        if self.preview is not None and not messagebox.askyesno('未保存の録音', '未保存の録音を破棄し、別セッションで新しい文を追加しますか。', parent=self.root):
+            return
+        self.stop_preview()
+        parent = self.session
+        self.state = 'loading'
+        self.status.set('保存済みの録音を保持し、別フォルダーに追加収録を用意しています。')
+        self._controls()
+        def work():
+            try:
+                session = parent.create_additional()
+                self.events.put(('session_loaded', dict(session=session,
+                    message='別セッションに切り替えました。元の録音を保持し、未収録の新しい文から続けられます。')))
+            except Exception as exc:
+                self.events.put(('session_error', str(exc)))
+        threading.Thread(target=work, daemon=True, name='SourceRecorderAdditional').start()
 
     def extend(self):
         try:
@@ -449,23 +815,110 @@ class RecorderWindow:
         if self.preview is not None and not messagebox.askyesno('未保存の録音', '未保存の録音を破棄して閉じますか。', parent=self.root):
             return
         self.closed = True
-        sd.stop()
+        job = getattr(self, 'playback_job', None)
+        if job:
+            job['cancel'].set()
         self.root.destroy()
+
+
+def check_hyperx_wasapi():
+    """Explicit hardware probe for the packaged exe; count frames only."""
+    result = dict(ok=False, frames=0, callbacks=0, status_callbacks=0,
+                  waveform_saved=False)
+
+    def callback(indata, frames, timing, status):
+        result['frames'] += frames
+        result['callbacks'] += 1
+        result['status_callbacks'] += bool(status)
+
+    def worker():
+        try:
+            with windows_audio_com():
+                inputs, _ = eligible_devices()
+                hyperx = [device for device in inputs if device['hostapi'] == 'Windows WASAPI'
+                          and 'hyperx quadcast 2' in device['name'].lower()]
+                if len(hyperx) != 1:
+                    raise RuntimeError('Expected one HyperX QuadCast 2 WASAPI endpoint')
+                device = resolve_input_device(hyperx[0])
+                result['device'] = device
+                with sd.InputStream(**input_stream_arguments(device), callback=callback):
+                    time.sleep(.5)
+            result['ok'] = result['frames'] > 0 and result['status_callbacks'] == 0
+        except Exception as exc:
+            result['error'] = str(exc)
+
+    thread = threading.Thread(target=worker, daemon=True, name='SourceRecorderHardwareCheck')
+    thread.start()
+    thread.join(timeout=6)
+    if thread.is_alive():
+        return dict(ok=False, error='Audio worker timed out', waveform_saved=False)
+    return result
+
+
+def check_preview_silence(index):
+    """Exercise the normal preview path on one explicit device with silence."""
+    result = dict(ok=False, source_rate=RATE, source='generated silence', microphone_opened=False)
+
+    def worker():
+        try:
+            with windows_audio_com():
+                _, outputs = eligible_devices()
+                device = next((row for row in outputs if row['index'] == index), None)
+                if device is None:
+                    raise ValueError('The requested playback device is unavailable')
+                result['device'] = play_preview(np.zeros(RATE // 5, dtype=np.float32), device)
+            result['ok'] = True
+        except Exception as exc:
+            result['error'] = str(exc)
+
+    thread = threading.Thread(target=worker, daemon=True, name='SourceRecorderPreviewCheck')
+    thread.start()
+    thread.join(timeout=8)
+    if thread.is_alive():
+        return dict(ok=False, error='Playback worker timed out', microphone_opened=False)
+    return result
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--recordings-root', type=Path)
+    parser.add_argument('--check-sessions', action='store_true',
+                        help='also validate and report the selected saved session without opening audio devices')
     parser.add_argument('--self-check', action='store_true', help='validate packaged resources without opening a microphone')
     parser.add_argument('--self-check-report', type=Path, help='write the no-audio self-check result to this new JSON file')
+    parser.add_argument('--check-hyperx-wasapi', type=Path,
+                        help='explicitly open HyperX for 0.5 seconds, count frames and save only a JSON report')
+    parser.add_argument('--check-preview-silence', nargs=2, metavar=('OUTPUT_INDEX', 'REPORT'),
+                        help='play 0.2 seconds of generated silence on the given device and report its format')
     args = parser.parse_args()
+    if args.check_preview_silence:
+        index, path = args.check_preview_silence
+        with Path(path).open('x', encoding='utf-8') as report:
+            result = check_preview_silence(int(index))
+            json.dump(result, report, ensure_ascii=False, indent=2)
+        return 0 if result['ok'] else 1
+    if args.check_hyperx_wasapi:
+        with args.check_hyperx_wasapi.open('x', encoding='utf-8') as report:
+            result = check_hyperx_wasapi()
+            json.dump(result, report, ensure_ascii=False, indent=2)
+        return 0 if result['ok'] else 1
     plan = json.loads((asset_root() / 'prompts.json').read_text(encoding='utf-8'))
-    if args.self_check or args.self_check_report:
+    recordings = args.recordings_root or default_recordings_root()
+    if args.self_check or args.self_check_report or args.check_sessions:
         from core import selected_rows
         selected = selected_rows(plan)
         result = dict(ok=True, prompts=len(plan['utterances']), pilot=len(selected),
                       train=sum(row['split'] == 'train' for row in selected),
                       heldout=sum(row['split'] == 'heldout' for row in selected), microphone_opened=False)
+        ruby_prompts = load_ruby_prompts(asset_root())
+        result['ruby_prompts'] = len(ruby_prompts)
+        result['ruby_spans'] = sum(bool(reading) for spans in ruby_prompts.values()
+                                   for base, reading in spans)
+        result['recordings_root'] = str(recordings)
+        if args.check_sessions:
+            session = latest_recording_session(recordings, plan)
+            result['selected_session'] = (dict(folder=str(session.folder), **session_progress(session))
+                                          if session is not None else None)
         payload = json.dumps(result, ensure_ascii=False, indent=2) + '\n'
         if args.self_check_report:
             with args.self_check_report.open('x', encoding='utf-8') as report:
@@ -473,9 +926,6 @@ def main():
         if sys.stdout is not None:
             print(payload, end='')
         return 0
-    recordings = args.recordings_root or (
-        Path(sys.executable).resolve().parent / 'recordings' if getattr(sys, 'frozen', False)
-        else Path(__file__).resolve().parents[1] / 'recordings')
     root = tk.Tk()
     RecorderWindow(root, recordings, plan)
     root.mainloop()

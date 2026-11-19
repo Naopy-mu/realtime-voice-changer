@@ -8,12 +8,12 @@ import sys
 import zipfile
 
 training = Path(__file__).resolve().parents[1]
-release = training / 'recorder/dist/0.1.1/KoeSwitch-SourceRecorder'
+release = training / 'recorder/dist/0.1.6/KoeSwitch-SourceRecorder'
 if not (release / 'KoeSwitch-SourceRecorder.exe').is_file():
-    raise FileNotFoundError('Build the 0.1.1 recorder before packaging')
+    raise FileNotFoundError('Build the 0.1.6 recorder before packaging')
 notices = release / 'licenses'
 notices.mkdir(exist_ok=True)
-packages = ('numpy', 'sounddevice', 'cffi', 'pycparser', 'pyreadline3')
+packages = ('numpy', 'scipy', 'sounddevice', 'cffi', 'pycparser', 'pyreadline3')
 manifest = []
 for name in packages:
     distribution = metadata.distribution(name)

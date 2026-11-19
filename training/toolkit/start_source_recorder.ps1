@@ -3,7 +3,7 @@ $ErrorActionPreference = 'Stop'
 $trainingRoot = Split-Path -Parent $PSScriptRoot
 $workspaceRoot = Split-Path -Parent $trainingRoot
 $recordingsRoot = Join-Path $trainingRoot 'recordings'
-$recorderExe = Join-Path $trainingRoot 'recorder\dist\0.1.1\KoeSwitch-SourceRecorder\KoeSwitch-SourceRecorder.exe'
+$recorderExe = Join-Path $trainingRoot 'recorder\dist\0.1.6\KoeSwitch-SourceRecorder\KoeSwitch-SourceRecorder.exe'
 if (Test-Path -LiteralPath $recorderExe) {
     # This is an interactive recorder the user must see and control.
     Start-Process -FilePath $recorderExe -ArgumentList @('--recordings-root', ('"' + $recordingsRoot + '"')) -WorkingDirectory $workspaceRoot -WindowStyle Normal

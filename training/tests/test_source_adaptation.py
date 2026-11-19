@@ -20,6 +20,29 @@ spec.loader.exec_module(adapter)
 
 
 class SourceAdaptationTests(unittest.TestCase):
+    def test_pcm_fullscale_endpoints_rejected_but_unclipped_high_peaks_pass(self):
+        rate = 48000
+        tone = np.rint(10000 * np.sin(np.arange(rate) * (2 * np.pi * 100 / rate))).astype('<i2')
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / 'synthetic-pcm.wav'
+            for peak in (32113, 32440, 32765, 32766, -32767, 32767, -32768):
+                with self.subTest(received_pcm_peak=peak):
+                    samples = tone.copy()
+                    samples[1000] = peak
+                    with wave.open(str(path), 'wb') as handle:
+                        handle.setnchannels(1)
+                        handle.setsampwidth(2)
+                        handle.setframerate(rate)
+                        handle.writeframes(samples.tobytes())
+                    if peak in (32767, -32768):
+                        with self.assertRaisesRegex(adapter.AdaptationError, r'Received PCM16 reaches \+32767 or -32768 in 1 samples'):
+                            adapter.read_audio(path)
+                    else:
+                        converted, metadata = adapter.read_audio(path)
+                        self.assertEqual(converted.dtype, np.float32)
+                        self.assertTrue(np.isfinite(converted).all())
+                        self.assertAlmostEqual(metadata['recording_peak'], abs(peak) / 32768)
+
     def test_affine_folding_preserves_output_without_new_temporal_work(self):
         rng = np.random.default_rng(11)
         values = rng.normal(size=(200, 128))

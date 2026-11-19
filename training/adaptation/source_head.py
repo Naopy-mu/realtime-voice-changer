@@ -325,9 +325,17 @@ def read_audio(path):
     from scipy.signal import resample_poly
     with wave.open(str(path), 'rb') as handle:
         rate = handle.getframerate()
-        audio = np.frombuffer(handle.readframes(handle.getnframes()), dtype='<i2').astype(np.float32) / 32768
-    if not np.isfinite(audio).all() or np.any(np.abs(audio) >= .98):
-        raise AdaptationError('Clipped/non-finite recording: ' + str(path))
+        pcm = np.frombuffer(handle.readframes(handle.getnframes()), dtype='<i2')
+    # Compare the signed PCM endpoints directly. In particular, -32767 is
+    # unsaturated even though its magnitude equals the positive full scale.
+    full_scale_count = int(np.count_nonzero((pcm == 32767) | (pcm == -32768)))
+    if full_scale_count:
+        raise AdaptationError(
+            f'Received PCM16 reaches +32767 or -32768 in {full_scale_count} samples; '
+            'full-scale recording refused: ' + str(path))
+    audio = pcm.astype(np.float32) / 32768
+    if not np.isfinite(audio).all():
+        raise AdaptationError('Non-finite received PCM16 recording: ' + str(path))
     frame = rate // 50
     blocks = len(audio) // frame
     rms = np.sqrt(np.mean(audio[:blocks * frame].reshape(blocks, frame) ** 2, axis=1))
@@ -549,7 +557,9 @@ def main(argv=None):
     started = time.monotonic()
     owns_output = False
     report = dict(schema_version=1, experiment='paired-source-phone-head-v1',
-                  status='checking', naturalness_verified=False, disclaimer=DISCLAIMER)
+                  status='checking', naturalness_verified=False,
+                  input_clipping_policy='reject received signed PCM16 endpoints +32767/-32768; allow unsaturated high peaks',
+                  disclaimer=DISCLAIMER)
     try:
         plan = verify_inputs(args.source_manifest, args.target_manifest, args.upstream)
         report['inputs'] = plan
