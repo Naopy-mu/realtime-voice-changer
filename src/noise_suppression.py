@@ -1,10 +1,7 @@
-"""Local neural post-filter with a bounded, fixed-delay streaming adapter.
-
-The converter remains responsible for voice conversion. This filter never
-receives the unconverted microphone and never chooses a raw-microphone fallback.
-"""
+"""Optional microphone and converted-voice filters for the 48 kHz engine."""
 from __future__ import annotations
 
+from contextlib import ExitStack
 import ctypes
 from pathlib import Path
 import time
@@ -69,20 +66,20 @@ class StreamingNoiseSuppressor:
     """Fixed-frame neural filter adapted to 13/26/52 ms converter blocks.
 
     One 10 ms priming frame avoids periodic underflows when 624 and 480 do
-    not divide each other. DeepFilterNet's overlap adds another 10 ms. Dry audio
+    not divide each other. The model's overlap adds another 10 ms. Dry audio
     is delayed by the same 20 ms before mixing; no comb-filtered wet/dry mix.
     There is no speech-probability threshold, hard gate or unbounded FIFO.
     """
     delay_samples = FRAME*2
     delay_ms = delay_samples/RATE*1000
 
-    def __init__(self, mode="balanced", denoiser=None):
+    def __init__(self, mode="balanced", denoiser=None, *, conditioning_gain=4., model_dir=None):
         if mode not in ("balanced", "strong"):
             raise ValueError("サー音の抑制は標準または強を指定してください。")
         self.wet = .9 if mode == "balanced" else 1.
         if denoiser is None:
             from deepfilter import DeepFilter
-            denoiser = DeepFilter()
+            denoiser = DeepFilter(model_dir=model_dir, gain=conditioning_gain)
         self.denoiser = denoiser
         self.frame_size = int(getattr(self.denoiser, 'frame_size', FRAME))
         self.delay_samples = self.frame_size+int(getattr(self.denoiser, 'delay_samples', FRAME))
@@ -136,20 +133,67 @@ class StreamingNoiseSuppressor:
             self._clear_buffers()
 
 
+class TrebleSoftener:
+    """A gentle high shelf, with two samples of state and no block buffering."""
+
+    def __init__(self):
+        from scipy.signal import lfilter
+        self.filter = lfilter
+        # High-shelf biquad, midpoint 5 kHz, gain -2.5 dB, shelf slope 1.
+        # https://www.w3.org/TR/audio-eq-cookbook/#highshelf
+        amplitude = 10 ** (-2.5 / 40)
+        angle = 2 * np.pi * 5000 / RATE
+        cosine = np.cos(angle)
+        shelf_width = np.sqrt(2 * amplitude) * np.sin(angle)
+        plus, minus = amplitude + 1, amplitude - 1
+        self.b = amplitude * np.array([plus + minus*cosine + shelf_width,
+                                       -2*(minus + plus*cosine),
+                                       plus + minus*cosine - shelf_width])
+        self.a = np.array([plus - minus*cosine + shelf_width,
+                           2*(minus - plus*cosine),
+                           plus - minus*cosine - shelf_width])
+        self.reset()
+
+    def process(self, audio):
+        result, self.state = self.filter(self.b, self.a, audio, zi=self.state)
+        return result.astype(np.float32)
+
+    def reset(self):
+        self.state = np.zeros(2)
+
+
 class EnhancedEngine:
-    """Add post-conversion suppression, keeping timings separate from the VST."""
-    def __init__(self, engine, mode="balanced", suppressor=None):
+    """Own optional filters and always run the converter before returning audio."""
+
+    def __init__(self, engine, mode="balanced", suppressor=None, *,
+                 keyboard_suppression=False, vocal_fry_suppression=False, soften_treble=False,
+                 filter_models=None):
         self.engine = engine
-        try:
+        with ExitStack() as owned:
+            owned.callback(engine.close)
             if engine.sample_rate != RATE:
                 raise ValueError("ノイズ抑制は48kHzのBeatrice変換に対応しています。")
-            self.suppressor = suppressor if suppressor is not None else StreamingNoiseSuppressor(mode)
-        except BaseException:
-            engine.close()
-            raise
-        self.enhancement_delay_ms = self.suppressor.delay_ms
-        self.last_denoise_ms = 0.
+            self.input_filter = None
+            model_options = {'model_dir': filter_models} if filter_models is not None else {}
+            if keyboard_suppression:
+                self.input_filter = StreamingNoiseSuppressor("balanced", conditioning_gain=1.,
+                                                             **model_options)
+                owned.callback(self.input_filter.close)
+            self.vocal_fry_filter = None
+            if vocal_fry_suppression:
+                from vocal_fry import VocalFrySuppressor
+                self.vocal_fry_filter = VocalFrySuppressor()
+            self.suppressor = suppressor
+            if self.suppressor is None and mode != "off":
+                self.suppressor = StreamingNoiseSuppressor(mode, **model_options)
+            if self.suppressor is not None:
+                owned.callback(self.suppressor.close)
+            self.treble_filter = TrebleSoftener() if soften_treble else None
+            self.resources = owned.pop_all()
+        self.enhancement_delay_ms = self.suppressor.delay_ms if self.suppressor is not None else 0.
+        self.keyboard_filter_delay_ms = self.input_filter.delay_ms if self.input_filter is not None else 0.
         self.closed = False
+        self._clear_timings()
 
     def __getattr__(self, name):
         return getattr(self.engine, name)
@@ -157,21 +201,36 @@ class EnhancedEngine:
     def process(self, audio):
         if self.closed:
             raise RuntimeError("変換エンジンは終了しています。")
+        if self.input_filter is not None:
+            begin = time.perf_counter()
+            audio = self.input_filter.process(audio)
+            self.last_keyboard_filter_ms = (time.perf_counter() - begin) * 1000
+        if self.vocal_fry_filter is not None:
+            audio = self.vocal_fry_filter.process(audio)
         converted = self.engine.process(audio)
-        begin = time.perf_counter()
-        result = self.suppressor.process(converted)
-        self.last_denoise_ms = (time.perf_counter()-begin)*1000
-        return result
+        if self.suppressor is not None:
+            begin = time.perf_counter()
+            converted = self.suppressor.process(converted)
+            self.last_denoise_ms = (time.perf_counter() - begin) * 1000
+        if self.treble_filter is not None:
+            begin = time.perf_counter()
+            converted = self.treble_filter.process(converted)
+            self.last_treble_softener_ms = (time.perf_counter() - begin) * 1000
+        return converted
+
+    def _clear_timings(self):
+        self.last_keyboard_filter_ms = None
+        self.last_denoise_ms = None
+        self.last_treble_softener_ms = None
 
     def reset(self):
         self.engine.reset()
-        self.suppressor.reset()
-        self.last_denoise_ms = 0.
+        for stage in (self.input_filter, self.vocal_fry_filter, self.suppressor, self.treble_filter):
+            if stage is not None:
+                stage.reset()
+        self._clear_timings()
 
     def close(self):
         if not self.closed:
             self.closed = True
-            try:
-                self.suppressor.close()
-            finally:
-                self.engine.close()
+            self.resources.close()

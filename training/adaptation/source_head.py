@@ -546,7 +546,10 @@ def main(argv=None):
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--cache-dir', type=Path,
                         help='Optional reusable baseline feature cache; every entry is hash-checked')
-    parser.add_argument('--check-only', action='store_true')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--check-only', action='store_true')
+    mode.add_argument('--prepare-features-only', action='store_true',
+                      help='validate and align audio features without fitting a correction')
     parser.add_argument('--device', choices=['cuda', 'cpu'], default='cuda')
     parser.add_argument('--allocation-confirmed', action='store_true')
     parser.add_argument('--base-bundle', type=Path,
@@ -622,6 +625,9 @@ def main(argv=None):
             for name in ('fit_ids', 'validation_ids', 'heldout_ids')}
         if len(fit_pairs) < 12 or len(validation_pairs) < 3 or len(heldout_pairs) < 4:
             raise AdaptationError('Too few reliably aligned clips for the training/validation/final test split')
+        if args.prepare_features_only:
+            report['status'] = 'features_prepared_for_gpu_fit'
+            return 0
         selected, selection = choose_correction(fit_pairs, validation_pairs)
         report['selection'] = selection
         report['pitch_statistics'] = pitch_statistics([entry for entry in plan['entries'] if entry['id'] in features])

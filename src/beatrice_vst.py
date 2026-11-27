@@ -100,7 +100,7 @@ class BeatriceVSTEngine:
 
     def __init__(self, plugin_path, model_toml, voice_id=1, pitch_shift=7.0,
                  formant_shift=0.0, chunk_size=1248, vq_neighbors=0,
-                 tail_protection=True):
+                 tail_protection=True, intonation_intensity=1.0):
         if threading.current_thread() is not threading.main_thread():
             raise RuntimeError("VSTホストは専用プロセスのメインスレッドで起動してください。")
         if isinstance(chunk_size, bool) or not isinstance(chunk_size, int) or not 64 <= chunk_size <= 8192:
@@ -116,6 +116,14 @@ class BeatriceVSTEngine:
             raise ValueError("声の高さは-24〜24半音で指定してください。")
         if not math.isfinite(formant_shift) or not -2 <= formant_shift <= 2:
             raise ValueError("声質の調整は-2〜2で指定してください。")
+        try:
+            if isinstance(intonation_intensity, bool):
+                raise ValueError
+            intonation_intensity = float(intonation_intensity)
+        except (TypeError, ValueError, OverflowError):
+            raise ValueError("抑揚の強さは0.5〜1.25で指定してください。") from None
+        if not 0.5 <= intonation_intensity <= 1.25:
+            raise ValueError("抑揚の強さは0.5〜1.25で指定してください。")
         self.plugin_path = plugin_binary(plugin_path)
         self.model_toml = Path(model_toml).resolve()
         if not self.model_toml.is_file() or self.model_toml.stat().st_size > 1024*1024:
@@ -152,6 +160,14 @@ class BeatriceVSTEngine:
         plugin.pitch_shift_st = pitch_shift
         plugin.vq_neighbor_count = vq_neighbors
         plugin.pitch_correction = 0.
+        if intonation_intensity != 1.0:
+            try:
+                if "intonation_intensity" not in plugin.parameters:
+                    raise RuntimeError("このBeatrice VST3は抑揚の強さの調整に対応していません。")
+                plugin.intonation_intensity = intonation_intensity
+            except Exception:
+                self.close()
+                raise
         plugin.parameters["latency_reporting"].raw_value = 0.
         # Beatrice setState can report success when a malformed model failed to
         # load. Verify neural output using a synthetic vowel-like test signal.

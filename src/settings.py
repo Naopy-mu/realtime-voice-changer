@@ -35,6 +35,26 @@ def device_identity(device: dict) -> dict:
     return {"name": str(device.get("name", "")), "hostapi": str(device.get("hostapi_name", device.get("hostapi", "")))}
 
 
+def wasapi_output_aliases(devices: list[dict]) -> dict[int, int]:
+    """Match a DirectSound output to the unique WASAPI output with the same name."""
+    directsound = {}
+    wasapi = {}
+    for device in devices:
+        if device.get("max_output_channels", 0) <= 0:
+            continue
+        identity = device_identity(device)
+        device_id = device.get("id", device.get("index"))
+        name = identity["name"].strip().casefold()
+        if not name or device_id is None:
+            continue
+        if identity["hostapi"].casefold() == "windows directsound":
+            directsound.setdefault(name, []).append(device_id)
+        elif identity["hostapi"].casefold() == "windows wasapi":
+            wasapi.setdefault(name, []).append(device_id)
+    return {ids[0]: wasapi[name][0] for name, ids in directsound.items()
+            if len(ids) == 1 and len(wasapi.get(name, ())) == 1}
+
+
 def find_device(devices: list[dict], saved: dict | None) -> int | None:
     if not isinstance(saved, dict):
         return None

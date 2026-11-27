@@ -208,6 +208,8 @@ class FakeStream:
         self.stopped = True
         self.closed = False
         self.device = kwargs["device"]
+        self.requested_latency = kwargs.get("latency")
+        self.extra_settings = kwargs.get("extra_settings")
         self.created.append(self)
 
     def start(self):
@@ -361,15 +363,68 @@ class ControllerTests(unittest.TestCase):
         self.assertEqual(self.controller.stats["call_signal_samples"], 8)
         self.assertEqual(self.controller.stats["monitor_signal_samples"], 4)
         self.controller.set_gains(0., 0.)
-        self.controller.router.publish(packet, self.controller.router.epoch)
-        np.testing.assert_array_equal(call.output(4), np.zeros((4, 2)))
-        self.assertEqual(self.controller.stats["call_signal_samples"], 12)
-        self.assertEqual(self.controller.stats["call_sent_nonzero_samples"], 8)
+        ramp_samples = audio.RATE // 200
+        tail = np.full(ramp_samples + 4, .25, np.float32)
+        self.controller.router.publish(tail, self.controller.router.epoch)
+        fade = call.output(len(tail))[:, 0]
+        np.testing.assert_allclose(fade[:ramp_samples], np.linspace(.125, 0., ramp_samples + 1)[1:], atol=1e-7)
+        np.testing.assert_array_equal(fade[ramp_samples:], np.zeros(4))
+        self.assertEqual(self.controller.stats["call_signal_samples"], 8 + len(tail))
+        self.assertEqual(self.controller.stats["call_sent_nonzero_samples"], 8 + ramp_samples - 1)
         self.controller.stop()
         np.testing.assert_array_equal(call.output(4), np.zeros((4, 2)))
         self.assertTrue(FakeEngine.latest.closed.is_set())
         self.assertEqual(FakeEngine.latest.close_count, 1)
         self.assertTrue(all(stream.closed for stream in FakeStream.created))
+
+    def test_live_gain_changes_ramp_across_callbacks_and_retarget_from_current_gain(self):
+        with patch("engine.LLVCEngine", FakeEngine):
+            self.controller.start(self.settings)
+        call, monitor, _ = FakeStream.created
+        ramp_samples = audio.RATE // 200
+        packet = np.full(ramp_samples * 2, .4, np.float32)
+        self.controller.router.publish(packet, self.controller.router.epoch)
+        self.controller.set_gains(1., 1.5)
+        partial = ramp_samples // 4
+        head = call.output(partial)[:, 0]
+        np.testing.assert_allclose(head, .4 * np.linspace(.5, 1., ramp_samples + 1)[1:partial+1], atol=1e-7)
+        np.testing.assert_allclose(monitor.output(partial)[:, 0], .6, atol=1e-7)
+        self.controller.set_gains(0., 1.5)
+        fade = np.concatenate((call.output(partial)[:, 0], call.output(ramp_samples)[:, 0]))
+        np.testing.assert_allclose(fade[:ramp_samples], np.linspace(head[-1], 0., ramp_samples + 1)[1:], atol=1e-7)
+        np.testing.assert_array_equal(fade[ramp_samples:], np.zeros(partial))
+        self.assertEqual(len(FakeStream.created), 3)
+
+    def test_directsound_outputs_use_unambiguous_wasapi_aliases(self):
+        for device, name in ((1, "Call"), (2, "Monitor")):
+            self.devices[device].update(name=name, hostapi_name="Windows DirectSound", default_low_output_latency=.120)
+            self.devices.append(dict(id=device+2, name=name, hostapi_name="Windows WASAPI",
+                                     max_input_channels=0, max_output_channels=2))
+        with (patch("engine.LLVCEngine", FakeEngine),
+              patch.object(audio.sd, "WasapiSettings", return_value="shared format conversion") as wasapi):
+            self.controller.start(self.settings)
+        call, monitor, capture = FakeStream.created
+        self.assertEqual(wasapi.call_count, 2)
+        self.assertEqual([call.device, monitor.device, capture.device], [3, 4, 0])
+        for stream in (call, monitor):
+            self.assertEqual(stream.requested_latency, .010)
+            self.assertEqual(stream.extra_settings, "shared format conversion")
+
+    def test_unmatched_directsound_uses_advertised_minimum_output_latency(self):
+        self.devices[2].update(name="Monitor", hostapi_name="Windows DirectSound", default_low_output_latency=.120)
+        with patch("engine.LLVCEngine", FakeEngine):
+            self.controller.start(self.settings)
+        call, monitor, capture = FakeStream.created
+        self.assertEqual([call.requested_latency, monitor.requested_latency, capture.requested_latency], [.010, .120, .010])
+
+    def test_alias_resolution_does_not_open_two_streams_to_same_output(self):
+        self.devices[1].update(name="Shared endpoint", hostapi_name="Windows DirectSound")
+        self.devices[2].update(name="Shared endpoint", hostapi_name="Windows WASAPI")
+        with patch("engine.LLVCEngine", FakeEngine):
+            with self.assertRaisesRegex(ValueError, "別の機器"):
+                self.controller.start(self.settings)
+        self.assertEqual(FakeStream.created, [])
+        self.assertTrue(FakeEngine.latest.closed.is_set())
 
     def test_engine_failure_discards_queued_audio_and_never_passes_through_mic(self):
         with patch("engine.LLVCEngine", FailingEngine):
@@ -576,19 +631,21 @@ class ControllerTests(unittest.TestCase):
         self.assertEqual(len(self.controller.inputs), 0)
         deliver(480)
         self.assertEqual(len(self.controller.inputs), 1)
-        first, queued, origin = self.controller.inputs[0]
+        first, queued, origin, sequence = self.controller.inputs[0]
         np.testing.assert_array_equal(first, np.arange(1248, dtype=np.float32))
         self.assertAlmostEqual(queued, 10.+1440/audio.RATE)
         self.assertAlmostEqual(origin, 10.)
+        self.assertEqual(sequence, 0)
         # 192 residual samples from the third callback form the start of the
         # second AI block. Its origin must advance by 1248 samples, rather than
         # being replaced by the fourth callback's ADC timestamp.
         deliver(1056)
         self.assertEqual(len(self.controller.inputs), 2)
-        second, queued, origin = self.controller.inputs[1]
+        second, queued, origin, sequence = self.controller.inputs[1]
         np.testing.assert_array_equal(second, np.arange(1248, 2496, dtype=np.float32))
         self.assertAlmostEqual(queued, 10.+2496/audio.RATE)
         self.assertAlmostEqual(origin, 10.+1248/audio.RATE)
+        self.assertEqual(sequence, 1)
         self.assertEqual(self.controller.stats["dropped_input"], 0)
 
     def test_large_native_capture_is_bounded_and_only_latest_complete_frames_are_kept(self):
@@ -646,9 +703,10 @@ class ControllerTests(unittest.TestCase):
                 self.assertGreaterEqual(self.controller.stats["dropped_input"], 1)
                 deliver(np.full(17, .5), origin+(frames-17)/audio.RATE)
                 self.assertEqual(len(self.controller.inputs), 1)
-                packet, _, actual_origin = self.controller.inputs[0]
+                packet, _, actual_origin, sequence = self.controller.inputs[0]
                 np.testing.assert_array_equal(packet, np.full(frames, .5, np.float32))
                 self.assertAlmostEqual(actual_origin, origin)
+                self.assertEqual(sequence, 2)
 
     def test_overflow_rejects_in_flight_previous_capture_epoch(self):
         entered, released, finished = threading.Event(), threading.Event(), threading.Event()

@@ -101,14 +101,16 @@ def _erb_widths():
 
 
 class DeepFilter:
-    """480-sample filter; 480-sample intrinsic delay, fixed 4x conditioning."""
+    """480-sample filter with 480 samples of intrinsic delay."""
     sample_rate = 48000
     frame_size = 480
     delay_samples = 480
-    gain = 4.
     name = "DeepFilterNet3_ll / CPU"
 
-    def __init__(self, model_dir=None):
+    def __init__(self, model_dir=None, *, gain=4.):
+        if not np.isfinite(gain) or gain <= 0.:
+            raise ValueError("ノイズ抑制の入力ゲインは正の有限値で指定してください。")
+        self.gain = float(gain)
         folder = Path(model_dir) if model_dir is not None else app_dir()/"models/enhancement/DeepFilterNet3_ll"
         self.closed = False
         self._sessions = []

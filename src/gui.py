@@ -18,7 +18,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 import webbrowser
 
-from settings import app_dir, device_identity, find_device, load_settings, save_settings
+from settings import app_dir, device_identity, find_device, load_settings, save_settings, wasapi_output_aliases
 
 
 LOGGER = logging.getLogger(__name__)
@@ -27,6 +27,7 @@ VOICE_OPTIONS = ((1, "ID 1  つくよみちゃん（コーパス）"),
                  (0, "ID 0  つくよみちゃん（UTAU）"),
                  (2, "ID 2  刻鳴時雨"), (3, "ID 3  OLUNE"))
 VQ_OPTIONS = ((0, "切"), (2, "弱"), (4, "標準"), (8, "強"))
+INTONATION_OPTIONS = tuple(f"{percent}%" for percent in range(50, 121, 10))
 CLARITY_OPTIONS = (("off", "切"), ("balanced", "標準"), ("strong", "強"))
 BEATRICE_TERMS = "https://prj-beatrice.com/2.0.0-rc.0-official-model-1-terms"
 BEATRICE_FILES = ("phone_extractor.bin", "pitch_estimator.bin", "waveform_generator.bin",
@@ -177,8 +178,10 @@ class VoiceChangerWindow:
         self.beatrice_voice = tk.IntVar(value=voice if isinstance(voice, int) and not isinstance(voice, bool) and voice >= 0 else 1)
         self.voice_options = VOICE_OPTIONS
         self.voice_label = tk.StringVar()
-        self.pitch_shift = tk.DoubleVar(value=self._number("pitch_shift", 7, -12, 12))
+        self.pitch_shift = tk.DoubleVar(value=self._number("pitch_shift", 7, -24, 24))
         self.formant_shift = tk.DoubleVar(value=self._number("formant_shift", 0, -2, 2))
+        intonation = round(self._number("intonation_intensity", 1.0, .5, 1.2), 1)
+        self.intonation_label = tk.StringVar(value=f"{intonation:.0%}")
         vq_neighbors = self.saved.get("vq_neighbors", 0)
         self.vq_neighbors = tk.IntVar(value=vq_neighbors if vq_neighbors in (0, 2, 4, 8) else 0)
         self.vq_label = tk.StringVar(value=dict(VQ_OPTIONS)[self.vq_neighbors.get()])
@@ -186,6 +189,9 @@ class VoiceChangerWindow:
         clarity_mode = self.saved.get("clarity_mode", "off")
         self.clarity_mode = tk.StringVar(value=clarity_mode if isinstance(clarity_mode, str) and clarity_mode in dict(CLARITY_OPTIONS) else "off")
         self.clarity_label = tk.StringVar(value=dict(CLARITY_OPTIONS)[self.clarity_mode.get()])
+        self.keyboard_suppression = tk.BooleanVar(value=self.saved.get("keyboard_suppression") is True)
+        self.vocal_fry_suppression = tk.BooleanVar(value=self.saved.get("vocal_fry_suppression") is True)
+        self.soften_treble = tk.BooleanVar(value=self.saved.get("soften_treble") is True)
         saved_model = Path(str(self.saved.get("model_dir", "models")))
         if not saved_model.is_absolute():
             saved_model = app_dir() / saved_model
@@ -246,13 +252,13 @@ class VoiceChangerWindow:
     def _number(self, key, default, minimum, maximum):
         try:
             value = float(self.saved.get(key, default))
-            return min(maximum, max(minimum, value))
-        except (TypeError, ValueError):
+            return min(maximum, max(minimum, value)) if math.isfinite(value) else default
+        except (TypeError, ValueError, OverflowError):
             return default
 
     def _build(self):
         root = self.root
-        root.title("こえスイッチ 0.3.4 — リアルタイムAI女声変換")
+        root.title("こえスイッチ 0.3.9 — リアルタイムAI女声変換")
         # Keep the controls usable on a 1080p screen with Windows display scaling.
         root.geometry("1000x880")
         root.minsize(900, 720)
@@ -296,12 +302,18 @@ class VoiceChangerWindow:
         devices = ttk.LabelFrame(outer, text="音声の経路", padding=12)
         devices.pack(fill="x", pady=(0, 10))
         devices.columnconfigure(1, weight=1)
+
+        def scroll_device_row(event):
+            canvas.yview_scroll(-int(event.delta / 120), "units")
+            return "break"
+
         self.combos = {}
         for row, (key, label) in enumerate((("input", "① 入力マイク"), ("output", "② 通話用の出力先"), ("monitor", "③ 自分用ヘッドホン"))):
             ttk.Label(devices, text=label, width=21).grid(row=row, column=0, sticky="w", padx=(0, 8), pady=3)
             combo = ttk.Combobox(devices, state="readonly")
             combo.grid(row=row, column=1, sticky="ew", pady=3)
             combo.bind("<<ComboboxSelected>>", lambda event: self._schedule_save())
+            combo.bind("<MouseWheel>", scroll_device_row)
             self.combos[key] = combo
         self.refresh_button = ttk.Button(devices, text="機器を再検出", command=self.refresh_devices)
         self.refresh_button.grid(row=0, column=2, rowspan=2, padx=(10, 0))
@@ -368,7 +380,7 @@ class VoiceChangerWindow:
         self.voice_combo.grid(row=2, column=1, columnspan=2, sticky="ew", pady=3)
         self.voice_combo.bind("<<ComboboxSelected>>", self._voice_changed)
         self.voice_sliders = []
-        for row, (label, variable, low, high) in enumerate((("声の高さ（半音）", self.pitch_shift, -12, 12),
+        for row, (label, variable, low, high) in enumerate((("声の高さ（半音）", self.pitch_shift, -24, 24),
                                                           ("声の響き（半音）", self.formant_shift, -2, 2)), start=3):
             ttk.Label(self.beatrice_frame, text=label, width=21).grid(row=row, column=0, sticky="w")
             slider = ttk.Scale(self.beatrice_frame, from_=low, to=high, variable=variable,
@@ -379,32 +391,51 @@ class VoiceChangerWindow:
             value_label.grid(row=row, column=2)
             variable.trace_add("write", lambda *args, var=variable, widget=value_label: widget.configure(text=f"{var.get():+.1f}"))
             value_label.configure(text=f"{variable.get():+.1f}")
-        ttk.Label(self.beatrice_frame, text="AI声質補正", width=21).grid(row=5, column=0, sticky="w", pady=3)
+        ttk.Label(self.beatrice_frame, text="抑揚の幅", width=21).grid(row=5, column=0, sticky="w", pady=3)
+        self.intonation_combo = ttk.Combobox(self.beatrice_frame, textvariable=self.intonation_label,
+                                            values=INTONATION_OPTIONS, state="readonly", width=8)
+        self.intonation_combo.grid(row=5, column=1, sticky="w", pady=3)
+        self.intonation_combo.bind("<<ComboboxSelected>>", lambda event: self._schedule_save())
+        ttk.Label(self.beatrice_frame, text="AI声質補正", width=21).grid(row=6, column=0, sticky="w", pady=3)
         self.vq_combo = ttk.Combobox(self.beatrice_frame, textvariable=self.vq_label,
                                     values=[label for _, label in VQ_OPTIONS], state="readonly", width=8)
-        self.vq_combo.grid(row=5, column=1, sticky="w", pady=3)
+        self.vq_combo.grid(row=6, column=1, sticky="w", pady=3)
         self.vq_combo.bind("<<ComboboxSelected>>", self._vq_changed)
         self.tail_check = ttk.Checkbutton(self.beatrice_frame, text="語尾を保つ", variable=self.tail_protection,
                                           command=self._schedule_save)
-        self.tail_check.grid(row=5, column=2, sticky="w", pady=3)
+        self.tail_check.grid(row=6, column=2, sticky="w", pady=3)
         ttk.Label(self.beatrice_frame, text="声質補正の効果は声・話者によって異なります。停止中に切り替えて聴き比べてください。",
-                  foreground="#586780", wraplength=850).grid(row=6, column=0, columnspan=3, sticky="w", pady=(2, 0))
-        ttk.Label(self.beatrice_frame, text="サー音の抑制（試験）", width=21).grid(row=7, column=0, sticky="w", pady=(7, 3))
+                  foreground="#586780", wraplength=850).grid(row=7, column=0, columnspan=3, sticky="w", pady=(2, 0))
+        ttk.Label(self.beatrice_frame, text="サー音の抑制（試験）", width=21).grid(row=8, column=0, sticky="w", pady=(7, 3))
         self.clarity_combo = ttk.Combobox(self.beatrice_frame, textvariable=self.clarity_label,
                                          values=[label for _, label in CLARITY_OPTIONS], state="readonly", width=8)
-        self.clarity_combo.grid(row=7, column=1, sticky="w", pady=(7, 3))
+        self.clarity_combo.grid(row=8, column=1, sticky="w", pady=(7, 3))
         self.clarity_combo.bind("<<ComboboxSelected>>", self._clarity_changed)
         ttk.Label(self.beatrice_frame,
                   text="本人試聴で機械感が増す場合があり、初期値は切です。標準・強は停止中に選んで比較できます。",
-                  foreground="#586780", wraplength=850).grid(row=8, column=0, columnspan=3, sticky="w", pady=(2, 0))
+                  foreground="#586780", wraplength=850).grid(row=9, column=0, columnspan=3, sticky="w", pady=(2, 0))
+        filters = ttk.Frame(self.beatrice_frame)
+        filters.grid(row=10, column=0, columnspan=3, sticky="w", pady=(7, 0))
+        self.keyboard_check = ttk.Checkbutton(filters, text="キー音を抑える（マイク入力）",
+                                              variable=self.keyboard_suppression, command=self._schedule_save)
+        self.keyboard_check.pack(side="left")
+        self.vocal_fry_check = ttk.Checkbutton(filters, text="エッジ音を抑える（マイク入力）",
+                                               variable=self.vocal_fry_suppression, command=self._schedule_save)
+        self.vocal_fry_check.pack(side="left", padx=(16, 0))
+        self.treble_check = ttk.Checkbutton(filters, text="高音の刺さりをやわらげる",
+                                            variable=self.soften_treble, command=self._schedule_save)
+        self.treble_check.pack(side="left", padx=(16, 0))
+        ttk.Label(self.beatrice_frame,
+                  text="キー音抑制は20 msのバッファーを追加します。話し声に重なったキー音は残る場合があります。",
+                  foreground="#586780", wraplength=850).grid(row=11, column=0, columnspan=3, sticky="w", pady=(2, 0))
         preparation = ttk.Frame(self.beatrice_frame)
-        preparation.grid(row=9, column=0, columnspan=3, sticky="w", pady=(7, 2))
+        preparation.grid(row=12, column=0, columnspan=3, sticky="w", pady=(7, 2))
         self.setup_button = ttk.Button(preparation, text="規約を確認してモデル取得", command=self.prepare_beatrice)
         self.setup_button.pack(side="left")
         ttk.Button(preparation, text="公式利用規約", command=lambda: webbrowser.open(BEATRICE_TERMS)).pack(side="left", padx=(8, 0))
         ttk.Label(self.beatrice_frame,
                   text="公式VST・モデルをこのPCに取得します。モデルの再配布は禁止されています。\nつくよみちゃん音声は、人への批判・攻撃、政治・宗教等への賛否の呼びかけ、刺激の強い表現の無区分公開、再利用素材としての公開に使えません。",
-                  foreground="#586780", wraplength=850).grid(row=10, column=0, columnspan=3, sticky="w", pady=(2, 0))
+                  foreground="#586780", wraplength=850).grid(row=13, column=0, columnspan=3, sticky="w", pady=(2, 0))
         tuning_row = ttk.Frame(tuning)
         tuning_row.grid(row=2, column=0, columnspan=3, sticky="w", pady=(10, 0))
         self.tuning_widgets = []
@@ -455,17 +486,28 @@ class VoiceChangerWindow:
             LOGGER.exception("Audio device enumeration failed")
             self.error.set(f"音声機器を検出できません: {exc}")
             return
+        aliases = wasapi_output_aliases(self.devices)
+        by_id = {int(d.get("id", d.get("index", -1))): d for d in self.devices}
         missing = []
         for key, combo in self.combos.items():
             channel_key = "max_input_channels" if key == "input" else "max_output_channels"
             choices = [d for d in self.devices if d.get(channel_key, 0) > 0]
+            selected = previous[key]
+            if key != "input" and aliases:
+                original = find_device(choices, selected)
+                if original is not None:
+                    source = choices[original]
+                    alias = aliases.get(int(source.get("id", source.get("index", -1))))
+                    if alias is not None:
+                        selected = device_identity(by_id[alias])
+                choices = [d for d in choices if int(d.get("id", d.get("index", -1))) not in aliases]
             choices.sort(key=lambda d: ("wasapi" not in str(d.get("hostapi_name", d.get("hostapi", ""))).lower(), int(d.get("id", d.get("index", 0)))))
             self.device_lists[key] = choices
             combo["values"] = [f"{d.get('name', '?')}  [{d.get('hostapi_name', d.get('hostapi', '?'))}]" for d in choices]
-            index = find_device(choices, previous.get(key))
+            index = find_device(choices, selected)
             if index is not None:
                 combo.current(index)
-            elif previous.get(key):
+            elif selected:
                 combo.set("")
                 missing.append({"input": "入力マイク", "output": "通話用出力", "monitor": "ヘッドホン"}[key])
             elif key == "output":
@@ -612,9 +654,13 @@ class VoiceChangerWindow:
             "beatrice_voice": self.beatrice_voice.get(),
             "pitch_shift": round(self.pitch_shift.get(), 2),
             "formant_shift": round(self.formant_shift.get(), 2),
+            "intonation_intensity": int(self.intonation_label.get().removesuffix("%")) / 100,
             "vq_neighbors": self.vq_neighbors.get(),
             "tail_protection": self.tail_protection.get(),
             "clarity_mode": self.clarity_mode.get(),
+            "keyboard_suppression": self.keyboard_suppression.get(),
+            "vocal_fry_suppression": self.vocal_fry_suppression.get(),
+            "soften_treble": self.soften_treble.get(),
             "block_factor": int(self.block_factor.get()),
             "device_latency_ms": float(self.device_latency.get()),
             "input_queue_blocks": int(self.queue_blocks.get()),
@@ -718,10 +764,12 @@ class VoiceChangerWindow:
         self.start_button.configure(state="disabled" if busy else "normal")
         self.monitor_button.configure(state="disabled" if busy else "normal")
         editable = not (busy or self.running)
-        for combo in [*self.combos.values(), *self.tuning_widgets, self.engine_combo, self.voice_combo, self.vq_combo, self.clarity_combo]:
+        for combo in (*self.combos.values(), *self.tuning_widgets, self.engine_combo, self.voice_combo,
+                      self.intonation_combo, self.vq_combo, self.clarity_combo):
             combo.configure(state="readonly" if editable else "disabled")
         for widget in (self.refresh_button, self.model_entry, self.model_button, self.setup_button,
-                       self.tail_check, *self.beatrice_file_widgets, *self.voice_sliders):
+                       self.tail_check, self.keyboard_check, self.vocal_fry_check, self.treble_check,
+                       *self.beatrice_file_widgets, *self.voice_sliders):
             widget.configure(state="normal" if editable else "disabled")
 
     def toggle_start(self):
@@ -1016,13 +1064,19 @@ class VoiceChangerWindow:
             details += f"    モデル固有遅延: 設計推定 {float(stats['model_delay_estimate_ms']):.1f} ms（実測ではありません）"
         self.engine_status.set(details)
         if stats.get("enhancement_delay_ms") == 0:
-            self.denoise_status.set("ノイズ抑制: 切")
+            filter_details = "ノイズ抑制: 切"
         elif not any(key in stats for key in ("denoise_ms", "denoise_p95_ms", "enhancement_delay_ms")):
-            self.denoise_status.set("ノイズ抑制: 計測値なし")
+            filter_details = "ノイズ抑制: 計測値なし"
         else:
             delay = stats.get("enhancement_delay_ms")
             delay_label = f"設計値 {float(delay):.1f} ms" if delay is not None else "—"
-            self.denoise_status.set(f"ノイズ抑制処理: {ms('denoise_ms')}（p95 {ms('denoise_p95_ms')}）    追加遅延: {delay_label}（入出力を含む全体遅延ではありません）")
+            filter_details = f"ノイズ抑制処理: {ms('denoise_ms')}（p95 {ms('denoise_p95_ms')}）    追加遅延: {delay_label}（入出力を含む全体遅延ではありません）"
+        keyboard_delay = stats.get("keyboard_filter_delay_ms")
+        if keyboard_delay:
+            filter_details += f"\nキー音抑制処理: {ms('keyboard_filter_ms')}    追加バッファー: 設計値 {float(keyboard_delay):.1f} ms"
+        if stats.get("treble_softener_ms") is not None:
+            filter_details += f"\n高音の調整処理: {ms('treble_softener_ms')}"
+        self.denoise_status.set(filter_details)
         self.buffers.set(f"出力待ち 通話 {ms('call_queue_ms')} / 自分 {ms('monitor_queue_ms')}    機器API報告 入力 {ms('device_input_ms')} / 通話 {ms('device_call_ms')} / 自分 {ms('device_monitor_ms')}")
         self.loss.set(f"破棄: 入力 {stats.get('dropped_input', 0)} / 通話 {stats.get('dropped_call', 0)} / 自分 {stats.get('dropped_monitor', 0)} / 遅延 {stats.get('rejected_late_blocks', 0)}    無音補充: {stats.get('underruns', 0)}    変換済み: {stats.get('processed_blocks', 0)}")
         error = str(stats.get("error") or "")
@@ -1067,9 +1121,10 @@ AG03MK2を使う場合
 「Beatrice 日本語向け」は公式VST3と日本語モデルを使い、CPUで48kHzの音声を処理します。音声の自然さには個人差があり、実際の声で調整してください。
 「公式利用規約」の内容を確認し、「規約を確認してモデル取得」でこのPCへ公式ファイルを取得できます。取得後の音声変換はPC内で完結します。
 すでに配置済みなら、VST3の実体ファイルと日本語モデルのTOMLを選択できます。TOMLと同じフォルダーに5つの.binが必要です。
-変換先の声は「つくよみちゃん（コーパス）」から試してください。「声の高さ」は初期値+7半音です。高すぎる場合は下げます。声の種類・高さ・響きは停止中に変更してください。
+変換先の声は「つくよみちゃん（コーパス）」から試してください。「声の高さ」は初期値+7半音です。高すぎる場合は下げます。「抑揚の幅」は声の高低差を調整し、100%が標準です。声の種類・高さ・響き・抑揚は停止中に変更できます。
 「AI声質補正」はモデル内部で変換先の声質へ寄せる設定です。効果や好みは声・話者によって異なるため、「切」から聴き比べてください。
 「サー音の抑制（試験）」は変換後の音声をAIでノイズ抑制する手動比較用の機能です。本人試聴で機械感が増す場合があり、初期値は切です。「強」は子音や息づかいも弱くなる場合があります。停止して切り替え、同じ発話で比較してください。明示的に保存した「標準」「強」は次回も復元します。
+「キー音を抑える（マイク入力）」はマイクから拾ったキー音を変換前に抑えます。話し声に重なったキー音は残る場合があります。「高音の刺さりをやわらげる」は変換声の高音を穏やかにします。停止中にチェックを切り替えられます。
 「語尾を保つ」は、入力が完全な無音へ変わったときも、変換処理中の語尾を最後まで処理するための設定です。
 出力ピークは実際に出力した音量です。音割れのサンプル数が記録された場合だけ、オレンジ色で表示します。音量調整の参考にしてください。
 入力RMSと今回の入力ピークは、デジタル音声のフルスケールを基準にしたdBFS値です。耳に聞こえる物理的な音量を測った値ではありません。

@@ -362,8 +362,10 @@ class SourceRecorderTests(unittest.TestCase):
         window.playback_job = dict(generation=3, cancel=threading.Event(), ui_finished=False,
                                    thread=SimpleNamespace(is_alive=lambda: False), deadline=100, started=0)
         window.events.put(('preview_finished', dict(generation=3, error='invalid sample rate', cancelled=False)))
+        window.converted_preview = None
         for name in ('input_combo', 'output_combo', 'record_button', 'keep_button',
-                     'retry_button', 'play_button', 'skip_button', 'resume_button', 'extend_button'):
+                     'retry_button', 'play_button', 'skip_button', 'resume_button', 'extend_button',
+                     'conversion_check', 'conversion_button', 'play_converted_button'):
             setattr(window, name, Control())
         messages = []
         window.status = SimpleNamespace(set=messages.append)
@@ -396,8 +398,10 @@ class SourceRecorderTests(unittest.TestCase):
         window.events = queue.Queue(maxsize=16)
         window.playback_job = dict(generation=1, cancel=threading.Event(), ui_finished=False,
                                    thread=SimpleNamespace(is_alive=lambda: True), deadline=10., started=0.)
+        window.converted_preview = None
         for name in ('input_combo', 'output_combo', 'record_button', 'keep_button',
-                     'retry_button', 'play_button', 'skip_button', 'resume_button', 'extend_button'):
+                     'retry_button', 'play_button', 'skip_button', 'resume_button', 'extend_button',
+                     'conversion_check', 'conversion_button', 'play_converted_button'):
             setattr(window, name, Control())
         window.messages = []
         window.status = SimpleNamespace(set=window.messages.append)

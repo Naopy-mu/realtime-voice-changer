@@ -73,6 +73,7 @@ class RecorderSessionsUITests(unittest.TestCase):
                          dict(saved=70, total=105, inherited=70, new_total=35, new_saved=0))
         window = recorder.RecorderWindow.__new__(recorder.RecorderWindow)
         window.session = session
+        window.record_converted = SimpleNamespace(get=lambda: False)
         window.progress, window.prompt_text, window.status = Value(), Value(), Value()
         shown = []
         window.prompt_view = SimpleNamespace(set_spans=shown.append)
@@ -95,7 +96,7 @@ class RecorderSessionsUITests(unittest.TestCase):
         window.stop_preview = lambda: None
         window._controls = lambda: None
         folder = Path(tempfile.gettempdir()) / 'user-explicit-recordings/source-70'
-        session = SimpleNamespace(manifest=dict(utterances=[]))
+        session = SimpleNamespace(manifest=dict(utterances=[]), recording_mode='source')
         def inline_thread(*, target, **kwargs):
             return SimpleNamespace(start=target)
         with mock.patch.object(recorder.filedialog, 'askdirectory', return_value=str(folder)), mock.patch.object(recorder.RecordingSession, 'resume', return_value=session) as resume, mock.patch.object(recorder.threading, 'Thread', side_effect=inline_thread):

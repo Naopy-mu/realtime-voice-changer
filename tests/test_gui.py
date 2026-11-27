@@ -379,6 +379,43 @@ class HiddenGuiTests(TemporaryPreferences):
         self.assertFalse(self.window.busy)
         self.assertFalse(self.window.running)
 
+    def test_duplicate_directsound_outputs_restore_to_wasapi(self):
+        audio = FakeAudio()
+        mic, call, monitor = audio.enumerate_devices()
+        direct = "Windows DirectSound"
+        legacy_mic = dict(mic, id=23, hostapi_name=direct)
+        legacy_call = dict(call, id=24, hostapi_name=direct)
+        legacy_monitor = dict(monitor, id=25, hostapi_name=direct)
+        direct_only = dict(legacy_monitor, id=26, name="DirectSound-only output")
+        ambiguous = dict(legacy_monitor, id=27, name="Shared name")
+        devices = [mic, call, monitor, legacy_mic, legacy_call, legacy_monitor, direct_only, ambiguous,
+                   dict(monitor, id=28, name=ambiguous["name"]), dict(monitor, id=29, name=ambiguous["name"])]
+        settings.save_settings({"input_device": settings.device_identity(legacy_mic),
+                                "output_device": settings.device_identity(legacy_call),
+                                "monitor_device": settings.device_identity(legacy_monitor)})
+        with patch.object(audio, "enumerate_devices", return_value=devices):
+            self.window = gui.VoiceChangerWindow(self.root, audio)
+        config = self.window._collect_settings()
+        self.assertEqual((config["input_device"], config["output_device"], config["monitor_device"]), (23, 21, 22))
+        for key in ("output", "monitor"):
+            indices = {device["id"] for device in self.window.device_lists[key]}
+            self.assertEqual(indices, {21, 22, 26, 27, 28, 29})
+        self.window._persist()
+        restored, _ = settings.load_settings()
+        self.assertEqual(restored["output_device"], settings.device_identity(call))
+        self.assertEqual(restored["monitor_device"], settings.device_identity(monitor))
+
+    def test_scroll_over_closed_device_choices_keeps_selection(self):
+        window = self._create_window(FakeAudio())
+        self.root.update()
+        with patch.object(tk.Canvas, "yview_scroll") as scroll:
+            for combo in window.combos.values():
+                index = combo.current()
+                combo.event_generate("<MouseWheel>", delta=120, when="now")
+                self.assertEqual(combo.current(), index)
+        self.assertEqual(scroll.call_count, len(window.combos))
+        scroll.assert_called_with(-1, "units")
+
     def test_close_during_model_loading_cannot_leave_audio_running(self):
         gate = threading.Event()
         audio = FakeAudio(start_gate=gate)
@@ -414,47 +451,74 @@ class HiddenGuiTests(TemporaryPreferences):
         self.assertEqual(window.block_factor.get(), "1")
         self.assertEqual(window.beatrice_voice.get(), 1)
         self.assertEqual(window.pitch_shift.get(), 7)
+        self.assertEqual(window.intonation_label.get(), "100%")
         self.assertEqual(window.vq_neighbors.get(), 0)
         self.assertTrue(window.tail_protection.get())
         self.assertEqual(window.clarity_mode.get(), "off")
+        self.assertFalse(window.keyboard_suppression.get())
+        self.assertFalse(window.vocal_fry_suppression.get())
+        self.assertFalse(window.soften_treble.get())
         self.assertEqual(Path(window.beatrice_plugin.get()), plugin)
         self.assertEqual(Path(window.beatrice_model.get()), model)
         # Beatrice validation is independent of the legacy model files.
         (self.models / "G_500000.pth").unlink()
         window.voice_combo.current(2)
         window._voice_changed()
-        window.pitch_shift.set(5.5)
+        window.pitch_shift.set(17.35)
         window.formant_shift.set(.5)
+        window.intonation_combo.current(gui.INTONATION_OPTIONS.index("80%"))
         window.vq_combo.current(1)
         window._vq_changed()
         window.tail_check.invoke()
         window.clarity_combo.current(2)
         window._clarity_changed()
+        window.keyboard_check.invoke()
+        self.assertTrue(window.keyboard_suppression.get())
+        self.assertFalse(window.vocal_fry_suppression.get())
+        self.assertFalse(window.soften_treble.get())
+        window.vocal_fry_check.invoke()
+        window.treble_check.invoke()
         window.start_button.invoke()
         self._pump_until(lambda: window.running and not window.busy)
         self.assertEqual(audio.config["engine_type"], "beatrice")
         self.assertEqual(audio.config["output_buffer_ms"], 20)
         self.assertEqual(audio.config["beatrice_voice"], 2)
-        self.assertEqual(audio.config["pitch_shift"], 5.5)
+        self.assertEqual(audio.config["pitch_shift"], 17.35)
         self.assertEqual(audio.config["formant_shift"], .5)
+        self.assertEqual(audio.config["intonation_intensity"], .8)
         self.assertEqual(audio.config["vq_neighbors"], 2)
         self.assertFalse(audio.config["tail_protection"])
         self.assertEqual(audio.config["clarity_mode"], "strong")
+        self.assertIs(audio.config["keyboard_suppression"], True)
+        self.assertIs(audio.config["vocal_fry_suppression"], True)
+        self.assertIs(audio.config["soften_treble"], True)
         self.assertEqual(str(window.engine_combo["state"]), "disabled")
         self.assertEqual(str(window.voice_combo["state"]), "disabled")
         self.assertEqual(str(window.output_buffer_combo["state"]), "disabled")
         self.assertEqual(str(window.vq_combo["state"]), "disabled")
+        self.assertEqual(str(window.intonation_combo["state"]), "disabled")
+        self.assertTrue(all(slider.instate(("disabled",)) for slider in window.voice_sliders))
         self.assertIn("disabled", window.tail_check.state())
         self.assertEqual(str(window.clarity_combo["state"]), "disabled")
+        self.assertIn("disabled", window.keyboard_check.state())
+        self.assertIn("disabled", window.vocal_fry_check.state())
+        self.assertIn("disabled", window.treble_check.state())
         window.start_button.invoke()
         self._pump_until(lambda: not window.running and not window.busy)
+        self.assertNotIn("disabled", window.vocal_fry_check.state())
+        window.keyboard_check.invoke()
         window._persist()
         restored, _ = settings.load_settings()
         self.assertEqual(restored["beatrice_plugin"], manifest["plugin"])
         self.assertEqual(restored["beatrice_model"], manifest["model"])
         self.assertEqual(restored["vq_neighbors"], 2)
+        self.assertEqual(restored["pitch_shift"], 17.35)
+        self.assertEqual(restored["intonation_intensity"], .8)
         self.assertFalse(restored["tail_protection"])
         self.assertEqual(restored["clarity_mode"], "strong")
+        self.assertIs(restored["keyboard_suppression"], False)
+        self.assertIs(restored["vocal_fry_suppression"], True)
+        self.assertIs(restored["soften_treble"], True)
 
     def test_fresh_install_selects_japanese_engine_before_assets_exist(self):
         (self.folder / "settings.json").unlink()
@@ -533,6 +597,28 @@ class HiddenGuiTests(TemporaryPreferences):
         self.assertEqual(window.clarity_label.get(), "強")
         self.assertEqual(window._collect_settings()["clarity_mode"], "strong")
 
+    def test_optional_filters_restore_saved_booleans_only(self):
+        settings.save_settings({"engine_type": "beatrice", "keyboard_suppression": "false",
+                                "vocal_fry_suppression": True, "soften_treble": True})
+        window = self._create_window(FakeAudio())
+        self.assertIs(window._collect_settings()["keyboard_suppression"], False)
+        self.assertIs(window._collect_settings()["vocal_fry_suppression"], True)
+        self.assertIs(window._collect_settings()["soften_treble"], True)
+
+    def test_saved_intonation_and_pitch_remain_in_slider_range(self):
+        settings.save_settings({"engine_type": "beatrice", "intonation_intensity": .6, "pitch_shift": 24.})
+        window = self._create_window(FakeAudio())
+        self.assertEqual(window.intonation_label.get(), "60%")
+        self.assertEqual(window._collect_settings()["intonation_intensity"], .6)
+        self.assertEqual(tuple(window.intonation_combo["values"]), ("50%", "60%", "70%", "80%", "90%", "100%", "110%", "120%"))
+        self.assertEqual(window.pitch_shift.get(), 24.)
+
+    def test_non_finite_saved_voice_settings_restore_defaults(self):
+        settings.save_settings({"engine_type": "beatrice", "intonation_intensity": "NaN", "pitch_shift": "Infinity"})
+        window = self._create_window(FakeAudio())
+        self.assertEqual(window.intonation_label.get(), "100%")
+        self.assertEqual(window.pitch_shift.get(), 7.)
+
     def test_digital_levels_and_denoise_cost_do_not_claim_total_latency(self):
         window = self._create_window(FakeAudio())
         window._display_stats(dict(processed_blocks=10, input_rms=.01, input_session_peak=.5,
@@ -550,6 +636,11 @@ class HiddenGuiTests(TemporaryPreferences):
         self.assertEqual(window.denoise_status.get(), "ノイズ抑制: 計測値なし")
         window._display_stats(dict(processed_blocks=10, enhancement_delay_ms=0., denoise_ms=0., denoise_p95_ms=0.))
         self.assertEqual(window.denoise_status.get(), "ノイズ抑制: 切")
+        window._display_stats(dict(processed_blocks=10, enhancement_delay_ms=0., keyboard_filter_delay_ms=20.,
+                                   keyboard_filter_ms=.15, treble_softener_ms=.12))
+        self.assertIn("キー音抑制処理", window.denoise_status.get())
+        self.assertIn("追加バッファー: 設計値 20.0 ms", window.denoise_status.get())
+        self.assertIn("高音の調整処理: 0.1 ms", window.denoise_status.get())
 
     def test_voice_diagnostic_is_triggered_by_gui_countdown_and_exports_only_numbers(self):
         audio = FakeAudio()

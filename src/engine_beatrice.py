@@ -28,20 +28,22 @@ class BeatriceEngine:
         self.optimization='official VST3 / CPU / separate process'
         self.engine_name='Beatrice v2（日本語向け）'
         base=app_dir()
+        profile_dir=settings.get('beatrice_app_dir')
+        runtime_dir=Path(profile_dir).resolve() if profile_dir else base
         plugin=settings.get('beatrice_plugin')
         model=settings.get('beatrice_model')
         if not plugin or not model:
-            installed=resolve_installation(base)
+            installed=resolve_installation(runtime_dir)
             plugin=plugin or installed['plugin']
             model=model or installed['model']
-        plugin=(base/Path(plugin)).resolve()
-        model=(base/Path(model)).resolve()
+        plugin=(runtime_dir/Path(plugin)).resolve()
+        model=(runtime_dir/Path(model)).resolve()
         validate_files(plugin,model)
-        if getattr(sys,'frozen',False):
-            executable=base/'engines/KoeSwitch-VSTHost/KoeSwitch-VSTHost.exe'
-            if not executable.is_file():
-                raise FileNotFoundError('VSTホストが見つかりません。配布フォルダー全体を展開してください。')
+        executable=runtime_dir/'engines/KoeSwitch-VSTHost/KoeSwitch-VSTHost.exe'
+        if (profile_dir or getattr(sys,'frozen',False)) and executable.is_file():
             command=[str(executable)]
+        elif getattr(sys,'frozen',False):
+            raise FileNotFoundError('VSTホストが見つかりません。こえスイッチの配布フォルダー全体を展開してください。')
         else:
             command=[sys.executable,'-u',str(Path(__file__).with_name('vst_host.py'))]
         logs=base/'logs'
@@ -61,6 +63,9 @@ class BeatriceEngine:
                         vq_neighbors=int(settings.get('vq_neighbors',0)),
                         tail_protection=bool(settings.get('tail_protection',True)),
                         chunk_size=self.chunk_size)
+            intonation = settings.get('intonation_intensity', 1.0)
+            if intonation != 1.0 or isinstance(intonation, bool):
+                config['intonation_intensity'] = intonation
             reply=self._request(json.dumps(config).encode('utf-8'),timeout=45)
             ready=json.loads(reply)
             if not ready.get('ok'):

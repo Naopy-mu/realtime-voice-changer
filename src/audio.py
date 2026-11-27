@@ -8,6 +8,7 @@ import traceback
 import numpy as np
 import sounddevice as sd
 from scipy.signal import firwin, lfilter
+from settings import wasapi_output_aliases
 from windows_audio import com_apartment, with_com
 
 RATE = 48000
@@ -178,6 +179,8 @@ class AudioController:
         self.times = deque(maxlen=200)
         self.roundtrips = deque(maxlen=200)
         self.denoise_times = deque(maxlen=200)
+        self.keyboard_filter_times = deque(maxlen=200)
+        self.treble_softener_times = deque(maxlen=200)
         self.input_peak = 0.0
         self.started_at = 0.0
         self.last_input_at = 0.0
@@ -209,14 +212,17 @@ class AudioController:
         self.monitor_gain = max(0., min(2., float(monitor_gain)))
 
     @with_com
-    def start(self, settings):
+    def start(self, settings, *, record_pair=None):
+        """Start live conversion or call record_pair(input, converted, sequence)."""
         if self.running or (self.worker and self.worker.is_alive()):
             raise RuntimeError('すでに変換中です。')
         from engine_factory import create_engine
-        required = ('input_device', 'output_device', 'monitor_device')
+        recording = record_pair is not None
+        required = ('input_device',) if recording else ('input_device', 'output_device', 'monitor_device')
         if any(settings.get(k) is None for k in required):
-            raise ValueError('マイク・通話用出力・モニター用機器を選択してください。')
-        if settings['output_device'] == settings['monitor_device']:
+            raise ValueError('マイクを選択してください。' if recording else
+                             'マイク・通話用出力・モニター用機器を選択してください。')
+        if not recording and settings['output_device'] == settings['monitor_device']:
             raise ValueError('通話用出力とモニターは別の機器を選択してください。')
         factor = int(settings.get('block_factor', 2))
         if factor not in (1, 2, 4):
@@ -248,6 +254,8 @@ class AudioController:
         self.times.clear()
         self.roundtrips.clear()
         self.denoise_times.clear()
+        self.keyboard_filter_times.clear()
+        self.treble_softener_times.clear()
         self.inputs.clear()
         self.stop_event.clear()
         self.input_event.clear()
@@ -261,23 +269,42 @@ class AudioController:
             self.stats['sample_rate'] = getattr(engine, 'sample_rate', 16000)
             self.stats['model_delay_estimate_ms'] = getattr(engine, 'model_delay_estimate_ms', None)
             self.stats['enhancement_delay_ms'] = getattr(engine, 'enhancement_delay_ms', 0.)
+            self.stats['keyboard_filter_delay_ms'] = getattr(engine, 'keyboard_filter_delay_ms', 0.)
             latency = max(.005, min(.2, float(settings.get('device_latency_ms', 10))/1000))
             devs = enumerate_devices()
             devices = {d['id']: d for d in devs}
             for k in required:
                 if settings[k] not in devices:
                     raise RuntimeError('機器が見つかりません。機器一覧を更新して再選択してください。')
+            expected_microphone = settings.get('recording_input_identity')
+            if recording and expected_microphone is not None:
+                from settings import device_identity
+                microphone = devices[settings['input_device']]
+                if (not microphone['max_input_channels']
+                        or device_identity(microphone) != expected_microphone):
+                    raise RuntimeError('選択したマイクの接続が変わりました。レコーダーを開き直してください。')
 
             def extra(device):
                 return sd.WasapiSettings(auto_convert=True) if 'WASAPI' in devices[device]['hostapi_name'] else None
 
             def out_stream(device, monitor):
-                channels = min(2, int(devices[device]['max_output_channels']))
+                device_info = devices[device]
+                channels = min(2, int(device_info['max_output_channels']))
                 if channels < 1:
                     raise ValueError('出力に録音機器が選ばれています。')
+                output_latency = latency
+                if device_info['hostapi_name'] == 'Windows DirectSound':
+                    minimum = float(device_info.get('default_low_output_latency') or 0.)
+                    if np.isfinite(minimum):
+                        output_latency = max(latency, minimum)
+                route = 'monitor' if monitor else 'call'
+                gain_current = gain_target = self.monitor_gain if monitor else self.call_gain
+                gain_step = 0.
+                gain_remaining = 0
+
                 def callback(outdata, n, timing, status):
+                    nonlocal gain_current, gain_target, gain_step, gain_remaining
                     try:
-                        route = 'monitor' if monitor else 'call'
                         self.stats[f'{route}_frames'] += n
                         if status:
                             self.stats['callback_status_count'] += 1
@@ -286,9 +313,23 @@ class AudioController:
                             self.stats[f'{route}_output_peak'] = 0.
                             return
                         x = self.router.read_monitor(n) if monitor else self.router.call.read(n)
-                        gain = self.monitor_gain if monitor else self.call_gain
+                        requested_gain = self.monitor_gain if monitor else self.call_gain
                         self.stats[f'{route}_signal_samples'] += int(np.count_nonzero(x))
-                        scaled = x*gain
+                        if requested_gain != gain_target:
+                            gain_target = requested_gain
+                            gain_remaining = RATE // 200  # 5 ms
+                            gain_step = (gain_target - gain_current) / gain_remaining
+                        scaled = x * gain_target
+                        if gain_remaining:
+                            count = min(n, gain_remaining)
+                            ramp = gain_current + gain_step * np.arange(1, count+1, dtype=np.float32)
+                            gain_remaining -= count
+                            if gain_remaining:
+                                gain_current += gain_step * count
+                            else:
+                                gain_current = gain_target
+                                ramp[-1] = gain_target
+                            scaled[:count] = x[:count] * ramp
                         self.stats[f'{route}_clipped_samples'] += int(np.count_nonzero(np.abs(scaled) > .98))
                         sent = np.clip(scaled, -.98, .98)
                         self.stats[f'{route}_output_peak'] = float(np.max(np.abs(sent))) if len(sent) else 0.
@@ -298,20 +339,29 @@ class AudioController:
                         outdata.fill(0)
                         self._fail('音声出力でエラーが発生しました。')
                 return sd.OutputStream(device=device, samplerate=RATE, channels=channels,
-                                       dtype='float32', blocksize=0, latency=latency,
+                                       dtype='float32', blocksize=0, latency=output_latency,
                                        extra_settings=extra(device), callback=callback)
 
-            call_stream = out_stream(settings['output_device'], False)
-            self.streams.append(call_stream)
-            mon_stream = out_stream(settings['monitor_device'], True)
-            self.streams.append(mon_stream)
+            if not recording:
+                aliases = wasapi_output_aliases(devs)
+                call_device = aliases.get(settings['output_device'], settings['output_device'])
+                monitor_device = aliases.get(settings['monitor_device'], settings['monitor_device'])
+                if call_device == monitor_device:
+                    raise ValueError('通話用出力とモニターは別の機器を選択してください。')
+                call_stream = out_stream(call_device, False)
+                self.streams.append(call_stream)
+                mon_stream = out_stream(monitor_device, True)
+                self.streams.append(mon_stream)
+                self.stats.update(device_call_ms=call_stream.latency*1000,
+                                  device_monitor_ms=mon_stream.latency*1000)
 
             pending = np.empty(0, np.float32)
             pending_origin = 0.
             expected_origin = None
+            sequence = 0
 
             def capture(indata, n, timing, status):
-                nonlocal pending, pending_origin, expected_origin
+                nonlocal pending, pending_origin, expected_origin, sequence
                 try:
                     if self.stop_event.is_set():
                         return
@@ -333,6 +383,8 @@ class AudioController:
                     expected_origin = origin + n/RATE
                     if discontinuity:
                         pending = np.empty(0, np.float32)
+                        # At least one position separates blocks across an ADC gap.
+                        sequence += 1
                         with self.input_lock:
                             self.stats['dropped_input'] += max(1, len(self.inputs))
                             self.inputs.clear()
@@ -345,7 +397,8 @@ class AudioController:
                             if len(self.inputs) >= self.input_capacity:
                                 self.inputs.popleft()
                                 self.stats['dropped_input'] += 1
-                            self.inputs.append((pending[:frames].copy(), now, pending_origin))
+                            self.inputs.append((pending[:frames].copy(), now, pending_origin, sequence))
+                            sequence += 1
                             pending = pending[frames:]
                             pending_origin += frames/RATE
                     self.input_event.set()
@@ -357,13 +410,11 @@ class AudioController:
                                             latency=latency, extra_settings=extra(settings['input_device']),
                                             callback=capture)
             self.streams.append(capture_stream)
-            self.stats.update(device_input_ms=capture_stream.latency*1000,
-                              device_call_ms=call_stream.latency*1000,
-                              device_monitor_ms=mon_stream.latency*1000)
+            self.stats['device_input_ms'] = capture_stream.latency*1000
             self.running = True
             self.started_at = self.last_input_at = time.perf_counter()
             self.stats.update(started_at=self.started_at)
-            self.worker = threading.Thread(target=self._process, args=(engine,),
+            self.worker = threading.Thread(target=self._process, args=(engine, record_pair),
                                            daemon=True, name='AI-inference')
             self.worker.start()
             for stream in self.streams:
@@ -417,10 +468,10 @@ class AudioController:
         self.stop_event.set()
         self.input_event.set()
 
-    def _process(self, engine):
+    def _process(self, engine, record_pair=None):
         try:
             with com_apartment():
-                self._process_initialized(engine)
+                self._process_initialized(engine, record_pair)
         except Exception as exc:
             self._fail(f'Windows音声処理を停止しました: {exc}')
             traceback.print_exc()
@@ -430,8 +481,11 @@ class AudioController:
                 traceback.print_exc()
             engine.close()
 
-    def _process_initialized(self, engine):
+    def _process_initialized(self, engine, record_pair=None):
         converter = _rate_converter(engine)
+        filter_timings = (('last_denoise_ms', self.denoise_times),
+                          ('last_keyboard_filter_ms', self.keyboard_filter_times),
+                          ('last_treble_softener_ms', self.treble_softener_times))
         last_drops = 0
         try:
             while not self.stop_event.is_set():
@@ -443,7 +497,7 @@ class AudioController:
                     if not self.inputs:
                         self.input_event.clear()
                         continue
-                    x, queued, origin = self.inputs.popleft()
+                    x, queued, origin, sequence = self.inputs.popleft()
                     input_epoch = self.capture_epoch
                 # Skip old capture after pauses instead of playing a burst later.
                 if time.perf_counter() - queued > self.frames/RATE*self.input_capacity:
@@ -465,8 +519,10 @@ class AudioController:
                 self.times.append(getattr(engine, 'last_inference_ms', elapsed))
                 if hasattr(engine, 'last_roundtrip_ms'):
                     self.roundtrips.append(engine.last_roundtrip_ms)
-                if hasattr(engine, 'last_denoise_ms'):
-                    self.denoise_times.append(engine.last_denoise_ms)
+                for attribute, measurements in filter_timings:
+                    duration = getattr(engine, attribute, None)
+                    if duration is not None:
+                        measurements.append(duration)
                 if input_epoch != self.capture_epoch:
                     continue
                 if len(converted) != len(audio) or not np.isfinite(converted).all():
@@ -488,7 +544,10 @@ class AudioController:
                                 self.stats['dropped_input'] += 1
                         last_drops = self.stats['dropped_input']
                         continue
-                    self.router.publish(output, epoch, origin)
+                    if record_pair is None:
+                        self.router.publish(output, epoch, origin)
+                    else:
+                        record_pair(x, output, sequence)
                     self.stats['processed_blocks'] += 1
                     diagnostic = self.voice_diagnostic
                     if diagnostic and diagnostic.active:
@@ -528,6 +587,8 @@ class AudioController:
 
     def snapshot(self):
         times = list(self.times)
+        keyboard_times = list(self.keyboard_filter_times)
+        treble_times = list(self.treble_softener_times)
         result = dict(self.stats)
         result.update(running=self.running, error=self.error, input_peak=self.input_peak,
                       inference_ms=float(np.mean(times)) if times else 0.,
@@ -535,6 +596,8 @@ class AudioController:
                       host_roundtrip_ms=float(np.mean(list(self.roundtrips))) if self.roundtrips else None,
                       denoise_ms=float(np.mean(list(self.denoise_times))) if self.denoise_times else 0.,
                       denoise_p95_ms=float(np.percentile(list(self.denoise_times), 95)) if self.denoise_times else 0.,
+                      keyboard_filter_ms=float(np.mean(keyboard_times)) if keyboard_times else None,
+                      treble_softener_ms=float(np.mean(treble_times)) if treble_times else None,
                       call_queue_ms=self.router.call.size/RATE*1000,
                       monitor_queue_ms=self.router.monitor.size/RATE*1000,
                       dropped_call=self.router.call.dropped, dropped_monitor=self.router.monitor.dropped,

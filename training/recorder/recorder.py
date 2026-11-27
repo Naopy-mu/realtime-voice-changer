@@ -19,7 +19,10 @@ import numpy as np
 import sounddevice as sd
 
 from core import (CaptureBuffer, MAX_SECONDS, RATE, RecordingSession, utc_now,
-                  SILENT_TAKE_MESSAGE, nonzero_pcm_samples, prompt_text_for_display)
+                  SILENT_TAKE_MESSAGE, nonzero_pcm_samples, prompt_text_for_display,
+                  recording_mode as session_recording_mode)
+from converted_capture import (capture_converted, conversion_summary, default_conversion_profile,
+                               load_conversion_settings)
 from ruby_data import load_ruby_prompts
 from ruby_view import RubyPromptView
 
@@ -70,7 +73,7 @@ def default_recordings_root(executable=None, frozen=None):
     return program.parent / 'recordings'
 
 
-def latest_recording_session(recordings_root, plan):
+def latest_recording_session(recordings_root, plan, recording_mode='source'):
     """Find the most complete recent saved session; validate before returning.
 
     Empty launches never hide existing recordings. A new additional session
@@ -82,7 +85,10 @@ def latest_recording_session(recordings_root, plan):
             or getattr(root.lstat(), 'st_file_attributes', 0) & 0x400):
         return None
     candidates = []
-    for folder in root.glob('source-*'):
+    if recording_mode not in ('source', 'paired'):
+        raise ValueError('録音モードを確認してください。')
+    prefix = 'paired-*' if recording_mode == 'paired' else 'source-*'
+    for folder in root.glob(prefix):
         manifest = folder / 'manifest.json'
         try:
             if (folder.is_symlink() or manifest.is_symlink()
@@ -92,6 +98,8 @@ def latest_recording_session(recordings_root, plan):
                 continue
             value = json.loads(manifest.read_text(encoding='utf-8'))
             if value.get('task') != 'source-speaker-adaptation':
+                continue
+            if session_recording_mode(value) != recording_mode:
                 continue
             accepted = sum(row.get('status') == 'accepted' for row in value['utterances'])
             if accepted:
@@ -271,12 +279,22 @@ def play_preview(samples, selected, cancel=None, timeout_seconds=None):
 
 
 class RecorderWindow:
-    def __init__(self, root, recordings_root, plan):
+    def __init__(self, root, recordings_root, plan, conversion_profile=None, *, recording_mode=None):
         self.root, self.recordings_root, self.plan = root, Path(recordings_root), plan
+        self.recording_roots = {'source': self.recordings_root, 'paired': self.recordings_root / 'paired'}
         self.ruby_prompts = load_ruby_prompts(asset_root())
         self.session = None
         self.prompt = None
         self.preview = None
+        self.converted_preview = None
+        self.conversion_metadata = None
+        self.conversion_profile = conversion_profile
+        self.capture_profile = None
+        self.capture_cancel = threading.Event()
+        paired = recording_mode == 'paired' or (recording_mode is None and conversion_profile is not None)
+        self.record_converted = tk.BooleanVar(value=paired)
+        self.recordings_root = self.recording_roots['paired' if paired else 'source']
+        self.conversion_label = tk.StringVar()
         self.device_used = None
         self.state = 'ready'
         self.events = queue.Queue(maxsize=16)
@@ -297,6 +315,7 @@ class RecorderWindow:
         self.metrics = tk.StringVar(value='録音中は入力レベルを表示します。')
         self.folder_text = tk.StringVar(value='保存先: ' + str(self.recordings_root))
         self._build()
+        self._update_conversion_summary()
         self._show_next()
         root.bind('<space>', self._space)
         root.protocol('WM_DELETE_WINDOW', self.close)
@@ -305,7 +324,7 @@ class RecorderWindow:
 
     def _build(self):
         root = self.root
-        root.title('こえスイッチ — 自分の声の学習用録音 0.1.6')
+        root.title('こえスイッチ — 自分の声の学習用録音 0.1.8')
         root.geometry('940x760')
         root.minsize(900, 680)
         style = ttk.Style(root)
@@ -325,8 +344,8 @@ class RecorderWindow:
         frame.columnconfigure(1, weight=1)
         ttk.Label(frame, text='あなたの普段の声を録音します', font=('Yu Gothic UI', 19, 'bold')).grid(
             row=0, column=0, columnspan=3, sticky='w')
-        ttk.Label(frame, text='女声をまねず、いつもの高さ・話し方で読んでください。\n'
-                  '録音は「この録音を保存」でPC内に保存します。自動アップロードはしません。',
+        ttk.Label(frame, text='木陰モノの原音と同じ文を表示します。いつもの高さ・話し方で読んでください。\n'
+                  '「この録音を保存して次へ」で音声をPC内に保存します。',
                   foreground='#40546b').grid(row=1, column=0, columnspan=3, sticky='w', pady=(6, 12))
         ttk.Label(frame, text='入力マイク').grid(row=2, column=0, sticky='w', padx=(0, 12))
         self.input_combo = ttk.Combobox(frame, textvariable=self.input_label,
@@ -338,34 +357,45 @@ class RecorderWindow:
         self.output_combo.grid(row=3, column=1, columnspan=2, sticky='ew', pady=5)
         ttk.Label(frame, text='試聴するときだけ選択。スピーカーからの回り込みを避け、ヘッドホンを使ってください。',
                   font=('Yu Gothic UI', 9)).grid(row=4, column=0, columnspan=3, sticky='w')
+        conversion = ttk.Frame(frame)
+        conversion.grid(row=5, column=0, columnspan=3, sticky='ew', pady=(9, 0))
+        self.conversion_check = ttk.Checkbutton(conversion, text='変換後の声も録音する（専用フォルダー）',
+            variable=self.record_converted, command=self._switch_recording_mode)
+        self.conversion_check.grid(row=0, column=0, sticky='w')
+        self.conversion_button = ttk.Button(conversion, text='変換設定を選ぶ', command=self.select_conversion_profile)
+        self.conversion_button.grid(row=0, column=1, sticky='w', padx=(12, 0))
+        ttk.Label(conversion, textvariable=self.conversion_label, font=('Yu Gothic UI', 9),
+                  wraplength=830).grid(row=1, column=0, columnspan=2, sticky='w')
         ttk.Label(frame, textvariable=self.progress, font=('Yu Gothic UI', 12, 'bold'), wraplength=780).grid(
-            row=5, column=0, columnspan=3, sticky='w', pady=(17, 6))
+            row=6, column=0, columnspan=3, sticky='w', pady=(17, 6))
         prompt_frame = ttk.LabelFrame(frame, text='読み上げ文', padding=14)
-        prompt_frame.grid(row=6, column=0, columnspan=3, sticky='nsew')
-        frame.rowconfigure(6, weight=1)
+        prompt_frame.grid(row=7, column=0, columnspan=3, sticky='nsew')
+        frame.rowconfigure(7, weight=1)
         self.prompt_view = RubyPromptView(prompt_frame)
         self.prompt_view.pack(fill='both', expand=True)
         self.record_button = ttk.Button(frame, text='録音を開始（Space）', style='Record.TButton', command=self.toggle_record)
-        self.record_button.grid(row=7, column=0, columnspan=3, sticky='ew', pady=(13, 8))
+        self.record_button.grid(row=8, column=0, columnspan=3, sticky='ew', pady=(13, 8))
         actions = ttk.Frame(frame)
-        actions.grid(row=8, column=0, columnspan=3, sticky='ew')
-        for i in range(4):
+        actions.grid(row=9, column=0, columnspan=3, sticky='ew')
+        for i in range(5):
             actions.columnconfigure(i, weight=1)
         self.keep_button = ttk.Button(actions, text='この録音を保存して次へ', command=self.keep)
         self.keep_button.grid(row=0, column=0, sticky='ew', padx=(0, 5))
         self.retry_button = ttk.Button(actions, text='録り直す', command=self.retry)
         self.retry_button.grid(row=0, column=1, sticky='ew', padx=5)
-        self.play_button = ttk.Button(actions, text='録音を試聴', command=self.play)
+        self.play_button = ttk.Button(actions, text='地声を試聴', command=self.play)
         self.play_button.grid(row=0, column=2, sticky='ew', padx=5)
+        self.play_converted_button = ttk.Button(actions, text='変換後を試聴', command=lambda: self.play(converted=True))
+        self.play_converted_button.grid(row=0, column=3, sticky='ew', padx=5)
         self.skip_button = ttk.Button(actions, text='この文を後回しにする', command=self.skip)
-        self.skip_button.grid(row=0, column=3, sticky='ew', padx=(5, 0))
+        self.skip_button.grid(row=0, column=4, sticky='ew', padx=(5, 0))
         self.meter = ttk.Progressbar(frame, maximum=1)
-        self.meter.grid(row=9, column=0, columnspan=3, sticky='ew', pady=(12, 4))
-        ttk.Label(frame, textvariable=self.metrics, font=('Yu Gothic UI', 10)).grid(row=10, column=0, columnspan=3, sticky='w')
+        self.meter.grid(row=10, column=0, columnspan=3, sticky='ew', pady=(12, 4))
+        ttk.Label(frame, textvariable=self.metrics, font=('Yu Gothic UI', 10)).grid(row=11, column=0, columnspan=3, sticky='w')
         ttk.Label(frame, textvariable=self.status, wraplength=880, foreground='#285c87').grid(
-            row=11, column=0, columnspan=3, sticky='w', pady=(8, 5))
+            row=12, column=0, columnspan=3, sticky='w', pady=(8, 5))
         bottom = ttk.Frame(frame)
-        bottom.grid(row=12, column=0, columnspan=3, sticky='ew', pady=8)
+        bottom.grid(row=13, column=0, columnspan=3, sticky='ew', pady=8)
         bottom.columnconfigure(0, weight=1)
         bottom.columnconfigure(1, weight=1)
         self.resume_button = ttk.Button(bottom, text='保存した録音を再開', command=self.resume)
@@ -375,12 +405,55 @@ class RecorderWindow:
         self.additional_button = ttk.Button(bottom, text='別セッションで追加収録', command=self.create_additional)
         self.additional_button.grid(row=1, column=0, columnspan=2, sticky='ew', pady=(6, 0))
         ttk.Label(frame, textvariable=self.folder_text, font=('Yu Gothic UI', 9), wraplength=880).grid(
-            row=13, column=0, columnspan=3, sticky='w')
+            row=14, column=0, columnspan=3, sticky='w')
+
+    def select_conversion_profile(self):
+        selected = filedialog.askopenfilename(parent=self.root, title='こえスイッチのsettings.jsonを選択',
+            initialdir=self.conversion_profile.parent if self.conversion_profile else None,
+            filetypes=(('こえスイッチの設定', '*.json'),))
+        if selected:
+            try:
+                load_conversion_settings(Path(selected))
+            except Exception as exc:
+                self.status.set('変換設定を選べません: ' + str(exc))
+                return
+            self.conversion_profile = Path(selected)
+            self._update_conversion_summary()
+            if not self.record_converted.get():
+                self.record_converted.set(True)
+                self._switch_recording_mode()
+
+    def _update_conversion_summary(self):
+        if self.conversion_profile is None:
+            self.conversion_label.set('こえスイッチの設定を選択してください。')
+            return
+        try:
+            settings = load_conversion_settings(self.conversion_profile)
+            summary = conversion_summary(settings)
+            self.conversion_label.set(summary + '\n' + str(self.conversion_profile))
+        except Exception as exc:
+            self.conversion_label.set('変換設定を確認してください。' + str(exc))
+
+    def _selected_recording_mode(self):
+        return 'paired' if self.record_converted.get() else 'source'
+
+    def _switch_recording_mode(self):
+        if self.state != 'ready' or self.playing:
+            return
+        self.session = None
+        self._clear_preview()
+        self.recordings_root = self.recording_roots[self._selected_recording_mode()]
+        self.folder_text.set('保存先: ' + str(self.recordings_root))
+        self._show_next()
+        self._auto_resume()
 
     def _ensure_session(self):
         if self.session is None:
-            self.session = RecordingSession.create(self.recordings_root, self.plan)
+            self.session = RecordingSession.create(self.recordings_root, self.plan,
+                                                  recording_mode=self._selected_recording_mode())
             self.folder_text.set('保存先: ' + str(self.session.folder))
+        if self.session.recording_mode != self._selected_recording_mode():
+            raise ValueError('録音モードと保存先が一致しません。録音モードを選び直してください。')
         self.prompt = self.session.next_prompt()
 
     def _show_next(self):
@@ -398,6 +471,8 @@ class RecorderWindow:
             progress_text = f"これまで {progress['inherited']}文 ＋ 追加 {progress['new_saved']} / {progress['new_total']}文（全体 {accepted} / {len(rows)}文）"
         else:
             progress_text = f'保存済み {accepted} / {len(rows)}文'
+        mode_text = '変換前後の収録' if self.record_converted.get() else '地声のみの収録'
+        progress_text = mode_text + '　' + progress_text
         if self.prompt:
             label = '評価用（学習に入れません）' if self.prompt['split'] == 'heldout' else '学習用'
             self.progress.set(f"{progress_text}　{self.prompt['id']}　{label}")
@@ -414,9 +489,13 @@ class RecorderWindow:
     def _controls(self):
         idle = self.state in ('ready', 'review') and not self.playing
         review = self.state == 'review' and self.preview is not None
-        self.input_combo.configure(state='readonly' if self.state == 'ready' and not self.playing else 'disabled')
+        ready = self.state == 'ready' and not self.playing
+        self.input_combo.configure(state='readonly' if ready else 'disabled')
+        self.conversion_check.configure(state='normal' if ready else 'disabled')
+        self.conversion_button.configure(state='normal' if ready else 'disabled')
         self.output_combo.configure(state='readonly' if idle else 'disabled')
-        self.record_button.configure(state='normal' if self.prompt and self.state in ('ready', 'countdown', 'recording') and not self.playing else 'disabled')
+        record_available = self.prompt and self.state in ('ready', 'countdown', 'preparing', 'recording') and not self.playing
+        self.record_button.configure(state='normal' if record_available else 'disabled')
         for button in (self.keep_button, self.retry_button):
             button.configure(state='normal' if review else 'disabled')
         if self.playing:
@@ -424,7 +503,9 @@ class RecorderWindow:
         elif self._preview_worker_active():
             self.play_button.configure(text='試聴の停止待ち', state='disabled')
         else:
-            self.play_button.configure(text='録音を試聴', state='normal' if review else 'disabled')
+            self.play_button.configure(text='地声を試聴', state='normal' if review else 'disabled')
+        paired_preview = review and self.converted_preview is not None and not self._preview_worker_active()
+        self.play_converted_button.configure(state='normal' if paired_preview and not self.playing else 'disabled')
         for button in (self.skip_button, self.resume_button, self.extend_button):
             button.configure(state='normal' if idle else 'disabled')
         session = getattr(self, 'session', None)
@@ -441,10 +522,19 @@ class RecorderWindow:
         self.toggle_record()
         return 'break'
 
+    def _clear_preview(self):
+        self.preview = None
+        self.converted_preview = None
+        self.conversion_metadata = None
+
     def toggle_record(self):
         if self.playing or not self.prompt:
             return
         if self.state == 'ready':
+            self.capture_profile = self.conversion_profile if self.record_converted.get() else None
+            if self.record_converted.get() and self.capture_profile is None:
+                self.status.set('「変換設定を選ぶ」から、こえスイッチのsettings.jsonを選んでください。')
+                return
             try:
                 self._ensure_session()
                 self.device_used = next(row for row in self.inputs if row['label'] == self.input_label.get())
@@ -460,6 +550,8 @@ class RecorderWindow:
             self.countdown_until = None
             self.record_button.configure(text='録音を開始（Space）')
             self.status.set('録音開始を取り消しました。')
+        elif self.state == 'preparing':
+            self._cancel_conversion_capture()
         elif self.state == 'recording':
             self.stop.set()
             self.state = 'finishing'
@@ -467,12 +559,57 @@ class RecorderWindow:
             self.status.set('語尾を切らないよう、あと0.5秒録音しています。')
         self._controls()
 
+    def _cancel_conversion_capture(self):
+        self.capture_cancel.set()
+        self.state = 'cancelling'
+        self.record_button.configure(text='録音の準備を取り消し中…')
+        self.status.set('録音の準備を取り消しています。')
+
     def _capture(self):
         try:
             with windows_audio_com():
-                self._capture_audio()
+                if getattr(self, 'capture_profile', None) is not None:
+                    settings = load_conversion_settings(self.capture_profile)
+                    self.device_used = resolve_input_device(self.device_used)
+                    take = capture_converted(settings, self.device_used, self.stop, cancel=self.capture_cancel,
+                        on_ready=lambda: self.events.put(('capture_ready', None)),
+                        on_progress=self._capture_progress)
+                    self.events.put(('captured_pair', take) if take is not None else ('capture_cancelled', None))
+                else:
+                    self._capture_audio()
         except Exception as exc:
-            self.events.put(('error', str(exc)))
+            cancel = getattr(self, 'capture_cancel', None)
+            self.events.put(('capture_cancelled', None) if cancel and cancel.is_set() else ('error', str(exc)))
+
+    def _capture_progress(self, elapsed, peak):
+        self.elapsed = elapsed
+        self.level = min(1., peak)
+        self.capture_peak = max(getattr(self, 'capture_peak', 0.), self.level)
+
+    def _show_review(self, samples):
+        self.preview = samples
+        self.state = 'review'
+        peak = float(np.max(np.abs(samples)))
+        rms = float(np.sqrt(np.mean(samples.astype(np.float64) ** 2)))
+        clipped = int(np.count_nonzero((samples >= 32767 / 32768) | (samples <= -1)))
+        length = f'長さ {len(samples) / RATE:.1f}秒'
+        warning = ' 地声に音割れがあります。マイクのゲインを下げて録り直してください。' if clipped else ''
+        if self.converted_preview is None:
+            self.metrics.set(f'{length}　入力ピーク {peak * 100:.1f}%　RMS {rms * 100:.1f}%　クリップ {clipped}サンプル')
+            detail = '試聴して内容を確認できます。'
+        else:
+            converted_peak = float(np.max(np.abs(self.converted_preview)))
+            self.metrics.set(f'{length}　地声ピーク {peak * 100:.1f}%　変換後ピーク {converted_peak * 100:.1f}%')
+            detail = '地声と変換後を聴き比べられます。'
+            if np.any((self.converted_preview >= 32767 / 32768) | (self.converted_preview <= -1)):
+                warning += ' 変換後の音声に音割れがあります。'
+        self.status.set(detail + ' 保存または録り直しを選んでください。' + warning)
+        self.record_button.configure(text='内容を確認してください')
+
+    def _recording_started(self):
+        self.state = 'recording'
+        self.record_button.configure(text='読み終えたら停止（Space）')
+        self.status.set('録音中です。普段の声で読み、読み終わったら停止してください。最大30秒です。')
 
     def _capture_audio(self):
         blocks = queue.Queue(maxsize=8)
@@ -527,9 +664,7 @@ class RecorderWindow:
                         block = blocks.get(timeout=.05)
                     except queue.Empty:
                         continue
-                    self.level = min(1., float(np.max(np.abs(block))))
-                    self.capture_peak = max(getattr(self, 'capture_peak', 0.), self.level)
-                    self.elapsed = buffer.frames / RATE
+                    self._capture_progress(buffer.frames / RATE, float(np.max(np.abs(block))))
                     if not buffer.feed(block):
                         break
             if overflow.is_set():
@@ -557,11 +692,15 @@ class RecorderWindow:
             remaining = self.countdown_until - time.monotonic()
             if remaining <= 0:
                 self.countdown_until = None
-                self.state = 'recording'
                 self.stop.clear()
+                self.capture_cancel.clear()
                 self.elapsed, self.level, self.capture_peak = 0., 0., 0.
-                self.record_button.configure(text='読み終えたら停止（Space）')
-                self.status.set('録音中です。普段の声で読み、読み終わったら停止してください。最大30秒です。')
+                if self.capture_profile is None:
+                    self._recording_started()
+                else:
+                    self.state = 'preparing'
+                    self.record_button.configure(text='録音の準備を取り消す（Space）')
+                    self.status.set('モデルとマイクを準備しています。「録音中」と表示されるまでお待ちください。')
                 threading.Thread(target=self._capture, daemon=True, name='SourceRecorderAudio').start()
                 self._controls()
             else:
@@ -574,18 +713,26 @@ class RecorderWindow:
         try:
             while True:
                 kind, value = self.events.get_nowait()
-                if kind == 'captured':
-                    self.preview = value
-                    self.state = 'review'
-                    peak = float(np.max(np.abs(value)))
-                    rms = float(np.sqrt(np.mean(value.astype(np.float64) ** 2)))
-                    clipped = int(np.count_nonzero((value >= 32767 / 32768) | (value <= -1)))
-                    self.metrics.set(f'長さ {len(value) / RATE:.1f}秒　ピーク {peak * 100:.1f}%　RMS {rms * 100:.1f}%　クリップ {clipped}サンプル')
-                    warning = ' 音割れがあります。マイクのゲインを下げて録り直すことを勧めます。' if clipped else ''
-                    self.status.set('まだファイルには保存していません。内容を確認して保存、または録り直してください。' + warning)
-                    self.record_button.configure(text='内容を確認してください')
+                if kind == 'capture_ready' and self.state == 'preparing':
+                    self._recording_started()
+                elif kind in ('captured', 'captured_pair'):
+                    if kind == 'captured_pair' and value is not None and not self.capture_cancel.is_set():
+                        self.converted_preview = value.converted
+                        self.conversion_metadata = value.metadata
+                        self._show_review(value.raw)
+                    elif kind == 'captured':
+                        self._clear_preview()
+                        self._show_review(value)
+                    else:
+                        self.state = 'ready'
+                        self.record_button.configure(text='録音を開始（Space）')
+                        self.status.set('録音の準備を取り消しました。')
+                elif kind == 'capture_cancelled':
+                    self.state = 'ready'
+                    self.record_button.configure(text='録音を開始（Space）')
+                    self.status.set('録音の準備を取り消しました。')
                 elif kind == 'saved':
-                    self.preview = None
+                    self._clear_preview()
                     self.state = 'ready'
                     self.record_button.configure(text='録音を開始（Space）')
                     self.status.set('PC内に保存しました。次の文を録音できます。')
@@ -594,18 +741,23 @@ class RecorderWindow:
                     self._finish_preview(value)
                 elif kind == 'session_loaded':
                     self.session = value['session']
-                    self.preview = None
+                    self._clear_preview()
                     self.state = 'ready'
                     self.record_button.configure(text='録音を開始（Space）')
                     if self.session is not None:
+                        mode = self.session.recording_mode
+                        self.record_converted.set(mode == 'paired')
                         self.recordings_root = self.session.root
+                        self.recording_roots[mode] = self.recordings_root
                         self.folder_text.set('保存先: ' + str(self.session.folder))
                     self._show_next()
                     if self.session is not None:
                         saved = session_progress(self.session)['saved']
-                        self.status.set(value.get('message') or f'保存済みの{saved}文を復元しました。続きの録音、または「別セッションで追加収録」を選べます。')
+                        label = '変換前後' if self.session.recording_mode == 'paired' else '地声のみ'
+                        self.status.set(value.get('message') or f'{label}の保存済み{saved}文を復元しました。続きの録音、または追加収録を選べます。')
                     else:
-                        self.status.set('マイクを確認し、「録音を開始」を押してください。まだ録音していません。')
+                        label = '変換前後の専用セッション' if self.record_converted.get() else '地声のみのセッション'
+                        self.status.set(f'{label}を新しく始めます。マイクを確認し、「録音を開始」を押してください。')
                 elif kind == 'session_error':
                     self.state = 'review' if self.preview is not None else 'ready'
                     self.status.set('録音フォルダーを開けません: ' + value)
@@ -626,10 +778,12 @@ class RecorderWindow:
         self.stop_preview()
         self.state = 'saving'
         self._controls()
+        device = {key: self.device_used[key] for key in ('name', 'hostapi')}
+        paired = self.converted_preview is not None
+        options = (dict(converted_samples=self.converted_preview, conversion=self.conversion_metadata) if paired else {})
         def work():
             try:
-                self.session.save_take(self.prompt['id'], self.preview,
-                                       {key: self.device_used[key] for key in ('name', 'hostapi')})
+                self.session.save_take(self.prompt['id'], self.preview, device, **options)
                 self.events.put(('saved', None))
             except Exception as exc:
                 self.events.put(('error', str(exc)))
@@ -638,17 +792,18 @@ class RecorderWindow:
     def retry(self):
         if self.state == 'review':
             self.stop_preview()
-            self.preview = None
+            self._clear_preview()
             self.state = 'ready'
             self.record_button.configure(text='録音を開始（Space）')
             self.status.set('保存せずに録音を破棄しました。同じ文を録り直せます。')
             self._controls()
 
-    def play(self):
+    def play(self, *, converted=False):
         if self.playing:
             self.stop_preview()
             return
-        if self.state != 'review' or self.preview is None:
+        samples = getattr(self, 'converted_preview', None) if converted else self.preview
+        if self.state != 'review' or samples is None:
             return
         if self._preview_worker_active():
             self.status.set('出力機器の処理が終了していません。録音の保存・録り直しは可能です。試聴を再開するには録音ツールを開き直してください。')
@@ -657,7 +812,7 @@ class RecorderWindow:
         if not device:
             self.status.set('試聴用のヘッドホンを選んでください。')
             return
-        samples = self.preview.copy()
+        samples = samples.copy()
         generation = getattr(self, 'playback_generation', 0) + 1
         self.playback_generation = generation
         job = dict(generation=generation, cancel=threading.Event(), ui_finished=False,
@@ -728,9 +883,14 @@ class RecorderWindow:
     def skip(self):
         if self.state not in ('ready', 'review') or not self.prompt:
             return
-        self._ensure_session()
-        self.session.skip(self.prompt['id'])
-        self.preview = None
+        try:
+            self._ensure_session()
+            self.session.skip(self.prompt['id'])
+        except Exception as exc:
+            self.status.set('この文を後回しにできません: ' + str(exc))
+            return
+        self.stop_preview()
+        self._clear_preview()
         self.state = 'ready'
         self.record_button.configure(text='録音を開始（Space）')
         self._show_next()
@@ -753,6 +913,8 @@ class RecorderWindow:
                     # current root. Core validates paths and WAV hashes there.
                     selected = Path(folder)
                     session = RecordingSession.resume(selected, selected.parent, self.plan)
+                    if session.recording_mode == 'mixed':
+                        raise ValueError('地声のみと変換前後の録音が混在した旧セッションです。各モードの専用フォルダーを選んでください。')
                     for row in session.manifest['utterances']:
                         if row['status'] == 'skipped':
                             row['status'] = 'pending'
@@ -765,9 +927,11 @@ class RecorderWindow:
         self.state = 'loading'
         self.status.set('保存済みの録音を確認しています。音声入力は開始しません。')
         self._controls()
+        mode = self._selected_recording_mode()
+        root = self.recordings_root
         def work():
             try:
-                session = latest_recording_session(self.recordings_root, self.plan)
+                session = latest_recording_session(root, self.plan, recording_mode=mode)
                 self.events.put(('session_loaded', dict(session=session)))
             except Exception as exc:
                 self.events.put(('session_error', str(exc)))
@@ -796,7 +960,7 @@ class RecorderWindow:
         try:
             self._ensure_session()
             self.session.extend()
-            self.preview = None
+            self._clear_preview()
             self.state = 'ready'
             self.record_button.configure(text='録音を開始（Space）')
             self.status.set('追加収録を選びました。最初の32文の区分は変更せず、合計70文へ増やします。')
@@ -811,6 +975,10 @@ class RecorderWindow:
         if self.state in ('recording', 'finishing'):
             self.stop.set()
             self.status.set('録音を停止しています。停止後に閉じてください。')
+            return
+        if self.state in ('preparing', 'cancelling'):
+            self._cancel_conversion_capture()
+            self._controls()
             return
         if self.preview is not None and not messagebox.askyesno('未保存の録音', '未保存の録音を破棄して閉じますか。', parent=self.root):
             return
@@ -879,9 +1047,44 @@ def check_preview_silence(index):
     return result
 
 
+def check_conversion(profile):
+    """Verify the complete converter with generated samples and no devices."""
+    result = dict(ok=False, microphone_opened=False, output_opened=False, source='generated harmonics')
+    engine = None
+    try:
+        from engine_factory import create_engine
+        settings = load_conversion_settings(profile)
+        engine = create_engine(settings, int(settings['block_factor']))
+        frames = engine.chunk_size
+        time_axis = np.arange(frames * 80, dtype=np.float32) / RATE
+        generated = (.08 * np.sin(2 * np.pi * 150 * time_axis)
+                     + .025 * np.sin(2 * np.pi * 300 * time_axis)).astype(np.float32)
+        output_peak = 0.
+        for start in range(0, len(generated), frames):
+            converted = engine.process(generated[start:start + frames])
+            if converted.shape != (frames,) or not np.isfinite(converted).all():
+                raise RuntimeError('変換音声の形式が正しくありません。')
+            output_peak = max(output_peak, float(np.max(np.abs(converted))))
+        if output_peak <= 1e-6:
+            raise RuntimeError('生成したテスト音声の変換結果が無音です。')
+        result.update(ok=True, sample_rate=engine.sample_rate, output_peak=output_peak,
+                      profile=str(Path(profile).resolve()), settings=settings)
+    except Exception as exc:
+        result['error'] = str(exc)
+    finally:
+        if engine is not None:
+            engine.close()
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--recordings-root', type=Path)
+    parser.add_argument('--settings', type=Path, help='use this KoeSwitch settings.json for converted recordings')
+    parser.add_argument('--recording-mode', choices=('source', 'paired'),
+                        help='select the source collection or a separate paired collection')
+    parser.add_argument('--check-conversion', type=Path, metavar='REPORT',
+                        help='verify the selected conversion profile using generated samples without audio devices')
     parser.add_argument('--check-sessions', action='store_true',
                         help='also validate and report the selected saved session without opening audio devices')
     parser.add_argument('--self-check', action='store_true', help='validate packaged resources without opening a microphone')
@@ -891,6 +1094,13 @@ def main():
     parser.add_argument('--check-preview-silence', nargs=2, metavar=('OUTPUT_INDEX', 'REPORT'),
                         help='play 0.2 seconds of generated silence on the given device and report its format')
     args = parser.parse_args()
+    if args.check_conversion:
+        if args.settings is None:
+            parser.error('--check-conversion requires --settings')
+        with args.check_conversion.open('x', encoding='utf-8') as report:
+            result = check_conversion(args.settings)
+            json.dump(result, report, ensure_ascii=False, indent=2)
+        return 0 if result['ok'] else 1
     if args.check_preview_silence:
         index, path = args.check_preview_silence
         with Path(path).open('x', encoding='utf-8') as report:
@@ -904,6 +1114,8 @@ def main():
         return 0 if result['ok'] else 1
     plan = json.loads((asset_root() / 'prompts.json').read_text(encoding='utf-8'))
     recordings = args.recordings_root or default_recordings_root()
+    profile = args.settings
+    mode = args.recording_mode or ('paired' if profile is not None else 'source')
     if args.self_check or args.self_check_report or args.check_sessions:
         from core import selected_rows
         selected = selected_rows(plan)
@@ -914,9 +1126,11 @@ def main():
         result['ruby_prompts'] = len(ruby_prompts)
         result['ruby_spans'] = sum(bool(reading) for spans in ruby_prompts.values()
                                    for base, reading in spans)
-        result['recordings_root'] = str(recordings)
+        mode_root = recordings / 'paired' if mode == 'paired' else recordings
+        result['recording_mode'] = mode
+        result['recordings_root'] = str(mode_root)
         if args.check_sessions:
-            session = latest_recording_session(recordings, plan)
+            session = latest_recording_session(mode_root, plan, recording_mode=mode)
             result['selected_session'] = (dict(folder=str(session.folder), **session_progress(session))
                                           if session is not None else None)
         payload = json.dumps(result, ensure_ascii=False, indent=2) + '\n'
@@ -927,7 +1141,8 @@ def main():
             print(payload, end='')
         return 0
     root = tk.Tk()
-    RecorderWindow(root, recordings, plan)
+    RecorderWindow(root, recordings, plan, args.settings or default_conversion_profile(),
+                   recording_mode=args.recording_mode)
     root.mainloop()
     return 0
 
